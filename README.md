@@ -5,9 +5,9 @@
 用可编辑的 3D 分镜制作短片。先在分镜板上比较机位和布光，再替换单个镜头或按音乐重排剪辑，最后导出 MP4、Blender 工程、控制图与字幕。
 
 <p align="center">
-  <img width="32%" alt="耳机与转台全景" src="https://raw.githubusercontent.com/T8mars/Comfyui-Nanolize-T8/main/studio/media/product-S01-1.webp">
-  <img width="32%" alt="耳罩细节特写" src="https://raw.githubusercontent.com/T8mars/Comfyui-Nanolize-T8/main/studio/media/product-S02-1.webp">
-  <img width="32%" alt="留出片名位置的落版" src="https://raw.githubusercontent.com/T8mars/Comfyui-Nanolize-T8/main/studio/media/product-S03-1.webp">
+  <img width="32%" alt="耳机与转台全景" src="https://cdn.jsdelivr.net/gh/T8mars/Comfyui-Nanolize-T8@v1.3.0/studio/media/product-S01-1.webp">
+  <img width="32%" alt="耳罩细节特写" src="https://cdn.jsdelivr.net/gh/T8mars/Comfyui-Nanolize-T8@v1.3.0/studio/media/product-S02-1.webp">
+  <img width="32%" alt="留出片名位置的落版" src="https://cdn.jsdelivr.net/gh/T8mars/Comfyui-Nanolize-T8@v1.3.0/studio/media/product-S03-1.webp">
 </p>
 
 **31 个原生节点 · 16 套工作流 · 两种独立入口**

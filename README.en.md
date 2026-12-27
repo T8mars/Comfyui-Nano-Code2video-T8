@@ -5,9 +5,9 @@
 Build a short film from editable 3D shots. Compare camera angles and lighting on a storyboard, replace a single take or cut to a beat, then export an MP4, a Blender scene, control passes and subtitles.
 
 <p align="center">
-  <img width="32%" alt="AURA headphones on a turntable" src="https://raw.githubusercontent.com/T8mars/Comfyui-Nanolize-T8/main/studio/media/product-S01-1.webp">
-  <img width="32%" alt="A close-up of the ear cup" src="https://raw.githubusercontent.com/T8mars/Comfyui-Nanolize-T8/main/studio/media/product-S02-1.webp">
-  <img width="32%" alt="The closing frame with room for a title" src="https://raw.githubusercontent.com/T8mars/Comfyui-Nanolize-T8/main/studio/media/product-S03-1.webp">
+  <img width="32%" alt="AURA headphones on a turntable" src="https://cdn.jsdelivr.net/gh/T8mars/Comfyui-Nanolize-T8@v1.3.0/studio/media/product-S01-1.webp">
+  <img width="32%" alt="A close-up of the ear cup" src="https://cdn.jsdelivr.net/gh/T8mars/Comfyui-Nanolize-T8@v1.3.0/studio/media/product-S02-1.webp">
+  <img width="32%" alt="The closing frame with room for a title" src="https://cdn.jsdelivr.net/gh/T8mars/Comfyui-Nanolize-T8@v1.3.0/studio/media/product-S03-1.webp">
 </p>
 
 **31 native nodes · 16 example workflows · Two independent apps**
