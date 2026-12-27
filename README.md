@@ -16,6 +16,8 @@ ComfyUI 和桌面工作台 Studio 各自运行，可以共享同一份 GGUF，�
 
 ## ComfyUI
 
+> **1.3.0 审核中**　[Registry 扫描报告](https://api.comfy.org/nodes/nanolize-t8/versions?include_status_reason=true)标记为 `Flagged`。6 项 `info` 提示涉及读取环境变量及启动本地渲染、编码和编导进程。如果 Manager 限制安装，请保留安全设置并等待官方复核。
+
 在 Manager 搜索 **Nanolize T8**，确认发布者为 `t8star`。`nightly` 跟随 GitHub 主分支。要固定安装 **1.3.0**，可在已配置 Manager 和 Comfy CLI 的宿主中运行下方命令。
 
 ```bash

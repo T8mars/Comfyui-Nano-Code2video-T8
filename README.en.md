@@ -16,6 +16,8 @@ ComfyUI and the desktop Studio run independently. They can share one GGUF file a
 
 ## ComfyUI
 
+> **1.3.0 is awaiting review.** The [Registry scan](https://api.comfy.org/nodes/nanolize-t8/versions?include_status_reason=true) shows `Flagged` with six `info` findings on environment access and local render, encoding and director processes. If Manager restricts installation, keep its security settings and wait for review.
+
 Search for **Nanolize T8** by `t8star` in Manager. The `nightly` build tracks the GitHub main branch. To pin **1.3.0**, run this command in a ComfyUI workspace with Manager and Comfy CLI configured.
 
 ```bash
