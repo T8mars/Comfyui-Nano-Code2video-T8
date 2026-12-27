@@ -1,0 +1,75 @@
+{
+  "1": {
+    "class_type": "T8NanoProject",
+    "inputs": {
+      "template_name": "product",
+      "name": "Nanolize · product",
+      "fps": 24,
+      "width": 1280,
+      "height": 720,
+      "sheet": "",
+      "audio_mode": "builtin"
+    }
+  },
+  "2": {
+    "class_type": "T8NanoMotion",
+    "inputs": {
+      "project": [
+        "1",
+        0
+      ],
+      "shot_id": "S02",
+      "frame": 48,
+      "max_speed": 5.0,
+      "quality": "draft",
+      "engine": "cycles",
+      "device": "AUTO",
+      "samples": 0
+    }
+  },
+  "3": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "2",
+        0
+      ]
+    }
+  },
+  "4": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "2",
+        1
+      ]
+    }
+  },
+  "5": {
+    "class_type": "MaskToImage",
+    "inputs": {
+      "mask": [
+        "2",
+        2
+      ]
+    }
+  },
+  "6": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "5",
+        0
+      ]
+    }
+  },
+  "7": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "2",
+        3
+      ]
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "1": {
+    "class_type": "T8NanoProject",
+    "inputs": {
+      "template_name": "product",
+      "name": "Nanolize · product",
+      "fps": 24,
+      "width": 1280,
+      "height": 720,
+      "sheet": "",
+      "audio_mode": "builtin"
+    }
+  },
+  "2": {
+    "class_type": "T8NanoTiming",
+    "inputs": {
+      "project": [
+        "1",
+        0
+      ],
+      "fps": 0,
+      "timing": "duration",
+      "shot_id": "S02",
+      "length": 48,
+      "method": "stretch"
+    }
+  },
+  "3": {
+    "class_type": "T8NanoMatch",
+    "inputs": {
+      "project": [
+        "2",
+        0
+      ],
+      "source": "S01",
+      "targets": "S02,S03",
+      "camera": false,
+      "light": true,
+      "motion": false,
+      "titles": false,
+      "apply": true
+    }
+  },
+  "4": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "3",
+        1
+      ]
+    }
+  },
+  "5": {
+    "class_type": "T8NanoInspect",
+    "inputs": {
+      "project": [
+        "3",
+        0
+      ]
+    }
+  },
+  "6": {
+    "class_type": "T8NanoExport",
+    "inputs": {
+      "project": [
+        "5",
+        3
+      ],
+      "format": "active",
+      "shot_id": ""
+    }
+  },
+  "7": {
+    "class_type": "T8NanoExport",
+    "inputs": {
+      "project": [
+        "5",
+        3
+      ],
+      "format": "srt",
+      "shot_id": ""
+    }
+  }
+}

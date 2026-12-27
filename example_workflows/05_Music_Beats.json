@@ -1,0 +1,250 @@
+{
+  "last_node_id": 4,
+  "last_link_id": 3,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "T8NanoProject",
+      "title": "Nanolize · 新建 / 读取工程",
+      "pos": [
+        0,
+        60
+      ],
+      "size": [
+        346,
+        510
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "工程",
+          "type": "NANOFILM_PROJECT",
+          "links": [
+            1
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "项目 JSON",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8NanoProject",
+        "cnr_id": "nanolize-t8",
+        "ver": "1.3.0"
+      },
+      "widgets_values": [
+        "music",
+        "Nanolize · music",
+        24,
+        1280,
+        720,
+        "",
+        "builtin"
+      ],
+      "color": "#57334a",
+      "bgcolor": "#302634"
+    },
+    {
+      "id": 2,
+      "type": "T8NanoBeats",
+      "title": "Nanolize · 分析音乐与卡点",
+      "pos": [
+        430,
+        70
+      ],
+      "size": [
+        346,
+        314
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "project",
+          "type": "NANOFILM_PROJECT",
+          "link": 1
+        },
+        {
+          "name": "music",
+          "type": "AUDIO",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "NANOFILM_PROJECT",
+          "type": "NANOFILM_PROJECT",
+          "links": [
+            2
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "节拍帧",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 1
+        },
+        {
+          "name": "BPM",
+          "type": "FLOAT",
+          "links": [],
+          "slot_index": 2
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8NanoBeats",
+        "cnr_id": "nanolize-t8",
+        "ver": "1.3.0"
+      },
+      "widgets_values": [
+        4,
+        true
+      ],
+      "color": "#57334a",
+      "bgcolor": "#302634"
+    },
+    {
+      "id": 3,
+      "type": "T8NanoBoard",
+      "title": "Nanolize · 预演分镜板",
+      "pos": [
+        840,
+        70
+      ],
+      "size": [
+        346,
+        346
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "project",
+          "type": "NANOFILM_PROJECT",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "分镜板",
+          "type": "IMAGE",
+          "links": [
+            3
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "输出目录",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8NanoBoard",
+        "cnr_id": "nanolize-t8",
+        "ver": "1.3.0"
+      },
+      "widgets_values": [
+        "",
+        "draft",
+        "cycles",
+        "AUTO",
+        0
+      ],
+      "color": "#57334a",
+      "bgcolor": "#302634"
+    },
+    {
+      "id": 4,
+      "type": "PreviewImage",
+      "title": "Preview Image",
+      "pos": [
+        1260,
+        50
+      ],
+      "size": [
+        425,
+        365
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": [],
+      "color": "#2b394e",
+      "bgcolor": "#202935"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "NANOFILM_PROJECT"
+    ],
+    [
+      2,
+      2,
+      0,
+      3,
+      0,
+      "NANOFILM_PROJECT"
+    ],
+    [
+      3,
+      3,
+      0,
+      4,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.7713498622589532,
+      "offset": [
+        130,
+        164
+      ]
+    }
+  },
+  "version": 0.4
+}

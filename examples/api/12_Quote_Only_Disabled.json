@@ -1,0 +1,58 @@
+{
+  "1": {
+    "class_type": "T8NanoProject",
+    "inputs": {
+      "template_name": "product",
+      "name": "Nanolize · product",
+      "fps": 24,
+      "width": 1280,
+      "height": 720,
+      "sheet": "",
+      "audio_mode": "builtin"
+    }
+  },
+  "2": {
+    "class_type": "T8NanoControls",
+    "inputs": {
+      "project": [
+        "1",
+        0
+      ],
+      "shot_id": "S02",
+      "position": "first",
+      "quality": "draft",
+      "engine": "cycles",
+      "device": "AUTO",
+      "samples": 0
+    }
+  },
+  "3": {
+    "class_type": "T8NanoQuote",
+    "inputs": {
+      "model": "seedance-2.6-standard-i2v",
+      "prompt": "稳定的影棚布光，沿耳罩的曲线缓慢环绕。",
+      "seconds": 4,
+      "resolution": "auto",
+      "ratio": "16:9",
+      "candidate": "v1",
+      "allow_upload": false,
+      "images": [
+        "2",
+        0
+      ],
+      "last_frame": [
+        "2",
+        1
+      ]
+    }
+  },
+  "4": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "3",
+        1
+      ]
+    }
+  }
+}

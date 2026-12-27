@@ -1,0 +1,93 @@
+{
+  "1": {
+    "class_type": "T8NanoProject",
+    "inputs": {
+      "template_name": "product",
+      "name": "Nanolize · product",
+      "fps": 24,
+      "width": 1280,
+      "height": 720,
+      "sheet": "",
+      "audio_mode": "builtin"
+    }
+  },
+  "2": {
+    "class_type": "T8NanoControls",
+    "inputs": {
+      "project": [
+        "1",
+        0
+      ],
+      "shot_id": "S01",
+      "position": "first",
+      "quality": "draft",
+      "engine": "cycles",
+      "device": "AUTO",
+      "samples": 0
+    }
+  },
+  "3": {
+    "class_type": "T8NanoQuote",
+    "inputs": {
+      "model": "seedance-2.6-standard-i2v",
+      "prompt": "保持物体不变，镜头缓慢靠近，摄影棚柔光。",
+      "seconds": 4,
+      "resolution": "auto",
+      "ratio": "16:9",
+      "candidate": "v1",
+      "allow_upload": false,
+      "images": [
+        "2",
+        0
+      ],
+      "last_frame": [
+        "2",
+        1
+      ]
+    }
+  },
+  "4": {
+    "class_type": "T8NanoSubmit",
+    "inputs": {
+      "quote": [
+        "3",
+        0
+      ],
+      "cap": 0.0,
+      "accept_variable": false,
+      "confirm": false
+    }
+  },
+  "5": {
+    "class_type": "T8NanoQuery",
+    "inputs": {
+      "request_id": [
+        "4",
+        0
+      ],
+      "source": "local",
+      "timeout": 600
+    }
+  },
+  "6": {
+    "class_type": "T8NanoCloudVideo",
+    "inputs": {
+      "file": [
+        "5",
+        1
+      ]
+    }
+  },
+  "7": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": [
+        "6",
+        0
+      ],
+      "filename_prefix": "Nanolize/optional_cloud",
+      "format": "auto",
+      "format.codec": "auto"
+    }
+  }
+}

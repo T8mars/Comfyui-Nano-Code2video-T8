@@ -1,0 +1,93 @@
+{
+  "1": {
+    "class_type": "T8NanoProject",
+    "inputs": {
+      "template_name": "product",
+      "name": "Nanolize · product",
+      "fps": 24,
+      "width": 1280,
+      "height": 720,
+      "sheet": "",
+      "audio_mode": "builtin"
+    }
+  },
+  "2": {
+    "class_type": "T8NanoCamera",
+    "inputs": {
+      "project": [
+        "1",
+        0
+      ],
+      "shot_id": "S02",
+      "move": "orbit",
+      "angle": -45.0,
+      "lens": 0.0,
+      "frames": 0,
+      "hold": 8,
+      "ease": "keep",
+      "fields": ""
+    }
+  },
+  "3": {
+    "class_type": "T8NanoRender",
+    "inputs": {
+      "project": [
+        "2",
+        0
+      ],
+      "shot_id": "S02",
+      "quality": "draft",
+      "engine": "cycles",
+      "device": "AUTO",
+      "samples": 0,
+      "start": 0,
+      "end": 0,
+      "keep_frames": false,
+      "layers": false
+    }
+  },
+  "4": {
+    "class_type": "T8NanoReplace",
+    "inputs": {
+      "project": [
+        "1",
+        0
+      ],
+      "video": [
+        "3",
+        0
+      ],
+      "shot_id": "S02",
+      "fit": "stretch",
+      "source_in": 0.0,
+      "source_out": 0.0
+    }
+  },
+  "5": {
+    "class_type": "T8NanoEdit",
+    "inputs": {
+      "project": [
+        "4",
+        0
+      ],
+      "order": "",
+      "volume": 0.76,
+      "quality": "draft",
+      "engine": "cycles",
+      "device": "AUTO",
+      "samples": 0
+    }
+  },
+  "6": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": [
+        "5",
+        0
+      ],
+      "filename_prefix": "Nanolize/replaced",
+      "format": "auto",
+      "format.codec": "auto"
+    }
+  }
+}

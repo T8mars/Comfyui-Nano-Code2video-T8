@@ -1,0 +1,52 @@
+{
+  "1": {
+    "class_type": "T8NanoProject",
+    "inputs": {
+      "template_name": "walk",
+      "name": "Nanolize · walk",
+      "fps": 24,
+      "width": 1280,
+      "height": 720,
+      "sheet": "",
+      "audio_mode": "builtin"
+    }
+  },
+  "2": {
+    "class_type": "T8NanoScene",
+    "inputs": {
+      "project": [
+        "1",
+        0
+      ],
+      "preset": "keep",
+      "model": "-",
+      "palette": "keep",
+      "scale": 1.0,
+      "yaw": 0.0,
+      "height": 0.0,
+      "props": "",
+      "environment": "-",
+      "glb_floor_percent": -1.0
+    }
+  },
+  "3": {
+    "class_type": "T8NanoExport",
+    "inputs": {
+      "project": [
+        "2",
+        0
+      ],
+      "format": "blend",
+      "shot_id": ""
+    }
+  },
+  "4": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "3",
+        0
+      ]
+    }
+  }
+}

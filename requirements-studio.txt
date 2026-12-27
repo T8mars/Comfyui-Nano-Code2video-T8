@@ -1,0 +1,4 @@
+# Standalone Studio only. Install in a dedicated Python 3.12 environment.
+PySide6==6.9.3
+numpy>=1.26
+Pillow>=10

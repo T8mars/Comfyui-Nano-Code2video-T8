@@ -1,0 +1,53 @@
+{
+  "1": {
+    "class_type": "T8NanoProject",
+    "inputs": {
+      "template_name": "product",
+      "name": "Nanolize · product",
+      "fps": 24,
+      "width": 1280,
+      "height": 720,
+      "sheet": "",
+      "audio_mode": "builtin"
+    }
+  },
+  "2": {
+    "class_type": "T8NanoLibrary",
+    "inputs": {
+      "project": [
+        "1",
+        0
+      ],
+      "label": "Agent 工作副本"
+    }
+  },
+  "3": {
+    "class_type": "T8NanoExport",
+    "inputs": {
+      "project": [
+        "1",
+        0
+      ],
+      "format": "nfilm",
+      "shot_id": ""
+    }
+  },
+  "4": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "2",
+        0
+      ]
+    }
+  },
+  "5": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "3",
+        0
+      ]
+    }
+  }
+}

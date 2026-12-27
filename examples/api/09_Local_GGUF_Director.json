@@ -1,0 +1,74 @@
+{
+  "1": {
+    "class_type": "T8NanoProject",
+    "inputs": {
+      "template_name": "product",
+      "name": "Nanolize · product",
+      "fps": 24,
+      "width": 1280,
+      "height": 720,
+      "sheet": "",
+      "audio_mode": "builtin"
+    }
+  },
+  "2": {
+    "class_type": "T8NanoDirector",
+    "inputs": {
+      "project": [
+        "1",
+        0
+      ],
+      "provider": "gguf",
+      "brief": "时尚耳机新品广告。缓缓擦过金属边缘，在高光出现时切出。",
+      "scope": "S02",
+      "model": "",
+      "allow": false
+    }
+  },
+  "3": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "2",
+        1
+      ]
+    }
+  },
+  "4": {
+    "class_type": "T8NanoApply",
+    "inputs": {
+      "project": [
+        "1",
+        0
+      ],
+      "proposal": [
+        "2",
+        0
+      ],
+      "apply": true
+    }
+  },
+  "5": {
+    "class_type": "T8NanoBoard",
+    "inputs": {
+      "project": [
+        "4",
+        0
+      ],
+      "shot_id": "S02",
+      "quality": "draft",
+      "engine": "cycles",
+      "device": "AUTO",
+      "samples": 0
+    }
+  },
+  "6": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "5",
+        0
+      ]
+    }
+  }
+}

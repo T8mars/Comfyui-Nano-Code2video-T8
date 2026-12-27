@@ -1,0 +1,48 @@
+{
+  "1": {
+    "class_type": "T8NanoProject",
+    "inputs": {
+      "template_name": "music",
+      "name": "Nanolize · music",
+      "fps": 24,
+      "width": 1280,
+      "height": 720,
+      "sheet": "",
+      "audio_mode": "builtin"
+    }
+  },
+  "2": {
+    "class_type": "T8NanoBeats",
+    "inputs": {
+      "project": [
+        "1",
+        0
+      ],
+      "every": 4,
+      "align": true
+    }
+  },
+  "3": {
+    "class_type": "T8NanoBoard",
+    "inputs": {
+      "project": [
+        "2",
+        0
+      ],
+      "shot_id": "",
+      "quality": "draft",
+      "engine": "cycles",
+      "device": "AUTO",
+      "samples": 0
+    }
+  },
+  "4": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "3",
+        0
+      ]
+    }
+  }
+}

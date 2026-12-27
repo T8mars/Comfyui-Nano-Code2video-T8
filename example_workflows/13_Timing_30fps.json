@@ -1,0 +1,369 @@
+{
+  "last_node_id": 6,
+  "last_link_id": 5,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "T8NanoProject",
+      "title": "Nanolize · 新建 / 读取工程",
+      "pos": [
+        0,
+        60
+      ],
+      "size": [
+        346,
+        510
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "工程",
+          "type": "NANOFILM_PROJECT",
+          "links": [
+            1
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "项目 JSON",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8NanoProject",
+        "cnr_id": "nanolize-t8",
+        "ver": "1.3.0"
+      },
+      "widgets_values": [
+        "product",
+        "Nanolize · product",
+        24,
+        1280,
+        720,
+        "",
+        "builtin"
+      ],
+      "color": "#57334a",
+      "bgcolor": "#302634"
+    },
+    {
+      "id": 2,
+      "type": "T8NanoTiming",
+      "title": "保持原片长转 30 fps，再把 S02 调至 90 帧",
+      "pos": [
+        420,
+        45
+      ],
+      "size": [
+        346,
+        346
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "project",
+          "type": "NANOFILM_PROJECT",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "NANOFILM_PROJECT",
+          "type": "NANOFILM_PROJECT",
+          "links": [
+            2,
+            4
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "项目 JSON",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8NanoTiming",
+        "cnr_id": "nanolize-t8",
+        "ver": "1.3.0"
+      },
+      "widgets_values": [
+        30,
+        "duration",
+        "S02",
+        90,
+        "stretch"
+      ],
+      "color": "#57334a",
+      "bgcolor": "#302634"
+    },
+    {
+      "id": 3,
+      "type": "T8NanoInspect",
+      "title": "Nanolize · 检查工程与时间码",
+      "pos": [
+        835,
+        40
+      ],
+      "size": [
+        346,
+        250
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "project",
+          "type": "NANOFILM_PROJECT",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "镜头摘要",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 0
+        },
+        {
+          "name": "缺件与工具 JSON",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 1
+        },
+        {
+          "name": "时间码 JSON",
+          "type": "STRING",
+          "links": [
+            3
+          ],
+          "slot_index": 2
+        },
+        {
+          "name": "NANOFILM_PROJECT",
+          "type": "NANOFILM_PROJECT",
+          "links": [],
+          "slot_index": 3
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8NanoInspect",
+        "cnr_id": "nanolize-t8",
+        "ver": "1.3.0"
+      },
+      "widgets_values": [],
+      "color": "#57334a",
+      "bgcolor": "#302634"
+    },
+    {
+      "id": 4,
+      "type": "PreviewAny",
+      "title": "时间码 · 120 + 90 + 120",
+      "pos": [
+        1250,
+        40
+      ],
+      "size": [
+        346,
+        365
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "STRING",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [],
+      "color": "#2b394e",
+      "bgcolor": "#202935"
+    },
+    {
+      "id": 5,
+      "type": "T8NanoRender",
+      "title": "Nanolize · 本地渲染",
+      "pos": [
+        840,
+        475
+      ],
+      "size": [
+        346,
+        506
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "project",
+          "type": "NANOFILM_PROJECT",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "成片",
+          "type": "VIDEO",
+          "links": [
+            5
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "可编辑工程目录",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 1
+        },
+        {
+          "name": "质检 JSON",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 2
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8NanoRender",
+        "cnr_id": "nanolize-t8",
+        "ver": "1.3.0"
+      },
+      "widgets_values": [
+        "S02",
+        "draft",
+        "cycles",
+        "AUTO",
+        0,
+        20,
+        50,
+        false,
+        false
+      ],
+      "color": "#57334a",
+      "bgcolor": "#302634"
+    },
+    {
+      "id": 6,
+      "type": "SaveVideo",
+      "title": "Save Video",
+      "pos": [
+        1250,
+        475
+      ],
+      "size": [
+        425,
+        365
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveVideo"
+      },
+      "widgets_values": [
+        "Nanolize/timing",
+        "auto",
+        "auto"
+      ],
+      "color": "#2b394e",
+      "bgcolor": "#202935"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "NANOFILM_PROJECT"
+    ],
+    [
+      2,
+      2,
+      0,
+      3,
+      0,
+      "NANOFILM_PROJECT"
+    ],
+    [
+      3,
+      3,
+      2,
+      4,
+      0,
+      "STRING"
+    ],
+    [
+      4,
+      2,
+      0,
+      5,
+      0,
+      "NANOFILM_PROJECT"
+    ],
+    [
+      5,
+      5,
+      0,
+      6,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.775623268698061,
+      "offset": [
+        130,
+        164
+      ]
+    }
+  },
+  "version": 0.4
+}

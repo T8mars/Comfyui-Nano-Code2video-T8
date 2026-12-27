@@ -1,0 +1,109 @@
+{
+  "1": {
+    "class_type": "T8NanoProject",
+    "inputs": {
+      "template_name": "product",
+      "name": "Nanolize · product",
+      "fps": 24,
+      "width": 1280,
+      "height": 720,
+      "sheet": "",
+      "audio_mode": "builtin"
+    }
+  },
+  "2": {
+    "class_type": "T8NanoLocks",
+    "inputs": {
+      "project": [
+        "1",
+        0
+      ],
+      "shot_id": "S02",
+      "group": "scene",
+      "locked": true
+    }
+  },
+  "3": {
+    "class_type": "T8NanoCamera",
+    "inputs": {
+      "project": [
+        "2",
+        0
+      ],
+      "shot_id": "S02",
+      "move": "orbit",
+      "angle": -45.0,
+      "lens": 0.0,
+      "frames": 0,
+      "hold": 8,
+      "ease": "keep",
+      "fields": ""
+    }
+  },
+  "4": {
+    "class_type": "T8NanoTake",
+    "inputs": {
+      "project": [
+        "2",
+        0
+      ],
+      "candidate": [
+        "3",
+        0
+      ],
+      "shot_id": "S02",
+      "use_candidate": true
+    }
+  },
+  "5": {
+    "class_type": "T8NanoReframe",
+    "inputs": {
+      "project": [
+        "4",
+        0
+      ],
+      "ratio": "9:16"
+    }
+  },
+  "6": {
+    "class_type": "T8NanoBoard",
+    "inputs": {
+      "project": [
+        "5",
+        0
+      ],
+      "shot_id": "",
+      "quality": "draft",
+      "engine": "cycles",
+      "device": "AUTO",
+      "samples": 0
+    }
+  },
+  "7": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "6",
+        0
+      ]
+    }
+  },
+  "8": {
+    "class_type": "T8NanoInspect",
+    "inputs": {
+      "project": [
+        "5",
+        0
+      ]
+    }
+  },
+  "9": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "8",
+        0
+      ]
+    }
+  }
+}

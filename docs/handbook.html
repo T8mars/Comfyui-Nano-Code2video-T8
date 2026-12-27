@@ -1,0 +1,1074 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>使用手册 · Nanolize</title>
+<style>
+:root{--ink:#302637;--line:#eadfe3;--pink:#ac1c58;--muted:#665a67;--lite:#fff0f5;scroll-padding-top:92px}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#fcf9fa;font:15px/1.85 "Segoe UI","Microsoft YaHei UI",sans-serif;overflow-wrap:anywhere}
+button,input{color:inherit;font:inherit}a{color:var(--pink);text-underline-offset:4px}a:hover{text-decoration-thickness:2px}
+header{position:sticky;top:0;background:#fffffff7;backdrop-filter:blur(9px);border-bottom:1px solid var(--line);z-index:3}
+.wrap,main{margin:auto;width:min(1350px,94%)}.wrap,.line{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.wrap{padding:14px 0;min-height:66px}.brand,.links,.search{display:flex;align-items:center;gap:12px}.brand,.links a{text-decoration:none}
+.brand{font-weight:750;font-size:20px;letter-spacing:-.65px;color:var(--ink)}.brand span{font-size:14px;font-weight:500;letter-spacing:0;color:var(--muted)}
+svg{flex:none}input{min-width:0;flex:1;border:0;background:transparent;padding:4px 0;font-size:14px}
+.search{border:1px solid #e7dae2;border-radius:10px;background:#fcf9fa;padding:1px 12px;width:min(390px,35vw);gap:7px}
+input:focus{outline:0}.search:focus-within{border-color:var(--pink);box-shadow:0 0 0 3px var(--lite)}
+.search b{font-size:12px;color:var(--pink);white-space:nowrap}a:focus-visible,button:focus-visible{outline:3px solid #f482ba;outline-offset:3px}.links a{font-size:14px}
+main{display:grid;grid-template-columns:236px minmax(0,1fr);gap:32px}nav{position:sticky;top:76px;height:calc(100vh - 82px);overflow-y:auto;padding:20px 10px 38px 0;scrollbar-width:thin}
+nav a{display:block;text-decoration:none;font-size:14px;padding:5px 10px;line-height:1.58;border-radius:8px;color:#57485b}
+nav .main{color:var(--ink);font-size:15px;font-weight:700;margin-top:11px}nav .sub{padding-left:22px}nav .minor{padding-left:33px;font-size:13px}
+nav a:hover,nav a[aria-current=true]{background:var(--lite);color:var(--pink)}article{min-width:0;padding:27px 0 60px}
+article section{padding:24px clamp(18px,3vw,44px) 30px;border-radius:17px;border:1px solid var(--line);background:white;margin-bottom:25px}
+article .unit:not(:first-child){margin-top:26px}.unit:target h2,.unit:target h3, .unit:target h1{color:var(--pink)}
+h1,h2,h3,h4{line-height:1.42;margin:0 0 14px;font-weight:660;letter-spacing:.014em}h1{font-size:clamp(24px,2.4vw,34px)}
+h2{border-top:1px solid var(--line);font-size:23px;padding-top:21px}h3{font-size:18px}h4{font-size:16px}
+code,pre{font:14px/1.6 Consolas,monospace}code{background:#fbf1f6;padding:2px 4px;border-radius:5px;color:#712444}pre{padding:17px 20px;border-radius:11px;background:#282131;white-space:pre-wrap;overflow-wrap:anywhere}
+pre code{color:#fff7fc;background:transparent;padding:0}p{margin:11px 0}ul,ol{padding-left:24px}li{margin:7px 0}li::marker{color:var(--pink);font-weight:700}
+.grid{overflow:auto;border:1px solid var(--line);border-radius:10px;margin:14px 0}table{border-spacing:0;border-collapse:collapse;font-size:14px;line-height:1.7;width:100%;min-width:535px}
+td,th{text-align:left;vertical-align:top;padding:11px 14px;border-bottom:1px solid var(--line)}th{background:#fff5f8;color:#67264a;font-weight:620}
+td:first-child{min-width:120px;font-weight:560}tr:last-child td{border:0}tr:hover td{background:#fffafd}table code{font-size:13px}
+mark{background:#ffe4a6;color:#251620;border-radius:2px}button{border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;padding:4px 10px;font-size:14px}
+#menu{display:none}#miss{background:#fff5f8;border-radius:10px;padding:20px}footer{color:var(--muted);font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:905px){
+:root{scroll-padding-top:126px}.wrap{flex-wrap:wrap;gap:7px;padding:9px 0}.links{gap:11px;margin-left:auto}.links a{font-size:13px}
+.search{order:4;width:100%}main{grid-template-columns:minmax(0,1fr);gap:0}#menu{display:inline-block}nav{display:none;position:fixed;top:100px;left:3%;height:auto;max-height:70vh;background:#fff;width:min(93vw,330px);border:1px solid var(--line);border-radius:12px;padding:5px 12px 18px;box-shadow:0 10px 25px #23102821;z-index:4}nav.open{display:block}
+article{padding-top:15px}.brand{font-size:18px;gap:7px}article section{padding:20px 17px}h2{font-size:20px}}
+@media(max-width:560px){body{font-size:14px}.brand span,.links .secondary{display:none}.brand{font-size:17px}.links a{font-size:13px}.links{margin-left:0}.wrap{gap:5px}svg{width:26px}button{font-size:13px;padding:4px 7px}.wrap,main{width:95%}article section{padding:18px 14px}table{min-width:420px;font-size:13px}td,th{padding:9px}td:first-child{min-width:88px}code,pre{font-size:13px}}
+@media screen and (max-width:650px),screen and (min-width:906px) and (max-width:1000px){
+ .grid table{min-width:0}.grid table,.grid tbody,.grid tr,.grid td{display:block}
+ .grid thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .grid td{padding:7px 11px;border:0;text-align:left!important}.grid td:first-child{background:#fff5f8;font-weight:650;color:#67264a}
+ .grid td:last-child{padding-bottom:12px}.grid tr+tr{border-top:1px solid var(--line)}
+ .grid td[data-label]::before{content:attr(data-label);font-weight:600;color:var(--muted);display:inline-block;min-width:5em;padding-right:10px}
+}
+@media print{header,nav,footer{display:none}main{display:block;width:100%}article section{border:0;padding:0}table{min-width:0}tr{break-inside:avoid}body{background:white}}
+</style>
+<header><div class="wrap">
+<a class="brand" href="#README"><svg width="32" height="32" viewBox="0 0 33 33"><rect width="33" height="33" rx="9" fill="#dd427e"/><path d="M8 24V9l17 15V9" fill="none" stroke="white" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle fill="white" cx="17" cy="9" r="1.8"/></svg>Nanolize<span>使用手册</span></a>
+<label class="search"><svg width="17" height="17" viewBox="0 0 24 24"><g fill="none" stroke="#7a5c70" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></g></svg><input id="find" aria-label="搜索内容" type="search" placeholder="搜索章节或正文　/ 快速查找" autocomplete="off"><b id="num" role="status"></b></label>
+<div class="links"><a href="#ComfyUI" class="secondary">节点</a><a href="#Studio">工作台</a></div><button id="menu" aria-expanded="false">目录</button>
+</div></header>
+<main><nav aria-label="章节" id="index"><a class="main" href="#README">快速开始</a>
+<a class="sub" href="#README-ComfyUI">ComfyUI</a>
+<a class="sub" href="#README-独立工作台">独立工作台</a>
+<a class="sub" href="#README-许可">许可</a>
+<a class="sub" href="#README-T8star">T8star</a>
+<a class="main" href="#Studio">独立工作台</a>
+<a class="sub" href="#Studio-第一次开机">第一次开机</a>
+<a class="minor" href="#Studio-一次改多个镜头">一次改多个镜头</a>
+<a class="sub" href="#Studio-练习工程">练习工程</a>
+<a class="sub" href="#Studio-素材和镜头">素材和镜头</a>
+<a class="minor" href="#Studio-只取视频中间的一段">只取视频中间的一段</a>
+<a class="minor" href="#Studio-准备立体商品">准备立体商品</a>
+<a class="sub" href="#Studio-定位、标记与预演">定位、标记与预演</a>
+<a class="sub" href="#Studio-复用镜头与选片">复用镜头与选片</a>
+<a class="sub" href="#Studio-模型、素材和目录">模型、素材和目录</a>
+<a class="sub" href="#Studio-交付规格">交付规格</a>
+<a class="minor" href="#Studio-第一次给相机设键">第一次给相机设键</a>
+<a class="minor" href="#Studio-分层和替换">分层和替换</a>
+<a class="sub" href="#Studio-迁移与恢复">迁移与恢复</a>
+<a class="minor" href="#Studio-四种交付文件">四种交付文件</a>
+<a class="sub" href="#Studio-快捷键">快捷键</a>
+<a class="main" href="#ComfyUI">ComfyUI 节点</a>
+<a class="sub" href="#ComfyUI-安装">安装</a>
+<a class="sub" href="#ComfyUI-从示例开始">从示例开始</a>
+<a class="sub" href="#ComfyUI-31 个节点如何组合">31 个节点如何组合</a>
+<a class="sub" href="#ComfyUI-运行和恢复">运行和恢复</a>
+<a class="main" href="#Paths">工具和模型</a>
+<a class="sub" href="#Paths-ComfyUI">ComfyUI</a>
+<a class="sub" href="#Paths-Studio">Studio</a>
+<a class="main" href="#Agents">本地 Agent</a>
+<a class="sub" href="#Agents-选择接入位置">选择接入位置</a>
+<a class="sub" href="#Agents-命令行">命令行</a>
+<a class="sub" href="#Agents-权限与结果">权限与结果</a>
+<a class="minor" href="#Agents-复用参数、预演一段与交付">复用参数、预演一段与交付</a>
+<a class="main" href="#Cloud">云端与费用</a>
+<a class="sub" href="#Cloud-配置">配置</a>
+<a class="sub" href="#Cloud-单次与累计预估上限">单次与累计预估上限</a>
+<a class="sub" href="#Cloud-编导与审片">编导与审片</a>
+<a class="sub" href="#Cloud-做一个云端候选">做一个云端候选</a>
+<a class="sub" href="#Cloud-查询、异常与重试">查询、异常与重试</a>
+<a class="main" href="#THIRD_PARTY">外部依赖</a>
+<a class="main" href="#README.en">English</a>
+<a class="sub" href="#README.en-ComfyUI">ComfyUI</a>
+<a class="sub" href="#README.en-Standalone Studio">Standalone Studio</a>
+<a class="sub" href="#README.en-License">License</a>
+<a class="sub" href="#README.en-T8star">T8star</a></nav>
+<article><p id="miss" hidden>没有匹配的章节。试试更短的词，或按 Esc 清除搜索。</p><section><div class="unit" id="README"><h1>Nanolize T8</h1>
+<p><strong>简体中文</strong> · <a href="#README.en">English</a>　｜　<a href="https://registry.comfy.org/nodes/nanolize-t8" rel="noopener noreferrer" target="_blank">Comfy Registry</a> · <a href="https://huggingface.co/t8star/Nanolize-Comfy" rel="noopener noreferrer" target="_blank">模型下载</a> · <a href="../example_workflows">示例工作流</a></p>
+<p>用可编辑的 3D 分镜制作短片。先在分镜板上比较机位和布光，再替换单个镜头或按音乐重排剪辑，最后导出 MP4、Blender 工程、控制图与字幕。</p>
+<p><strong>31 个原生节点 · 16 套工作流 · 两种独立入口</strong></p>
+<p>ComfyUI 和桌面工作台 Studio 各自运行，可以共享同一份 GGUF，也能用 <code>.nfilm</code> 交换工程。基础剪辑无需模型或 API 密钥。</p>
+</div>
+<div class="unit" id="README-ComfyUI"><h2>ComfyUI</h2>
+<p>在管理器搜索 <strong>Nanolize T8</strong>，确认发布者为 <code>t8star</code>。如暂时未显示，可在 ComfyUI 根目录执行以下命令。两种安装方式选一种即可。</p>
+<pre><code class="language-bash">git clone https://github.com/T8mars/Comfyui-Nanolize-T8.git custom_nodes/nanolize-t8
+</code></pre>
+<p>重启后搜索 <code>Nanolize</code>。使用 Python 3.11+ 和支持 V3 节点、原生 VIDEO 的 ComfyUI，已在 0.48.0 验证。沿用宿主的 PyTorch、NumPy 和 Pillow。</p>
+<div class="grid" tabindex="0"><table>
+<thead>
+<tr>
+<th>想做什么</th>
+<th>从这里开始</th>
+<th>额外依赖</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>先跑通一次离线交付</td>
+<td><a href="../example_workflows/16_Match_and_Handoff.json">16 · 跨镜复用灯光，导出工程与 SRT</a></td>
+<td>无</td>
+</tr>
+<tr>
+<td>制作 12 秒耳机短片</td>
+<td><a href="../example_workflows/01_Product_Film.json">01 · 渲染并保存视频</a></td>
+<td>Blender、FFmpeg、ffprobe</td>
+</tr>
+<tr>
+<td>提取首尾帧、深度和法线</td>
+<td><a href="../example_workflows/02_First_Last_Controls.json">02 · 控制图</a></td>
+<td>Blender</td>
+</tr>
+<tr>
+<td>用文字规划第二镜</td>
+<td><a href="../example_workflows/09_Local_GGUF_Director.json">09 · 本地编导与试拍</a></td>
+<td>GGUF、llama-completion、Blender</td>
+</tr>
+</tbody>
+</table></div>
+<p>从模板菜单打开示例，或将 <code>example_workflows</code> 中的 JSON 拖进画布。<a href="../examples/api">API 示例</a> 供 <code>/prompt</code> 调用。渲染工具需自行安装并加入 PATH，或<a href="#Paths">填写绝对路径</a>。可选的 <a href="https://huggingface.co/t8star/Nanolize-Comfy" rel="noopener noreferrer" target="_blank">Qwen3 GGUF</a> 放到 <code>ComfyUI/models/nanolize/</code>。</p>
+</div>
+<div class="unit" id="README-独立工作台"><h2>独立工作台</h2>
+<p>在单独的源码目录和 Python 3.12 虚拟环境中运行。Windows 示例使用 PowerShell。</p>
+<pre><code class="language-powershell">py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-studio.txt
+.\.venv\Scripts\python.exe start.py
+</code></pre>
+<p>打开「＋ → 练习工程」可比较第二镜的两个版本。在设置中选择外部工具和模型路径。Registry 安装包仅含节点端，工作台源码和练习工程在本仓库。</p>
+<p><a href="#ComfyUI">节点手册</a> · <a href="#Studio">工作台</a> · <a href="#Agents">Agent 与 MCP</a> · <a href="#THIRD_PARTY">第三方组件</a></p>
+<p><strong>联网默认关闭。</strong> 云端工作流可能上传素材并产生费用，<a href="#Cloud">启用前请核对授权与预算</a>。请勿把密钥保存到工作流或提交到仓库。</p>
+</div>
+<div class="unit" id="README-许可"><h2>许可</h2>
+<p>仓库原创内容采用 <a href="../LICENSE">Apache License 2.0</a>。第三方工具和模型保留各自许可。</p>
+</div>
+<div class="unit" id="README-T8star"><h2>T8star</h2>
+<p><a href="https://space.bilibili.com/385085361" rel="noopener noreferrer" target="_blank">B 站</a> · <a href="https://www.youtube.com/@T8star-Aix/" rel="noopener noreferrer" target="_blank">YouTube</a> · <a href="https://api.seedance.nz/sign-up?aff=5f4w" rel="noopener noreferrer" target="_blank">API</a> · <a href="https://www.openzhenzhen.com" rel="noopener noreferrer" target="_blank">免费画廊</a> · <a href="https://www.runninghub.ai/zh-cn/user-center/1907375370302308353/userPost?inviteCode=rh-v1121" rel="noopener noreferrer" target="_blank">在线 AI 应用</a> · <a href="https://pan.quark.cn/s/264edb7e36bd" rel="noopener noreferrer" target="_blank">ComfyUI 整合包</a> · <a href="https://huggingface.co/t8star" rel="noopener noreferrer" target="_blank">Hugging Face</a></p>
+<p>API 与在线应用链接含邀请参数。</p>
+</div></section>
+<section><div class="unit" id="Studio"><h1>从分镜到成片</h1>
+</div>
+<div class="unit" id="Studio-第一次开机"><h2>第一次开机</h2>
+<p>单独克隆 <a href="https://github.com/T8mars/Comfyui-Nanolize-T8" rel="noopener noreferrer" target="_blank">GitHub 仓库</a>，按<a href="#README">首页</a>创建 Python 3.12 环境并运行 <code>python start.py</code>。渲染工具与 GGUF 可在设置中指定。源码版默认把工作台数据放在 <code>StudioLibrary</code>，节点仍使用独立的 <code>Library</code>。</p>
+<p>主界面采用粉白配色。左侧管理镜头、素材和模板，中间查看画面，右侧改参数，底部拖动时间线。<strong>预览区左上角显示画面来源</strong>。内置样片是已渲染的参考。修改参数会自动存为新修订，重新拍摄后画面才包含改动。工作台会提示当前预览与项目的版本差异。</p>
+<p>第一次建议按下面的顺序体验。遇到耗时任务，可继续改别的镜头或在底栏查看任务。</p>
+<ol>
+<li>进入「声场 · 耳机发布片」，点击播放，试听内置的 120 BPM 配乐。原始项目为 1280 × 720、24 fps、3 镜共 288 帧。</li>
+<li>单击「拍分镜」，在「分镜板 → 总览」看三个镜头的首、中、尾帧。若光照或视线不合适，只改右侧参数，先试「当前帧」。</li>
+<li>在「全片」点「动态预演」出一版片子。选 S02，点右下「版本」存下当前参数。可以单独锁住主体和灯光。</li>
+<li>左下进入「智能编导 → 快速指令」，输入“只给 S02 加一个向左环绕 45° 的版本，末尾停 8 帧”。核对角度、停顿和影响帧数后应用。也可以直接填相机参数。</li>
+<li>切到「单镜」，再点「动态预演」。在「A/B 对比」选择两个版本，播放、暂停、并排或叠看。选择「采用 B」会把 B 的镜头参数写回当前镜头。旧版仍保留在修订历史和成果目录。</li>
+<li>进入 S03 的「剪辑」，换标题和副标题。右上角「导出」选影片、全片、所需质量和画幅。底栏「成果库」能看质检、播放视频和打开成果目录。</li>
+</ol>
+</div>
+<div class="unit" id="Studio-一次改多个镜头"><h3>一次改多个镜头</h3>
+<p>在「智能编导」将作用范围切到「根据指令识别」，输入“第一镜推近，35mm；S02向左环绕45度，末尾停8帧；第三个镜头固定机位，85mm”。用逗号或分号隔开不同镜头的要求。相邻两镜使用相同动作时可写“S01、S02拉远”。镜头顺序调整后，“第二镜”仍表示时间线上的第二个位置，“S02”则跟随原来的镜头。</p>
+<p>未点名镜头时，自动识别会处理全片，单次最多 12 镜。明确选择单镜后，指令中的镜号必须与选择相符。快速指令只识别常用运镜和数值，尽量直接写希望出现的动作。应用前请核对修改清单。</p>
+</div>
+<div class="unit" id="Studio-练习工程"><h2>练习工程</h2>
+<p>打开「＋ → 练习工程」会新建副本并定位到 S02。A 从起始角度向右绕 75°，B 向左绕 45°，尾部停 8 帧。按空格播放或用左右键逐帧观察高光移动，切换到叠看检查构图。在「版本」中可以恢复 A、B 的相机参数，也可选择已经渲好的 B 视频。使用视频候选时先取消替换，新的相机参数才会影响成片画面。</p>
+<p>打开「批注」按四个定位点尝试调灯、挑版本、检查定格和改片名。想换资产时，在「素材」里选择 AURA 耳机 GLB 并设为主体，试拍同一机位，观察导入模型与内置几何搭建的差别。原始练习包保留在 <code>sample/AURA.nfilm</code>，随时可开新副本。</p>
+</div>
+<div class="unit" id="Studio-素材和镜头"><h2>素材和镜头</h2>
+<div class="grid" tabindex="0"><table>
+<thead>
+<tr>
+<th>目标</th>
+<th>操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>换成自己的商品</td>
+<td>拖进一个自包含的 GLB 2.0。进入「素材」检查网格、材质和纹理信息，指定主体。用缩放、平移、高度与朝向微调。带外部引用的 glTF 请先在建模软件中打包为单个 GLB。</td>
+</tr>
+<tr>
+<td>加道具和调整色彩</td>
+<td>在「场景」设置主体、底色、背景、粗糙度、色彩变换或 HDR / EXR 环境。用几何体或已有 GLB 加道具。PNG、JPEG、WebP 可以登记为贴图或参考。</td>
+</tr>
+<tr>
+<td>做实拍感运镜</td>
+<td>推拉改变相机距离，变焦改变镜头焦距，环绕改变方位角。按 K 在当前帧为指定参数设键。「轨道与 JSON」可修改三维路径和视线目标。碰撞、穿模和遮挡需要人工复看。</td>
+</tr>
+<tr>
+<td>改帧率</td>
+<td>在项目设置里选「保持片长」按累计切点换算镜头帧数、关键帧、批注和节拍。选择保留帧数会改变播放速度和总秒数。时间线或相关镜头锁定时，先检查改动范围。</td>
+</tr>
+<tr>
+<td>调节动作</td>
+<td>「光效动作」可调整光位、亮度、轮廓光和主体旋转、升降等。改变共享场景会影响多个镜头。</td>
+</tr>
+<tr>
+<td>改镜头长短</td>
+<td>在镜头时长对话框选择拉伸或保持速度。保持速度适合普通起止运动，加长会留出停顿。带自定义轨迹时以界面提示为准。截取某一段请用导出范围，原项目时长不变。</td>
+</tr>
+<tr>
+<td>锁定和回退</td>
+<td>先锁定不允许改的组。拖动左侧镜头排序，ID 保持稳定。使用撤销、重做，或在修订历史恢复另一个版本。恢复会产生新修订。如果其他窗口或 Agent 已先保存，点顶部「未保存」查看本机草稿。连续编辑的参数可一起另存为副本。选择「放弃修改并刷新」会丢弃草稿，载入对方保存的新修订。</td>
+</tr>
+<tr>
+<td>改配乐与切点</td>
+<td>支持 WAV、MP3、FLAC、OGG、M4A、AAC、Opus。选定配乐后分析节拍或手工打点，再按每镜拍数重排切点。最后一镜补足原项目时长。正偏移让音乐晚开始，负偏移跳过开头。节拍识别适合稳定节奏，最多分析前 30 分钟。</td>
+</tr>
+<tr>
+<td>局部回填</td>
+<td>导入 MP4、MOV、MKV、AVI、WebM 或 M4V，选中要替换的镜头再使用该素材。可选变速、裁切、尾帧补齐或循环。原 3D 场景和工程配乐保留，外部视频的原音不会参与混音。取消替换可回到本地画面。</td>
+</tr>
+</tbody>
+</table></div>
+<p>模板有商品、音乐卡点、空间漫游和空白场景。内置模板由代码搭建，可自行修改。没有对任意第三方 GLB 的骨骼动画、扩展材质或灯光提供完全还原保证。建议先看单帧。</p>
+</div>
+<div class="unit" id="Studio-只取视频中间的一段"><h3>只取视频中间的一段</h3>
+<p>先选中目标镜头，打开「素材」中的视频。拖动预览下方的播放头，点「设为入点」和「设为出点」，或直接填秒数。点「试看选段」核对动作。区间包含入点，出点为第一张不再使用的画面。出点填 0 表示到片尾。以 24 fps 素材为例，取 0.5 至 2.5 秒会选中第 12 至 59 帧。再选择如何适配目标镜头长度，确认后先预演单镜。片尾定格与变速都以这段画面为准。</p>
+<p>操作保留原文件。更换素材时请重新选择范围，锁定替换素材后也会保护入点和出点。先到「版本」保存原参数，可以比较几次不同的取舍。源素材可能是可变帧率，毫秒读数与实际可取的画面不一定重合。精确检查请看导出的帧。</p>
+</div>
+<div class="unit" id="Studio-准备立体商品"><h3>准备立体商品</h3>
+<p>在「场景 → 四向参考」选顺序、尺寸、机距和目标高度。工作台会复制主体、贴图和道具，关闭展台和环境贴图，在浅灰背景上用四个固定机位各拍一张方图。原工程的剪辑、批注、配乐和锁保留在原处。去「分镜板」对照四张图，主体超出画面时增大机距。正面以当前物体朝向为准。四张图都是透视摄影，不能用于量尺寸。</p>
+<p>若需要多视图生成，在四向工程里打开「云端」，选择相应 3D 型号，点「本项目四向图」。只使用当前修订同一批完成的分镜。编辑过工程要重新拍摄。确认图片顺序和外发权限后才可询价。详见<a href="#Cloud">费用与授权</a>。</p>
+<p>导入的 GLB 若带有不需要的悬空碎片，可在「场景 → 清除独立底座」先试 5%，试拍后再调整。0 为关闭，上限为模型高度的 25%。只去掉整体低于界线、与上方几何没有连接的部分。独立的脚垫、轮子也可能被隐藏。带修改器或形态键的模型请保持 0。改动只影响当前场景里的静态主体，原始文件不变。</p>
+</div>
+<div class="unit" id="Studio-定位、标记与预演"><h2>定位、标记与预演</h2>
+<p>点击时间码或按 J，可用全片或指定镜头作基准。直接填整数帧号，或输入「分:秒:帧」。时间从 0 开始。24 fps 时，<code>00:05:03</code> 对应全片第 123 帧。上下方向键切换镜头，Home 和 End 回到本镜首尾。用时间线右上角的加减号或按住 Ctrl 滚轮缩放，点倍数恢复全景。</p>
+<ol>
+<li>选中一个镜头，沿时间线拖到第一帧，按 I。定位到最后一帧，按 O。标记<strong>包含首尾两帧</strong>，单帧选段也有效。</li>
+<li>Shift + 空格循环播放屏幕上现有的预览，Esc 停止。模板样片和旧版本都沿用原来的画面。改完参数后要看新效果，请点时间线的「选段 → 预演选段」。</li>
+<li>选择「导出选段」会自动转换为结束帧不包含的范围。例如标记 27 至 54 帧，导出框显示 27 到 55，共 28 帧。保持画幅和质量一致可复用已完成帧。</li>
+<li>选段只在本次工作中保留，不会裁短原片。切换工程、重启或改变相关时长和帧率后请重新标记。</li>
+</ol>
+</div>
+<div class="unit" id="Studio-复用镜头与选片"><h2>复用镜头与选片</h2>
+<p>先选择来源镜头，在分镜列表顶部点「复用」。勾选目标镜头和所需的相机、灯光、主体动作、落版组。核对每个差异再应用。目标镜头保留原时长和视频来源，按各自时长换算关键帧与落版区间。若锁定项需要修改，整个提案暂停。每个受影响的镜头都会保留原版，可从「版本」恢复。</p>
+<p>在 A/B 对比中选择 A 和 B。选片按具体版本保留，后台新增成果不会更换已选的 B。两版需要相同帧率并有重合的帧区间。采用 B 会更换整镜参数，包括该版本的时长和替换来源。如只想借用某组参数，请使用「复用」。</p>
+<p>音乐面板中的「应用并分析」在分析成功后一次保存音量、偏移、音轨和节拍。分析失败可在原窗口修正，原工程不变。自动卡点也会一起校验节拍和可用时长。</p>
+</div>
+<div class="unit" id="Studio-模型、素材和目录"><h2>模型、素材和目录</h2>
+<ul>
+<li>在「设置 → 模型与素材」添加目录，点上移可提高查找优先级。也可直接点「选择 GGUF 文件」，选中的文件夹会加入待保存的搜索路径。索引会立即预览，确认后点「保存并刷新」。取消不改变配置。</li>
+<li>指定具体 GGUF 后，首次保存会读取该文件计算 SHA-256。移动或改名后，添加新目录，点「按指纹重连」。同名同大小但内容不同的文件会跳过。自动选择模式没有固定文件指纹。工作台不会复制、改写或下载外部权重。</li>
+<li>两端可以选择同一个 GGUF 所在的文件夹。可将下载的权重放入 <code>models</code> 目录。可按需将权重留在外部共享目录。使用前先确认两端都能找到同一文件，并保存一份备份。GGUF 的文件头通过检查只表示可尝试加载。当前编导以 Qwen3 文本模板为准，视觉投影文件、扩散模型和其他架构不保证兼容。</li>
+<li>素材可按内容指纹定位。原文件移走后，把新位置添加到素材目录，检查缺件或重新打开项目。内容被修改的同名文件不会被自动认作原件。文件过多时请缩小目录范围，每次索引上限 10,000 个文件。</li>
+<li>「设置 → 渲染与路径」可指定缓存、成果、字体和各工具程序。FFmpeg 与 ffprobe 建议选同一发行版。更换目录不迁移旧文件，切回原目录可查看旧成果。只选择可信的可执行文件。</li>
+<li>默认数据位于安装目录的 <code>StudioLibrary</code>。也可在启动进程前用环境变量 <code>NANOFILM_HOME</code> 指向本端专用资料库。项目、历史、任务、缓存、凭据分目录保管。不要把 Studio 与节点资料库指到同一位置。</li>
+</ul>
+</div>
+<div class="unit" id="Studio-交付规格"><h2>交付规格</h2>
+<div class="grid" tabindex="0"><table>
+<thead>
+<tr>
+<th>质量</th>
+<th>尺寸</th>
+<th>默认采样</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>draft</td>
+<td>长边最多 640</td>
+<td>3</td>
+</tr>
+<tr>
+<td>preview</td>
+<td>长边最多 960</td>
+<td>8</td>
+</tr>
+<tr>
+<td>final</td>
+<td>项目尺寸</td>
+<td>32</td>
+</tr>
+<tr>
+<td>master</td>
+<td>项目尺寸</td>
+<td>96</td>
+</tr>
+</tbody>
+</table></div>
+<p>默认使用 Cycles，AUTO 会检查可用设备。显存紧张可改 CPU 并降低质量或关闭全段分层。EEVEE 依赖可用图形环境，和 Cycles 的光照表现有差异。手动指定采样为 0 时采用预设。在长镜头上先做小范围验证，按实际磁盘消耗预留空间。</p>
+<ul>
+<li>单镜区间从 0 开始，结束帧不包含在内。比如 S02 输入 24 和 72，输出该镜第 24 至 71 帧，共 48 帧。A/B 对比使用同帧率版本的重合区间。</li>
+<li>可批量输出原始、横版、竖版、方形、4:5、4:3。重排时以项目长边为基准，部分竖版标题移到底部。先核对裁边、安全框和主体位置。</li>
+<li>默认按 <code>StudioLibrary/exports/&lt;项目 ID&gt;/&lt;批次&gt;</code> 另存。完整影片是 <code>film.mp4</code>，视频为 H.264，配乐开启时为 AAC 48 kHz。逐镜 MP4 只含画面。WebM 是界面播放代理。</li>
+<li>每镜的 <code>.blend</code> 可在 Blender 中继续编辑，另选 GLB 可导出主体。手改的 Blender 文件请独立保存，应用不会将修改反解到分镜表。每次出片会产生新目录。</li>
+<li>新保存的 Blender 工程会把文件浏览器目录重置为工程相对路径，内嵌贴图使用相对的 <code>//textures/</code> 路径。工程移到别处也能使用打包的贴图。默认关闭渲染图里的工程路径标记。旧工程、素材自身的注释和拍摄信息不会被自动清除，分享前请检查原始素材。</li>
+<li>可保留 RGB、首中尾或全部分层。控制图来自本地几何体，不包含后加文字和外部替换片段。深度为同镜统一近远范围的近白远黑 16 位 PNG，另保留 EXR、主体遮罩和法线。</li>
+<li><code>source.json</code> 是项目快照，<code>timeline.json</code> 的结束帧不计入镜头，<code>quality.json</code> 包含解码帧数、音画时长、疑似黑帧和意外静止。<code>render.local.json</code> 含本机路径。疑似问题请逐帧查看，静止运镜和有意定格可单独标识。</li>
+</ul>
+</div>
+<div class="unit" id="Studio-第一次给相机设键"><h3>第一次给相机设键</h3>
+<ol>
+<li>选 S02，定位到镜头内第 37 帧，按 K。将方位改为 54.25°，焦距改为 87 mm，点「写入关键帧」。</li>
+<li>仅勾选的通道被写入。首次设置某个通道时，自动保留这个通道原先的起止值。键与键之间线性插值，其余通道继续沿用原运镜曲线。末尾停顿段会定位到最后一个运动帧。轨道镜头只在这里调焦距、翻滚和焦点。</li>
+<li>点击时间线上的蓝色菱形查看或删除对应的键。按 Ctrl+Z 可撤销。重新试拍后检查构图，成果详情里的边界和相邻帧突变提示可以定位到问题帧。</li>
+</ol>
+</div>
+<div class="unit" id="Studio-分层和替换"><h3>分层和替换</h3>
+<p>「分镜板 → 运动矢量」显示当前像素到下一帧的运动，色相对应方向，亮度对应速度。原始 32 位浮点数据保存在多层 EXR。图中背景和静止位置为黑色。控制图反映原 3D 几何，替换视频没有自动估算光流。勾选保留帧后，替换镜头会导出已适配长度的真实画面。截取部分镜头时，分层的首中尾按所选区间计算。</p>
+<p>用 CLI 或 Agent 单独渲染不相邻镜头时，配乐取自每镜在原项目中的时段。<code>timeline.json</code> 中 <code>source_start</code> 表示原片起帧。重新编辑镜头顺序则会建立新的连续时间线。逐帧定位优先查看 PNG 或 MP4，WebM 缓存用于播放。</p>
+</div>
+<div class="unit" id="Studio-迁移与恢复"><h2>迁移与恢复</h2>
+<ul>
+<li>顶栏出现「未保存」时，点开查看原因。版本冲突可另存为副本，确认原工程更新后再决定用哪个版本。磁盘空间不足可以腾出空间后重试。</li>
+<li>当前工程损坏时，打开左上角的项目列表，选择「恢复副本」。软件会使用最近可读的历史修订建立新工程，保留原件。没有完整历史时需要使用已有备份。</li>
+<li>资料库移动或缓存清理后，点「成果库 → 详情 → 重建预览」可用现有 MP4 生成播放文件，不调用云端或渲染器。源 MP4 也丢失时需要先恢复原文件或续渲。</li>
+<li>同一资料库的其他窗口正在渲染时，队列会标识任务归属。请回到原窗口停止。重复点击同一条续渲不会新开第二份恢复任务。</li>
+</ul>
+</div>
+<div class="unit" id="Studio-四种交付文件"><h3>四种交付文件</h3>
+<p>在「导出 → 交付文件」选择格式。交换工程前核对清单与授权。缺少必要原件时请重新定位。两类 <code>.nfilm</code> 文件均可在工作台和节点中作为副本导入，均不包含 AI 权重、个人配置、云任务与历史修订库。</p>
+<div class="grid" tabindex="0"><table>
+<thead>
+<tr>
+<th>选择</th>
+<th>包含内容</th>
+<th>适合用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>精简工程</td>
+<td>当前剪辑、保留的 3D 场景和关联原件。移除未用素材、候选、导演手记和批注</td>
+<td>让下一位创作者接着修改</td>
+</tr>
+<tr>
+<td>完整备份</td>
+<td>全部登记素材、候选、手记和批注</td>
+<td>自己存档或迁移</td>
+</tr>
+<tr>
+<td>镜头表</td>
+<td>JSON 参数、素材名称与内容指纹，含批注和候选，媒体另备</td>
+<td>审核参数，接收方已有素材</td>
+</tr>
+<tr>
+<td>SRT 字幕</td>
+<td>全片时间轴上的主标题、副标题与显示时间，UTF-8 编码</td>
+<td>交给剪辑软件继续排版</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>原件会完整带走。</strong> 精简工程仍包含剪辑所选视频和音乐的整份原文件，其中可能有选段以外的画面、声音或元数据。还会保留项目名称、镜头名称、素材名称和扩展字段。精简不等于匿名化。已烧录文字的 MP4 与同名 SRT 放在一起时，部分播放器会叠加字幕。</p>
+<p>后台队列会显示其他工程的活动任务。停止另一工程的任务前需要确认。通过「任务 → 查看」直接定位对应的成果，多个画幅默认打开最后完成的一版。</p>
+<p>已有渲染可以停止，在「任务」中按原版本续渲。程序会检查已完成帧，缺失或损坏的图像重新计算。相同渲染参数下，只改字幕和音量复用 3D 画面。更换引擎、版本或质量可能使缓存失效。高磁盘占用时先停止所有任务，备份工程和成片，再清理仅用作缓存的目录。请保留 <code>StudioLibrary/catalog</code> 中的托管素材。</p>
+<p>升级时将新版解压到新目录，退出旧版，备份资料库和自选路径。在相同用户下使用原资料库副本或导入 <code>.nfilm</code>。复用旧缓存需保留相应缓存目录，重新解压或移动同一个 Blender 程序不会仅因文件时间变化而丢失复用。更换不同的 Blender 二进制文件会重新计算画面。凭据跟随本机 Windows 用户，迁移到另一台电脑请重新配置。卸载前保留上述数据，再移走程序目录，外置的模型和媒体无需变动。</p>
+</div>
+<div class="unit" id="Studio-快捷键"><h2>快捷键</h2>
+<div class="grid" tabindex="0"><table>
+<thead>
+<tr>
+<th>键</th>
+<th>动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>空格、左右方向键</td>
+<td>播放暂停、前后逐帧</td>
+</tr>
+<tr>
+<td>J、↑、↓、Home、End</td>
+<td>精确定位、上一镜、下一镜、本镜首尾</td>
+</tr>
+<tr>
+<td>I、O、Shift + 空格</td>
+<td>标记包含的第一帧、最后一帧，循环试看</td>
+</tr>
+<tr>
+<td>−、+、0、Ctrl + 滚轮</td>
+<td>缩小、放大、复位、在鼠标位置缩放</td>
+</tr>
+<tr>
+<td>M、B</td>
+<td>按时间码批注、标节拍</td>
+</tr>
+<tr>
+<td>K</td>
+<td>在选定镜头当前帧编辑相机关键帧</td>
+</tr>
+<tr>
+<td>G、F、Esc</td>
+<td>构图参考、专注预览、退出专注</td>
+</tr>
+<tr>
+<td>Ctrl+Z、Ctrl+Y、Ctrl+Shift+Z</td>
+<td>撤销、重做</td>
+</tr>
+<tr>
+<td>Ctrl+S、Ctrl+N</td>
+<td>提交正在编辑的镜头字段并检查保存状态，新建项目</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="#README">返回首页</a> · <a href="#Agents">本地 Agent</a> · <a href="#Cloud">联网和费用</a></p>
+</div></section>
+<section><div class="unit" id="ComfyUI"><h1>ComfyUI 原生节点</h1>
+</div>
+<div class="unit" id="ComfyUI-安装"><h2>安装</h2>
+<p>Registry 安装时搜索 <code>Nanolize T8</code>，核对发布者 <code>t8star</code>。手动安装请按<a href="#README">首页</a>克隆仓库。重启后节点位于 <code>T8/Nanolize</code>。工作流模板在 <code>example_workflows</code>，可从模板菜单打开或直接把 JSON 拖入画布。<code>examples/api</code> 供客户端提交到宿主 <code>/prompt</code> 的 <code>prompt</code> 字段。</p>
+<p>节点使用 <a href="https://docs.comfy.org/custom-nodes/v3_migration" rel="noopener noreferrer" target="_blank">V3 接口</a>，需有 <code>comfy_api.latest</code>、原生 VIDEO 支持及 Python 3.11 以上。实测宿主 0.48.0。使用宿主已有的 Torch、NumPy、Pillow，不要求替换宿主 Python、CUDA 或 Torch。旧宿主提示找不到 <code>comfy_api.latest</code> 或 <code>InputImpl</code> 时，请用支持该接口的宿主。</p>
+<ul>
+<li>先用 <code>16_Match_and_Handoff.json</code> 试运行。它会输出一份精简工程和 SRT 字幕，无需渲染器或模型。</li>
+<li>本地 3D 渲染使用 Blender 4.5 LTS，合成、音乐分析与编码使用 FFmpeg 和 ffprobe。可选的本地编导使用 llama-completion 和 <a href="https://huggingface.co/t8star/Nanolize-Comfy" rel="noopener noreferrer" target="_blank">Qwen3 GGUF</a>。</li>
+<li>推荐使用启动 ComfyUI 时的 PATH。也可以在本机资料库的 <code>settings.local.json</code> 中填写程序绝对路径，参考<a href="#Paths">配置示例</a>。移动工具后请更新配置并重启。</li>
+<li>把自有素材放进宿主 <code>input</code> 或节点额外素材目录。下拉项的数字前缀表示根目录序号。模型也可放在宿主 <code>models/nanolize</code>、<code>models/llm</code>，或通过 <a href="https://docs.comfy.org/basic-concepts/models" rel="noopener noreferrer" target="_blank">额外模型路径</a> 已注册的 <code>nanolize</code>、<code>llm</code>、<code>gguf</code>、<code>text_encoders</code> 目录读取。共享模型只需两端选同一文件夹。重名时在本机配置中指定完整路径。</li>
+<li>缓存、任务和项目默认在节点自己的 <code>Library</code>。进程启动前可通过 <code>NANOFILM_NODE_HOME</code> 指向另一个专用目录。成果默认在宿主 <code>output/Nanolize</code>，也可通过设置修改。宿主「保存视频」会另存一份到其设定位置。</li>
+</ul>
+</div>
+<div class="unit" id="ComfyUI-从示例开始"><h2>从示例开始</h2>
+<p>可下载 <a href="https://github.com/T8mars/Comfyui-Nanolize-T8/raw/main/sample/AURA.nfilm" rel="noopener noreferrer" target="_blank">AURA.nfilm 练习工程</a>。复制到宿主 input 并刷新后，连接「导入工程包 → 检查工程与时间码」，预期得到 S01、S02、S03 共 288 帧和 3 个无缺失素材。也可连接「导入工程包 → 本地渲染 → 保存视频」直接渲染成片。</p>
+<div class="grid" tabindex="0"><table>
+<thead>
+<tr>
+<th>文件开头</th>
+<th>做什么</th>
+<th>建议试改</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01 Product Film</td>
+<td>建工程 → 本地渲染 → 保存视频</td>
+<td>先用 draft，留空镜头 ID 可合成 12 秒全片</td>
+</tr>
+<tr>
+<td>02 First Last Controls</td>
+<td>同一次试拍取首尾、深度、法线、主体遮罩</td>
+<td>切换 first、middle、last 和 all_three，按需接其他图像节点</td>
+</tr>
+<tr>
+<td>03 Replace Second Shot</td>
+<td>新机位渲染第二镜，回填后合成</td>
+<td>断开「回填替换片段」的视频输入，接自己的「加载视频」输出，断开无用的原渲染分支</td>
+</tr>
+<tr>
+<td>04 Director Board</td>
+<td>本地规则给出运镜提议并拍分镜板</td>
+<td>改角度和停顿数，对照关闭或开启应用后的结果</td>
+</tr>
+<tr>
+<td>05 Music Beats</td>
+<td>分析节拍和重排切点</td>
+<td>给工程接一条 AUDIO，检查每镜拍数和尾镜长度</td>
+</tr>
+<tr>
+<td>06 Walk Blender</td>
+<td>导出漫游场景</td>
+<td>打开独立 .blend 文件继续调灯和相机</td>
+</tr>
+<tr>
+<td>07 Project Exchange</td>
+<td>将副本存进节点项目库，另导出 .nfilm</td>
+<td>把导出包放回 input，用「导入工程包」开启新分支</td>
+</tr>
+<tr>
+<td>08 Optional Cloud Disabled</td>
+<td>首尾帧 → 询价 → 付费提交 → 查询 → 视频</td>
+<td>默认关闭。演示连接顺序，未授权时预期会停止。请先看 <a href="#Cloud">费用与授权</a></td>
+</tr>
+<tr>
+<td>09 Local GGUF Director</td>
+<td>用本地 Qwen3 规划镜头</td>
+<td>示例会应用提案并调用 Blender 试拍。只看建议时，把「编导提议」的文字输出接到预览，断开后续应用和拍摄分支</td>
+</tr>
+<tr>
+<td>10 Original Score</td>
+<td>导出原配乐 AUDIO</td>
+<td>接宿主音频预览或保存节点</td>
+</tr>
+<tr>
+<td>11 Portrait Take</td>
+<td>锁住指定内容，切换候选镜头，竖版构图</td>
+<td>查看 9:16 版分镜和时间码，必要时手工调构图</td>
+</tr>
+<tr>
+<td>12 Quote Only Disabled</td>
+<td>仅演示询价</td>
+<td>无提交节点，默认关闭。询价前也需核对外发素材</td>
+</tr>
+<tr>
+<td>13 Timing 30fps</td>
+<td>保持总秒数转成 30 fps，再缩短 S02</td>
+<td>时间码应为 0、120、210、330，试片仅截取第二镜第 20 至 49 帧</td>
+</tr>
+<tr>
+<td>14 Motion Vectors</td>
+<td>读取 S02 第 48 帧的运动</td>
+<td>对照 RGB、彩色方向图和速度遮罩，查看输出的 NPZ 路径</td>
+</tr>
+<tr>
+<td>15 Four Views</td>
+<td>本地拍摄同一主体的四个角度，预览原图和四宫格</td>
+<td>先检查方向和留白，再按需要将第一路 IMAGE 批次接到询价节点的 images</td>
+</tr>
+<tr>
+<td>16 Match and Handoff</td>
+<td>将 S02 缩至 48 帧，复用 S01 灯光后交付精简工程和 SRT</td>
+<td>先将 Match 的 apply 关闭查看差异，再开启并检查是否只改动 S02 与 S03 的灯光。全片共 240 帧，落版从 6.5 秒到 10 秒</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="unit" id="ComfyUI-31 个节点如何组合"><h2>31 个节点如何组合</h2>
+<p>下表中的名称加上前缀 <code>T8Nano</code> 即为 API 类名。工程线为 <code>NANOFILM_PROJECT</code>，编导提议是 <code>NANOFILM_PROPOSAL</code>，云报价为 <code>NANOFILM_QUOTE</code>。工程分支可单独修改。需要可持久打开的项目时，使用 Library 或 Export。</p>
+<div class="grid" tabindex="0"><table>
+<thead>
+<tr>
+<th>节点</th>
+<th>输入和用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Project、Import、Inspect</td>
+<td>模板或完整镜头表建项目，导入带素材的 .nfilm 或仅含清单的 JSON，检查缺件、工具和切点</td>
+</tr>
+<tr>
+<td>Scene、Camera、Locks</td>
+<td>设置主体和灯光，调整镜头参数和时间，锁定或解锁字段。Camera 的 fields 可填 <code>{&quot;end_az&quot;:-18,&quot;hold&quot;:8}</code></td>
+</tr>
+<tr>
+<td>Director、Apply</td>
+<td>规则、本地 GGUF 或已授权的远端模型提出修改。先接 PreviewAny 看差异，把同一版工程和提议接到 Apply。开关为关闭时透传原版</td>
+</tr>
+<tr>
+<td>Beats、Soundtrack</td>
+<td>分析音乐，选定每镜拍数，可取回音轨 AUDIO</td>
+</tr>
+<tr>
+<td>Board、Controls</td>
+<td>分镜总览 IMAGE，首尾 IMAGE、中间选择的 RGB / 深度 / 法线 IMAGE、主体 MASK 与 EXR 目录。all_three 返回首中尾批次</td>
+</tr>
+<tr>
+<td>Views</td>
+<td>输出 4 张方图的 IMAGE 批次、四宫格 IMAGE、独立工程副本、顺序文字和目录。Tripo 顺序为正、左、后、右。混元为正、左、右、后。改变拟用模型时注意切换顺序</td>
+</tr>
+<tr>
+<td>Timing</td>
+<td><code>fps=0</code> 保持帧率，<code>duration</code> 尽量保持秒数，<code>frames</code> 保持帧数。<code>length</code> 大于 0 时单独指定一镜的新长度。<code>stretch</code> 拉伸运动，<code>speed</code> 保持基础运镜速度。会保留变时前的镜头版本。</td>
+</tr>
+<tr>
+<td>Match</td>
+<td><code>source</code> 为来源，<code>targets</code> 用逗号分隔。勾选 camera、light、motion、titles 中的组合，保留各镜时长，按比例映射关键帧。关闭 apply 时原工程透传，差异从第二个输出查看。开启后在每个改动的镜头留一份候选。涉及锁定字段时整次停止</td>
+</tr>
+<tr>
+<td>Motion</td>
+<td>单帧 RGB 和方向图 IMAGE、前向速度 MASK、NPZ 与原始多层 EXR 路径。<code>max_speed</code> 控制速度遮罩达到纯白的阈值。NPZ 中 <code>previous</code> 和 <code>next</code> 是 H × W × 2 的 float32 数组，以当前像素为原点，单位为像素，向右、向下为正。用于本地几何分层。</td>
+</tr>
+<tr>
+<td>Render、Replace、Edit</td>
+<td>逐镜或全片生成文件型 VIDEO，把视频回填到单镜，按镜头 ID 重排与合成。Edit 可直接接前三镜的视频和自定义音乐</td>
+</tr>
+<tr>
+<td>Take、Reframe</td>
+<td>按 ID 采用另一分支的一镜，保留当前场景和音乐。调整横竖比例，竖版先检查标题和主体位置</td>
+</tr>
+<tr>
+<td>Export、Library</td>
+<td><code>nfilm</code> 备份全部素材，<code>active</code> 打包当前剪辑的关联原件，<code>srt</code> 导出主副标题。还可导出 JSON、Blender 工程、主体 GLB，或保存一个供本端 Agent 操作的项目副本</td>
+</tr>
+<tr>
+<td>Review</td>
+<td>向已授权的视觉对话服务发送勾选的参考图和提示词，获得文字审片意见</td>
+</tr>
+<tr>
+<td>Quote、Submit、Query</td>
+<td>分开完成外发与估价、确认付费、按已有 ID 查询与下载。请单独保留请求号</td>
+</tr>
+<tr>
+<td>Ledger</td>
+<td>只读查询本节点资料库的媒体结算、预留和可用预估额度。独立运行即可，无需凭据和网络。输出汇总说明和 JSON</td>
+</tr>
+<tr>
+<td>CloudImage、CloudVideo、Cloud3D</td>
+<td>读取已下载结果，转成 IMAGE、VIDEO 或含 GLB 的工程。只接受本节点云结果目录中的对应文件</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>active</code> 保留调用到的整份视频和音频，包括未选中的片段。它会清理未使用的素材、候选、导演手记与批注，仍保留名称和扩展字段。分享前检查文件。<code>srt</code> 使用全片时间码。没有落版文字时，请先填写标题或副标题。</p>
+</div>
+<div class="unit" id="ComfyUI-运行和恢复"><h2>运行和恢复</h2>
+<p>镜头 ID 例如 <code>S02</code>。帧从 0 开始。Render 的 end 不计入输出，0 表示到镜头结尾。只渲染指定镜头才可填写区间。质量设置与 <a href="#Studio">工作台</a> 相同。相同输入重跑会由宿主或逐帧缓存复用。暂停后再次排入同一参数的任务，已完成的帧会被检查并继续使用。</p>
+<p>「回填替换片段」可以选择裁切、尾帧补齐、变速或循环，处理的是画面。合成沿用项目音乐。控制图、可编辑场景仍来自原始 3D 镜头。只改 S02 时，S01 和 S03 不需要重新渲染。</p>
+<p><code>Replace</code> 的 <code>source_in</code> 和 <code>source_out</code> 单位为秒，包含入点、不含出点。出点 0 表示到素材结尾，两项都为 0 时使用整段。先截取再适配，选区不改变项目配乐的时间线。<code>Scene</code> 的 <code>glb_floor_percent</code> 为 −1 时保留当前设置，0 关闭，正值最多 25。更换主体时会重置清理范围。仅支持静态 GLB，先核对产品底部有无误删。</p>
+<p>升级前保留自定义素材、成果和节点 <code>Library</code> 备份。移出旧插件目录后再放入新版，避免同名节点注册两次。把数据恢复到节点自己的资料库，或导入 .nfilm。不要分享个人设置、服务密钥、带授权开关的付费工作流或整个资料库。</p>
+<p><a href="#README">返回首页</a> · <a href="#Agents">本地 Agent</a> · <a href="#Cloud">联网和费用</a></p>
+</div></section>
+<section><div class="unit" id="Paths"><h1>工具与模型路径 · Paths</h1>
+<p><a href="#README">简体中文</a> · <a href="#README.en">English</a> · <a href="https://huggingface.co/t8star/Nanolize-Comfy" rel="noopener noreferrer" target="_blank">Qwen3 GGUF</a></p>
+</div>
+<div class="unit" id="Paths-ComfyUI"><h2>ComfyUI</h2>
+<p>先试运行示例 16。若只需工程和字幕交付，可跳过以下配置。工具可从宿主 PATH 查找。手动配置时，将下列 JSON 存为节点资料库的 <code>settings.local.json</code>，按实际位置修改。仅保留已安装的项目。重启宿主后运行「检查工程与时间码」查看工具状态。</p>
+<p>Try workflow 16 first. Project and subtitle export work without additional tools. For rendering, make the tools available on the host PATH, or save the example below as <code>settings.local.json</code> in the node library. Adjust the paths, remove unused entries and restart ComfyUI. An explicit path takes precedence over PATH.</p>
+<pre><code class="language-json">{
+  &quot;blender&quot;: &quot;D:/Apps/Blender/blender.exe&quot;,
+  &quot;ffmpeg&quot;: &quot;D:/Apps/ffmpeg/bin/ffmpeg.exe&quot;,
+  &quot;ffprobe&quot;: &quot;D:/Apps/ffmpeg/bin/ffprobe.exe&quot;,
+  &quot;llama&quot;: &quot;D:/Apps/llama.cpp/llama-completion.exe&quot;,
+  &quot;models&quot;: [&quot;D:/AI/Models/GGUF&quot;],
+  &quot;assets&quot;: [&quot;D:/Media/Products&quot;],
+  &quot;cloud_enabled&quot;: false
+}
+</code></pre>
+<div class="grid" tabindex="0"><table>
+<thead>
+<tr>
+<th>项目 / Item</th>
+<th>默认位置 / Default</th>
+<th>可选设置 / Override</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>节点资料库 / Node library</td>
+<td><code>&lt;node&gt;/Library</code></td>
+<td><code>NANOFILM_NODE_HOME</code></td>
+</tr>
+<tr>
+<td>工作台源码 / Studio source</td>
+<td><code>&lt;repo&gt;/StudioLibrary</code></td>
+<td><code>NANOFILM_HOME</code></td>
+</tr>
+<tr>
+<td>节点成果 / Node exports</td>
+<td><code>ComfyUI/output/Nanolize</code></td>
+<td><code>exports</code></td>
+</tr>
+<tr>
+<td>节点模型 / Model folders</td>
+<td><code>ComfyUI/models/nanolize</code>, <code>ComfyUI/models/llm</code></td>
+<td><code>models</code></td>
+</tr>
+<tr>
+<td>节点素材 / Input</td>
+<td><code>ComfyUI/input</code></td>
+<td><code>assets</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>建议在更新前备份资料库，或通过环境变量将其放在插件外部。<code>models</code> 和 <code>assets</code> 是绝对路径数组。模型重名时可将 <code>local_gguf</code> 设为完整文件路径。可执行文件请从<a href="#THIRD_PARTY">上游</a>取得。</p>
+<p>Back up the library before upgrading or set its environment variable to a dedicated folder outside the plugin. Both <code>models</code> and <code>assets</code> accept lists of absolute directories. Set <code>local_gguf</code> to an absolute filename to resolve duplicate model names. See <a href="#THIRD_PARTY">upstream downloads</a>.</p>
+</div>
+<div class="unit" id="Paths-Studio"><h2>Studio</h2>
+<p>在「设置」中选择工具和模型文件。工作台与节点可指向同一份权重。请为两端保留不同的资料库，避免混用设置或任务记录。</p>
+<p>Use Settings to select the tools and GGUF. Both apps can use the same weights. Keep their libraries separate so their settings and jobs stay independent.</p>
+</div></section>
+<section><div class="unit" id="Agents"><h1>让本地 Agent 帮你改镜头</h1>
+<p>两套产品都带有 <code>agent.py</code>。它通过命令行和 MCP 标准输入输出运行，不需要监听端口。可以在没有桌面窗口、没有启动节点宿主的情况下读写本端项目。节点侧操作范围是节点工程库，图的执行依旧交给 ComfyUI。</p>
+</div>
+<div class="unit" id="Agents-选择接入位置"><h2>选择接入位置</h2>
+<p>工作台右上角打开「Agent」，默认限定当前工程。选择客户端并复制片段，合入该客户端已有配置。工作台只生成文本，不会修改客户端偏好或自动登录。移动安装位置、资料库或目标工程后需重新生成。两个安装都接入同一客户端时，请将其中一个服务器名 <code>nanolize</code> 改为独立名称。</p>
+<div class="grid" tabindex="0"><table>
+<thead>
+<tr>
+<th>客户端</th>
+<th>使用哪个片段</th>
+<th>如何验证</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://developers.openai.com/codex/mcp/" rel="noopener noreferrer" target="_blank">Codex</a></td>
+<td>TOML，合入当前配置的 <code>config.toml</code>。避免重复同名表</td>
+<td><code>codex mcp get nanolize</code>，再调用 capabilities</td>
+</tr>
+<tr>
+<td><a href="https://code.claude.com/docs/en/mcp" rel="noopener noreferrer" target="_blank">Claude Code</a></td>
+<td>Claude Code JSON，合入受信任项目的 <code>.mcp.json</code> 中的 mcpServers</td>
+<td><code>claude mcp list</code> 检查连接并按客户端要求确认</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/mcp/mcp-client/README.md" rel="noopener noreferrer" target="_blank">DeepSeek Harness / DSH</a></td>
+<td>把 YAML 补丁保存为 <code>nano.yml</code></td>
+<td><code>dsh --profile headless --patch nano.yml --dump-config</code> 检查客户端插件，再在自己的会话启用这份补丁</td>
+</tr>
+<tr>
+<td><a href="https://antigravity.google/docs/mcp/" rel="noopener noreferrer" target="_blank">Antigravity</a></td>
+<td>标准 MCP JSON，合入客户端管理的 MCP 配置。验收所用的 agy CLI 读取 <code>~/.gemini/config/mcp_config.json</code></td>
+<td>在 MCP 设置查看启用状态，或使用 <code>agy mcp list</code>。交互对话需要客户端具备相应访问权限</td>
+</tr>
+</tbody>
+</table></div>
+<p>生成的片段有本机路径，不要提交给其他人。客户端可能需要单独授权项目文件，使用的模型也可能位于云端。向外部模型发送任何画面之前请先核对范围。</p>
+</div>
+<div class="unit" id="Agents-命令行"><h2>命令行</h2>
+<p>在源码根目录打开 PowerShell，并激活独立版的虚拟环境。下面的代码只读取工具清单、工程与配置片段。</p>
+<pre><code class="language-powershell">$python = &quot;python&quot;
+$entry = &quot;.\agent.py&quot;
+&amp; $python -B -X utf8 $entry capabilities
+&amp; $python -B -X utf8 $entry list_projects
+&amp; $python -B -X utf8 $entry tools
+&amp; $python -B -X utf8 $entry config toml
+</code></pre>
+<p>节点用户可先运行示例 07 创建副本。Registry 包内直接使用宿主 Python 和 <code>agent.py</code>，默认读取节点的 <code>Library</code> 或 <code>NANOFILM_NODE_HOME</code>。若使用同时包含工作台的 Git 源码，默认读取 <code>StudioLibrary</code>，要访问节点工程请明确指定 <code>python agent.py --home ./Library list_projects</code>。设置过资料库路径时请替换为实际值。</p>
+<p>可选的配置格式为 <code>toml</code>、<code>claude</code>、<code>dsh</code>、<code>json</code>、<code>cli</code>。全局参数必须放在操作名之前。以下命令会按第一个可用工程创建一个<strong>待审提案</strong>，再试拍当前已保存的 S02，不会直接应用提案。请先在示例工程中试用。</p>
+<pre><code class="language-powershell">$OutputEncoding = [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+$items = (&amp; $python -B -X utf8 $entry list_projects | ConvertFrom-Json).projects
+$target = $items | Where-Object { $_.id } | Select-Object -First 1
+if (-not $target) { throw '请先创建一个三镜头工程' }
+$read = @{project=$target.id} | ConvertTo-Json -Compress
+$sheet = $read | &amp; $python -B -X utf8 $entry read_project - | ConvertFrom-Json
+if ('S02' -notin $sheet.shots.id) { throw '当前工程没有 S02' }
+$edit = @{project=$sheet.id; revision=$sheet.revision; instruction='只给 S02 向左环绕 45 度，末尾停 8 帧'}
+$edit | ConvertTo-Json -Compress | &amp; $python -B -X utf8 $entry propose -
+$preview = @{project=$sheet.id; revision=$sheet.revision; mode='frame'; shots=@('S02'); frame=0}
+$job = $preview | ConvertTo-Json -Compress | &amp; $python -B -X utf8 $entry produce - | ConvertFrom-Json
+@{job=$job.job} | ConvertTo-Json -Compress | &amp; $python -B -X utf8 $entry status -
+</code></pre>
+<p>命令末尾的 <code>-</code> 从标准输入读取一份 JSON，也可传入 <code>'@request.json'</code>。<code>status</code> 可重复调用。想预演新版本时，先在「智能编导 → 本地 Agent 提案」审阅并应用，再重读当前修订。CLI 以 JSON 输出，业务错误带 error 并返回非零退出码。MCP 客户端则运行 <code>mcp</code> 子命令。</p>
+</div>
+<div class="unit" id="Agents-权限与结果"><h2>权限与结果</h2>
+<div class="grid" tabindex="0"><table>
+<thead>
+<tr>
+<th>启动选项</th>
+<th>授权范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>默认</td>
+<td>capabilities、list_projects、read_project、validate_project、propose、produce、status、cancel、resume。可以保存待审差异、试拍 draft / preview 级别单帧和分镜，不能替你应用修改</td>
+</tr>
+<tr>
+<td><code>--project ID</code></td>
+<td>只访问该工程，禁用新建工程。也限制对已知任务号的查询和恢复</td>
+</tr>
+<tr>
+<td><code>--write</code></td>
+<td>允许 create_project、create_views、apply_proposal、export_project。应用和导出还需客户端传 <code>approved=true</code>。只授予可信客户端，想逐次手工审阅时保留默认权限</td>
+</tr>
+<tr>
+<td><code>--render</code></td>
+<td>可渲染影片、场景及高质量图。默认单任务以 720 帧为限，可在工作台设置中调整</td>
+</tr>
+<tr>
+<td><code>--home 路径</code></td>
+<td>显式选择本端资料库。不要把两个产品连到同一份任务库</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>propose</code> 可传中文快速指令，或传 <code>changes</code> 数组，例如 <code>[{&quot;id&quot;:&quot;S02&quot;,&quot;set&quot;:{&quot;end_az&quot;:-18,&quot;hold&quot;:8}}]</code>。返回版本、提案编号和字段差异。请用读取到的 revision 调用，工程已更新时需重新提议。<code>apply_proposal</code> 写入新修订，锁定组依然有效。</p>
+<p><code>produce</code> 返回 job。<code>status</code> 显示队列状态、进度、复用量和结果。<code>files</code> 相对 capabilities 返回的 <code>export_base</code>，最多列出 128 项。取消后可以用 <code>resume</code> 基于原修订续渲，返回新的任务号。每次批次独立存档。</p>
+</div>
+<div class="unit" id="Agents-复用参数、预演一段与交付"><h3>复用参数、预演一段与交付</h3>
+<p>下面是给三个工具的参数片段。每次都要补上正确的 <code>project</code> 和当前 <code>revision</code>，应用后重新读取修订号。</p>
+<div class="grid" tabindex="0"><table>
+<thead>
+<tr>
+<th>工具</th>
+<th>参数示例</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>propose</td>
+<td><code>{&quot;match_from&quot;:&quot;S01&quot;,&quot;targets&quot;:[&quot;S02&quot;,&quot;S03&quot;],&quot;groups&quot;:[&quot;light&quot;]}</code></td>
+<td>参数组为 camera、light、object、titles。与 instruction、changes 分开使用。返回差异，另行确认应用</td>
+</tr>
+<tr>
+<td>produce</td>
+<td><code>{&quot;mode&quot;:&quot;movie&quot;,&quot;shots&quot;:[&quot;S02&quot;],&quot;start&quot;:27,&quot;end&quot;:55,&quot;quality&quot;:&quot;draft&quot;}</code></td>
+<td>需启用 --render。只渲染第 27 至 54 帧，按 28 帧核对限额。结束帧填 0 表示到镜尾</td>
+</tr>
+<tr>
+<td>export_project</td>
+<td><code>{&quot;format&quot;:&quot;active&quot;,&quot;approved&quot;:true}</code></td>
+<td>需启用 --write，并取得授权。可选 nfilm、active、json、srt</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>export_project</code> 默认使用 <code>nfilm</code> 备份全部登记素材。<code>active</code> 清理未引用素材、候选、批注和导演手记，保留名称、扩展信息与当前场景关联的完整原文件。<code>srt</code> 只导出主副标题和对应时间码。</p>
+<p>进度超过 20 秒未更新时，查询会检查后台渲染进程是否仍持有任务锁。渲染器还在工作时请继续等待。进程异常退出、状态变为 <code>interrupted</code> 时，使用原任务号调用一次 <code>resume</code>，后续查询它返回的新任务号。恢复会检查已有帧，只补算缺失或损坏的帧。</p>
+<p>需要四向参考时，用 <code>--write</code> 且不限定单一工程。向 <code>create_views</code> 传入已有的 <code>project</code>、当前 <code>revision</code>、<code>order</code>（<code>tripo</code> 或 <code>hunyuan</code>）和 <code>size</code>（256 至 4096 的偶数）。返回新工程。再用新 ID 和修订号调用 <code>produce</code>，选择 <code>mode=boards</code>。原工程不变，操作不会向云端发送图片。启用 <code>--project</code> 后不能创建副本。</p>
+<p>对已回填视频的镜头，<code>propose</code> 支持 <code>[{&quot;id&quot;:&quot;S02&quot;,&quot;set&quot;:{&quot;source_in&quot;:0.5,&quot;source_out&quot;:2.5}}]</code>。单位为秒，出点不包含在选段内，出点填 0 表示直到片尾。若同时更换 <code>replacement</code>，引用的资源须已登记在工程中。更换时未指定的入出点会重置。</p>
+<p>重复对原任务号调用 <code>resume</code> 会返回首次恢复产生的任务及其当前状态。若恢复任务本身再次中断，请对最新任务号调用 <code>resume</code>。选择不相邻镜头时，渲染输出会保留每镜原有的配乐时间段。</p>
+<p><strong>建议交给 Agent 的第一句话</strong></p>
+<blockquote>
+<p>先读我授权的工程和锁定范围，只提议 S02 左环绕 45 度，结尾停 8 帧。列出字段差异和需要重渲的帧数，等我确认。保留其他镜头、音轨和主体。不要联网发送素材。</p>
+</blockquote>
+<p>工具不提供付费生成或任意系统命令接口。Agent 客户端若另外拥有终端和文件权限，这些权限仍由客户端自己管理。</p>
+<p><a href="#README">返回首页</a> · <a href="#Paths">路径与配置</a></p>
+</div></section>
+<section><div class="unit" id="Cloud"><h1>联网、素材授权和费用</h1>
+<p>本地模板、手动编辑、快速指令、GGUF、Blender、FFmpeg 和本地 Agent 工具都可以离线使用。<strong>工作台和节点的联网开关默认各自关闭</strong>。不要把 API Key 写进工作流、分镜、脚本、截图或项目文件。已在聊天等渠道明文发送过的密钥建议更换。</p>
+</div>
+<div class="unit" id="Cloud-配置"><h2>配置</h2>
+<p>工作台可在「设置 → 贞贞与兼容接口」启用。节点在<a href="#Paths">本机配置</a>中单独设置 <code>cloud_enabled</code>，建议通过本机进程环境提供密钥。贞贞固定使用 <a href="https://api.seedance.nz/docs/llms.txt" rel="noopener noreferrer" target="_blank">api.seedance.nz</a>。兼容对话服务需填写带 <code>/v1</code> 的基础地址和模型 ID。</p>
+<p>工作台在 Windows 上通过 DPAPI 加密保存凭据。进程环境变量为 <code>NANOFILM_API_KEY</code> 与 <code>NANOFILM_LLM_KEY</code>。节点也可通过 <code>NANOFILM_ENABLE_CLOUD=1</code> 单独启用联网。不要在多人可访问的宿主上启用付费接口。导入他人工作流后请先检查联网开关和候选编号。</p>
+</div>
+<div class="unit" id="Cloud-单次与累计预估上限"><h2>单次与累计预估上限</h2>
+<p>两种限制分别填金额，填 0 表示关闭对应限制。每笔仍需单独授权。提交媒体任务时会取本次授权金额、已开启的本机单次限制和累计剩余额中的较低值。询价后可以返回修改，原来的上传和付费勾选不会保留。</p>
+<ul>
+<li>累计范围是这份资料库内所有项目的媒体任务，从现有记录开始计算，没有每天或每月自动清零。工作台、节点以及其他资料库分别计算。对话和审片单独计费。</li>
+<li>已有人民币结算的同一任务只计一次。已提交、结果不确定、还没收到完整结算的任务先按提交时的有效上限预留。收到完整回执后改用实际结算。明确拒绝的请求不占额度，停止本机等待不会释放预留。</li>
+<li>无法读取的记录、缺少上限的待查任务、其他币种、冲突回执会暂停启用累计限制后的新提交。请先在平台核对，再在原任务上绑定任务号或继续查询。不要用删除记录的方式恢复额度。</li>
+<li>示例中，累计设为 10 元，已结算 6 元、待结算预留 2 元，下一笔最多按 2 元预估。<strong>预估上限不保证最终账单</strong>，平台结算可能高于估价。无法接受浮动时请勿提交。</li>
+</ul>
+</div>
+<div class="unit" id="Cloud-编导与审片"><h2>编导与审片</h2>
+<p>「智能编导」的快速指令走本机规则，GGUF 使用随包推理引擎。选择贞贞或兼容对话服务时，核对本次将发出的要求、主体类型和镜头摘要。可以从贞贞读取模型目录，但列出模型不保证该账号有可用通道。审片另选支持视觉的模型，只发送确认的图片和文字。图像会缩小并转成 JPEG，每次至多 4 张。</p>
+<p>贞贞首次使用可试 <code>qwen/qwen3.8-omni-flash</code>。想使用其他模型可以直接修改模型 ID。兼容接口请按本地服务填入实际模型名。遇到通道不可用、限流或回复截断时不会自动付费重发。先保存当前提议和镜头版本，再决定是否改用其他通道。</p>
+<p>每次<a href="https://api.seedance.nz/docs/chat-completions.txt" rel="noopener noreferrer" target="_blank">对话</a>只请求一次回复，默认上限为 1600 输出 Token。输入、输出及图片按所选服务计价。即使返回格式不合要求也可能收费。<strong>媒体估价上限不适用于对话和审片</strong>。请求失败或建议不可用时，原项目保持不变。可改用本地模型或手动调整。</p>
+</div>
+<div class="unit" id="Cloud-做一个云端候选"><h2>做一个云端候选</h2>
+<p>工作台新渲染的 PNG 与 EXR 会关闭 Blender 的文件路径标记。上传 PNG 时还会移除旧版 Blender 写入的 <code>File</code> 文本块，只处理上传副本。其他元数据可能保留，例如拍摄位置或相机序列号。分享前请确认素材适合公开。</p>
+<ol>
+<li>先试拍本地首中尾或完整单镜。选定镜头，点「云端」，检查用途、型号、提示词、时长和分辨率。首尾图请使用当前项目渲染出的画面，核对批次、镜头号和帧号。也可以自己选择本地文件。</li>
+<li>检查外发清单。<strong>只询价也可能实际上传图片或视频</strong>。<a href="https://api.seedance.nz/docs/upload.txt" rel="noopener noreferrer" target="_blank">文件上传</a>会产生暂时可访问的公网链接。参考素材可能带有元数据，外发前请检查授权与隐私。不同意时保持关闭。</li>
+<li>同意外发后点「只询价」。检查人民币金额、报价性质和候选数量。不会因获得报价而自动发起生成。本地询价上下文可用于 1 小时内的同一份提交。历史报价只供核对。</li>
+<li>确认愿意承担此次费用，填写单次预估上限。估算价需另行接受浮动风险。<strong>本机上限和请求头 X-Max-Cost 只限制预估金额，不能保证最终结算或累计支出</strong>。本机设置为 0 表示使用每笔的具体上限。要求严格预算时请结合服务端独立额度和账单控制。未知价格或币种时不允许提交。</li>
+<li>提交后保存本地请求号和平台任务号。等待或返回「云端 → 查看云任务」。下载完成后再导入当前项目，图片可作素材，视频可替换单镜，合规 GLB 可用作主体。工程中的原 3D 镜头仍可继续编辑。</li>
+</ol>
+<div class="grid" tabindex="0"><table>
+<thead>
+<tr>
+<th>创作方式</th>
+<th>输入约束与用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Z-Image</td>
+<td>纯文字生图，适合美术草图</td>
+</tr>
+<tr>
+<td>Nano Banana 3、Seedream</td>
+<td>美术候选。Seedream 需要 1 至 10 张参考图和至少 5 个字。Flash 可选 1K、1.5K、2K，Pro 可选 1K、2K。结果尺寸依服务端返回</td>
+</tr>
+<tr>
+<td>Seedance 2.6 标准 / Flash</td>
+<td>文生视频不带文件。图生视频按顺序使用首帧与可选的尾帧。两种多模态模式均使用一段参考视频。时长 4 至 30 秒</td>
+</tr>
+<tr>
+<td>可灵 4.5 预览</td>
+<td>首帧与可选的尾帧，4 至 45 秒，支持 480p 或 1080p 的本地参数校验</td>
+</tr>
+<tr>
+<td>Tripo H3.5</td>
+<td>文本、单图或 2 至 4 张多视图。四张时顺序为正面、左侧、背面、右侧</td>
+</tr>
+<tr>
+<td>混元 3D 3.6</td>
+<td>文本或 1 至 8 张图。四张时按正面、左侧、右侧、背面排列。每张最多 10 MB，每边为 128 至 5000 像素。用 PNG、JPG，首张也可用 WebP。图生模式只提交图片和生成参数</td>
+</tr>
+</tbody>
+</table></div>
+<p>两种 3D 输出都按自包含 GLB 2.0 检查。网格质量、比例、朝向和贴图仍需试拍检查。先从「场景 → 四向参考」拍摄，可以用「本项目四向图」自动按所选服务重排。节点用户请在 Views 中直接选择对应顺序。</p>
+<p>以上是本版本适配的请求范围。实际可用型号、计费和服务端限制请在操作前核对平台返回。</p>
+</div>
+<div class="unit" id="Cloud-查询、异常与重试"><h2>查询、异常与重试</h2>
+<ul>
+<li>
+<p>本机设置和提交窗口都有单次预估上限时，使用较低的有效值作为请求上限。平台在排队或生成时返回的临时用量不记作已结算。媒体任务完成或失败后，只核算带金额和币种的回执。最终账单请再到服务商核对。</p>
+</li>
+<li>
+<p>工作台和节点各自留存请求记录。同一候选和同一组输入只提交一次。软件记录<a href="https://api.seedance.nz/docs/price-estimate.txt" rel="noopener noreferrer" target="_blank">预估价格</a>与平台<a href="https://api.seedance.nz/docs/usage.txt" rel="noopener noreferrer" target="_blank">最终用量</a>，未返回的结算显示待查。钱包总额还可能包含其他调用，核账时以对应的任务账单为依据。</p>
+</li>
+<li>
+<p>视频询价使用 <code>/v1/video/generations/estimate</code>，提交和查询采用 <code>/v1/videos</code>。不会在另一套提交接口上自动补投。停止本机等待不会取消远端任务。查询时默认每 4 秒核对，限流会退避。</p>
+</li>
+<li>
+<p>提交中断或状态不确定时，先到平台按时间核对<a href="https://api.seedance.nz/docs/tasks.txt" rel="noopener noreferrer" target="_blank">任务记录</a>与账单。已有任务号时可绑定或直接续查。不要因为等待超时就换候选编号重投。</p>
+</li>
+<li>
+<p>查询节点的 <code>source=local</code> 接本地请求号，<code>video</code>、<code>image</code>、<code>3d</code> 则接平台任务号。等待秒数为 0 时只查一次。结果过期或下载中断时先按原任务号重新查，损坏的本地缓存会重新校验。平台已移除素材时可能无法恢复。</p>
+</li>
+<li>
+<p>远端已完成但本地下载中断时，等待模式可对网络波动重试查询和下载，保留同一个任务号。手动查询也能恢复。已下载的文件会按指纹复查。</p>
+</li>
+<li>
+<p>节点询价里的 candidate 是候选标识。同一候选与输入可复用本地记录。确实要产生新候选时更换标识并重新核对估价。工作流保存前关闭上传、付费确认和浮动授权，并移除个人任务号。不要在开启付费权限的宿主运行不受信任的图。</p>
+</li>
+<li>
+<p>离线也可以打开工作台的「云端 → 查看云任务」。分别汇总当前工程和本机资料库收到的人民币结算。同一个远端任务只算一次，其他币种、冲突回执和待核对任务单列。对话用量及其他安装的活动不在此表内。回执不全时可按原任务号继续查询。</p>
+</li>
+<li>
+<p>节点 <code>Query</code> 关闭联网时可读取 <code>source=local</code> 且已下载并通过文件校验的结果，不会触发重投。切换候选前核对旧任务，询价超过一小时需重新确认价格。</p>
+</li>
+<li>
+<p>节点「本机媒体费用」可单独运行，离线返回汇总和 JSON。统计范围限当前节点资料库。对于提交结果不确定的请求，在平台核对任务后，使用独立的 Query 节点，选择 <code>local</code>，填原本地请求号，并在恢复栏填写核实过的远端任务号。已绑定后可清空恢复栏。不要接入提交或询价节点重跑。</p>
+</li>
+</ul>
+<p><a href="#README">返回首页</a> · <a href="#ComfyUI">节点和工作流</a></p>
+</div></section>
+<section><div class="unit" id="THIRD_PARTY"><h1>External components</h1>
+<p>The source repository and the Comfy Registry package contain no model weights or third-party executables. Install only the components needed for your workflow. Each remains subject to its upstream terms.</p>
+<div class="grid" tabindex="0"><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Use</th>
+<th>Reference build</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.blender.org/about/license/" rel="noopener noreferrer" target="_blank">Blender</a></td>
+<td>Scene construction, rendering and control passes in a separate process</td>
+<td><a href="https://download.blender.org/release/Blender4.5/" rel="noopener noreferrer" target="_blank">4.5 LTS</a></td>
+</tr>
+<tr>
+<td><a href="https://ffmpeg.org/legal.html" rel="noopener noreferrer" target="_blank">FFmpeg and ffprobe</a></td>
+<td>Audio analysis, clip decoding and video export</td>
+<td><a href="https://ffmpeg.org/download.html" rel="noopener noreferrer" target="_blank">FFmpeg</a></td>
+</tr>
+<tr>
+<td><a href="https://github.com/ggml-org/llama.cpp/blob/b13721/LICENSE" rel="noopener noreferrer" target="_blank">llama.cpp</a></td>
+<td>Optional local shot planning</td>
+<td><a href="https://github.com/ggml-org/llama.cpp/releases/tag/b13721" rel="noopener noreferrer" target="_blank">b13721</a></td>
+</tr>
+<tr>
+<td><a href="https://huggingface.co/Qwen/Qwen3-1.7B-GGUF" rel="noopener noreferrer" target="_blank">Qwen3-1.7B GGUF</a></td>
+<td>Optional text model, unmodified Q8_0 weights under Apache 2.0</td>
+<td><a href="https://huggingface.co/t8star/Nanolize-Comfy/tree/main" rel="noopener noreferrer" target="_blank">Mirror and license</a></td>
+</tr>
+<tr>
+<td><a href="https://doc.qt.io/qtforpython-6/licenses.html" rel="noopener noreferrer" target="_blank">Qt for Python</a></td>
+<td>Studio desktop interface only</td>
+<td><a href="https://pypi.org/project/PySide6/6.9.3/" rel="noopener noreferrer" target="_blank">PySide6 6.9.3</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>The ComfyUI extension uses the host's PyTorch, NumPy and Pillow packages. Studio uses a separate Python environment with NumPy and Pillow.</p>
+</div></section>
+<section><div class="unit" id="README.en"><h1>Nanolize T8</h1>
+<p><a href="#README">简体中文</a> · <strong>English</strong>　｜　<a href="https://registry.comfy.org/nodes/nanolize-t8" rel="noopener noreferrer" target="_blank">Comfy Registry</a> · <a href="https://huggingface.co/t8star/Nanolize-Comfy" rel="noopener noreferrer" target="_blank">Model</a> · <a href="../example_workflows">Workflows</a></p>
+<p>Build a short film from editable 3D shots. Compare camera angles and lighting on a storyboard, replace a single take or cut to a beat, then export an MP4, a Blender scene, control passes and subtitles.</p>
+<p><strong>31 native nodes · 16 example workflows · Two independent apps</strong></p>
+<p>ComfyUI and the desktop Studio run independently. They can share one GGUF file and exchange projects through <code>.nfilm</code> files. Basic editing works offline without weights or an API key.</p>
+</div>
+<div class="unit" id="README.en-ComfyUI"><h2>ComfyUI</h2>
+<p>Search for <strong>Nanolize T8</strong> by <code>t8star</code> in Manager. If the listing is unavailable, run the following command from the ComfyUI root. Pick one installation method.</p>
+<pre><code class="language-bash">git clone https://github.com/T8mars/Comfyui-Nanolize-T8.git custom_nodes/nanolize-t8
+</code></pre>
+<p>Restart ComfyUI and search for <code>Nanolize</code>. Use Python 3.11+ and a host with the V3 API and native VIDEO support. Tested on ComfyUI 0.48.0 using its existing PyTorch, NumPy and Pillow packages.</p>
+<div class="grid" tabindex="0"><table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Open this workflow</th>
+<th>Additional requirements</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Check an offline export</td>
+<td><a href="../example_workflows/16_Match_and_Handoff.json">16 · Match lighting and export a project and SRT</a></td>
+<td>None</td>
+</tr>
+<tr>
+<td>Make a 12-second headphone film</td>
+<td><a href="../example_workflows/01_Product_Film.json">01 · Render and save video</a></td>
+<td>Blender, FFmpeg and ffprobe</td>
+</tr>
+<tr>
+<td>Extract endpoint frames, depth and normals</td>
+<td><a href="../example_workflows/02_First_Last_Controls.json">02 · Control passes</a></td>
+<td>Blender</td>
+</tr>
+<tr>
+<td>Direct the second shot with a text prompt</td>
+<td><a href="../example_workflows/09_Local_GGUF_Director.json">09 · Local director and storyboard</a></td>
+<td>GGUF, llama-completion and Blender</td>
+</tr>
+</tbody>
+</table></div>
+<p>Open a template or drag JSON from <code>example_workflows</code> onto the canvas. Use the <a href="../examples/api">API graphs</a> for <code>/prompt</code>. Install the tools you need and add them to PATH or <a href="#Paths">configure absolute paths</a>. Place the optional <a href="https://huggingface.co/t8star/Nanolize-Comfy" rel="noopener noreferrer" target="_blank">Qwen3 GGUF</a> in <code>ComfyUI/models/nanolize/</code>.</p>
+</div>
+<div class="unit" id="README.en-Standalone Studio"><h2>Standalone Studio</h2>
+<p>Use a separate checkout and Python 3.12 virtual environment. These commands run in Windows PowerShell.</p>
+<pre><code class="language-powershell">py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-studio.txt
+.\.venv\Scripts\python.exe start.py
+</code></pre>
+<p>Open <strong>＋ → 练习工程</strong> to compare two takes of the second shot. Set tool and model paths in Settings. The Registry package installs the node side only. Studio and its practice project are available in this repository.</p>
+<p><a href="#ComfyUI">Node guide (中文)</a> · <a href="#Studio">Studio (中文)</a> · <a href="#Agents">Agent &amp; MCP (中文)</a> · <a href="#THIRD_PARTY">External components</a></p>
+<p><strong>Cloud access is off by default.</strong> Cloud workflows may upload media and incur charges. <a href="#Cloud">Review permissions and limits (中文)</a> before enabling them. Keep keys out of workflows and source control.</p>
+</div>
+<div class="unit" id="README.en-License"><h2>License</h2>
+<p>Original work in this repository is licensed under the <a href="../LICENSE">Apache License 2.0</a>. Third-party tools and weights retain their respective licenses.</p>
+</div>
+<div class="unit" id="README.en-T8star"><h2>T8star</h2>
+<p><a href="https://space.bilibili.com/385085361" rel="noopener noreferrer" target="_blank">Bilibili</a> · <a href="https://www.youtube.com/@T8star-Aix/" rel="noopener noreferrer" target="_blank">YouTube</a> · <a href="https://api.seedance.nz/sign-up?aff=5f4w" rel="noopener noreferrer" target="_blank">API</a> · <a href="https://www.openzhenzhen.com" rel="noopener noreferrer" target="_blank">Free gallery</a> · <a href="https://www.runninghub.ai/zh-cn/user-center/1907375370302308353/userPost?inviteCode=rh-v1121" rel="noopener noreferrer" target="_blank">AI apps</a> · <a href="https://pan.quark.cn/s/264edb7e36bd" rel="noopener noreferrer" target="_blank">ComfyUI bundle</a> · <a href="https://huggingface.co/t8star" rel="noopener noreferrer" target="_blank">Hugging Face</a></p>
+<p>The API and AI app links include referral parameters.</p>
+</div></section>
+<footer>v1.3.0 · 本机文档　/　按 Ctrl+P 打印，外部参考链接需要联网。</footer></article></main>
+<script>
+const $=id=>document.getElementById(id), search=$('find'), nav=$('index'), anchors=[...nav.querySelectorAll('a')], units=[...document.querySelectorAll('article .unit')];
+for(const table of document.querySelectorAll('.grid table')){
+ const headings=[...table.tHead.rows[0].cells].map(th=>th.textContent);
+ if(headings.length>2)for(const row of table.tBodies[0].rows){
+  for(let k=1;k<row.cells.length;k++)row.cells[k].dataset.label=headings[k];
+ }
+}
+const originals=units.map(u=>u.innerHTML), all=units.map(u=>u.textContent.toLowerCase());
+function reveal(a){
+ if(!a||!nav.clientHeight)return;
+ const b=a.getBoundingClientRect(), frame=nav.getBoundingClientRect();
+ if(b.top<frame.top||b.bottom>frame.bottom)nav.scrollTop+=b.top-frame.top-(nav.clientHeight-b.height)/2;
+}
+function menu(open){nav.classList.toggle('open',open);$('menu').setAttribute('aria-expanded',String(open));if(open)reveal(nav.querySelector('[aria-current=true]'))}
+$('menu').onclick=()=>menu(!nav.classList.contains('open'));
+let previous;
+function update(){
+ const active=units.filter(u=>!u.hidden&&u.getBoundingClientRect().top<=160).at(-1)||units.find(u=>!u.hidden);
+ if(previous===active)return;
+ previous=active;
+ anchors.forEach((a,i)=>a.setAttribute('aria-current',String(units[i]===active)));
+ reveal(anchors[units.indexOf(active)]);
+}
+function query(){
+ const key=search.value.toLowerCase().trim();
+ let shown=0;
+ units.forEach((u,i)=>{
+  u.innerHTML=originals[i];
+  const visible=!key||all[i].includes(key);
+  u.hidden=anchors[i].hidden=!visible;
+  if(!visible)return;
+  shown++;
+  if(!key)return;
+  const walk=document.createTreeWalker(u,NodeFilter.SHOW_TEXT),hits=[];
+  while(walk.nextNode()){if(walk.currentNode.data.toLowerCase().includes(key))hits.push(walk.currentNode)}
+  for(const node of hits){
+   const raw=node.data, lower=raw.toLowerCase(),frag=new DocumentFragment();let pos=0,n;
+   while((n=lower.indexOf(key,pos))>=0){
+    frag.append(raw.slice(pos,n));const mark=document.createElement('mark');mark.textContent=raw.slice(n,n+key.length);frag.append(mark);pos=n+key.length;
+   }
+   frag.append(raw.slice(pos));node.replaceWith(frag);
+  }
+ });
+ for(const section of document.querySelectorAll('article section'))section.hidden=![...section.children].some(u=>!u.hidden);
+ $('miss').hidden=shown>0;$('num').textContent=key?shown+' 节':'';
+ window.scrollTo(0,0);nav.scrollTo(0,0);previous=null;update();
+}
+search.oninput=query;
+document.addEventListener('keydown',e=>{
+ if(e.key==='/'&&e.target!==search&&!e.ctrlKey&&!e.metaKey){e.preventDefault();search.focus();search.select()}
+ if(e.key==='Escape'){menu(false);if(search.value){search.value='';query()}search.blur()}
+});
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a');
+ if(!e.target.closest('#menu,#index')||a)menu(false);
+ if(a&&a.getAttribute('href').startsWith('#')){
+   if(search.value){search.value='';query()}
+   const target=$(decodeURIComponent(a.hash.slice(1)));
+   if(target)setTimeout(()=>{target.scrollIntoView();update()},0);
+ }
+});
+window.addEventListener('hashchange',()=>{if(search.value){search.value='';query();$(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView()}update()});
+window.addEventListener('scroll',update,{passive:true});
+window.addEventListener('resize',()=>{previous=null;update()});update();
+</script>
+</html>

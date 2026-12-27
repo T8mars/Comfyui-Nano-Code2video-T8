@@ -1,0 +1,295 @@
+{
+  "last_node_id": 5,
+  "last_link_id": 4,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "T8NanoProject",
+      "title": "Nanolize · 新建 / 读取工程",
+      "pos": [
+        0,
+        60
+      ],
+      "size": [
+        346,
+        510
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "工程",
+          "type": "NANOFILM_PROJECT",
+          "links": [
+            1
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "项目 JSON",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8NanoProject",
+        "cnr_id": "nanolize-t8",
+        "ver": "1.3.0"
+      },
+      "widgets_values": [
+        "product",
+        "Nanolize · product",
+        24,
+        1280,
+        720,
+        "",
+        "builtin"
+      ],
+      "color": "#57334a",
+      "bgcolor": "#302634"
+    },
+    {
+      "id": 2,
+      "type": "T8NanoViews",
+      "title": "Nanolize · 四向参考图",
+      "pos": [
+        420,
+        60
+      ],
+      "size": [
+        346,
+        506
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "project",
+          "type": "NANOFILM_PROJECT",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "四张原图",
+          "type": "IMAGE",
+          "links": [
+            2
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "四宫格",
+          "type": "IMAGE",
+          "links": [
+            3
+          ],
+          "slot_index": 1
+        },
+        {
+          "name": "四向副本",
+          "type": "NANOFILM_PROJECT",
+          "links": [],
+          "slot_index": 2
+        },
+        {
+          "name": "视图顺序",
+          "type": "STRING",
+          "links": [
+            4
+          ],
+          "slot_index": 3
+        },
+        {
+          "name": "导出目录",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 4
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "T8NanoViews",
+        "cnr_id": "nanolize-t8",
+        "ver": "1.3.0"
+      },
+      "widgets_values": [
+        "tripo",
+        640,
+        8.8,
+        1.4,
+        "cycles",
+        "AUTO",
+        5
+      ],
+      "color": "#57334a",
+      "bgcolor": "#302634"
+    },
+    {
+      "id": 3,
+      "type": "PreviewImage",
+      "title": "供重建的四张独立原图",
+      "pos": [
+        890,
+        45
+      ],
+      "size": [
+        425,
+        365
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": [],
+      "color": "#2b394e",
+      "bgcolor": "#202935"
+    },
+    {
+      "id": 4,
+      "type": "PreviewImage",
+      "title": "构图检查 · 不含展台",
+      "pos": [
+        1380,
+        45
+      ],
+      "size": [
+        425,
+        365
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": [],
+      "color": "#2b394e",
+      "bgcolor": "#202935"
+    },
+    {
+      "id": 5,
+      "type": "PreviewAny",
+      "title": "从左到右的批次顺序",
+      "pos": [
+        890,
+        555
+      ],
+      "size": [
+        346,
+        365
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "STRING",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [],
+      "color": "#2b394e",
+      "bgcolor": "#202935"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "NANOFILM_PROJECT"
+    ],
+    [
+      2,
+      2,
+      0,
+      3,
+      0,
+      "IMAGE"
+    ],
+    [
+      3,
+      2,
+      1,
+      4,
+      0,
+      "IMAGE"
+    ],
+    [
+      4,
+      2,
+      3,
+      5,
+      0,
+      "STRING"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.7235142118863049,
+      "offset": [
+        130,
+        164
+      ]
+    }
+  },
+  "version": 0.4
+}

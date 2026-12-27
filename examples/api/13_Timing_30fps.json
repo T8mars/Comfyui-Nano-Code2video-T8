@@ -1,0 +1,76 @@
+{
+  "1": {
+    "class_type": "T8NanoProject",
+    "inputs": {
+      "template_name": "product",
+      "name": "Nanolize · product",
+      "fps": 24,
+      "width": 1280,
+      "height": 720,
+      "sheet": "",
+      "audio_mode": "builtin"
+    }
+  },
+  "2": {
+    "class_type": "T8NanoTiming",
+    "inputs": {
+      "project": [
+        "1",
+        0
+      ],
+      "fps": 30,
+      "timing": "duration",
+      "shot_id": "S02",
+      "length": 90,
+      "method": "stretch"
+    }
+  },
+  "3": {
+    "class_type": "T8NanoInspect",
+    "inputs": {
+      "project": [
+        "2",
+        0
+      ]
+    }
+  },
+  "4": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "3",
+        2
+      ]
+    }
+  },
+  "5": {
+    "class_type": "T8NanoRender",
+    "inputs": {
+      "project": [
+        "2",
+        0
+      ],
+      "shot_id": "S02",
+      "quality": "draft",
+      "engine": "cycles",
+      "device": "AUTO",
+      "samples": 0,
+      "start": 20,
+      "end": 50,
+      "keep_frames": false,
+      "layers": false
+    }
+  },
+  "6": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": [
+        "5",
+        0
+      ],
+      "filename_prefix": "Nanolize/timing",
+      "format": "auto",
+      "format.codec": "auto"
+    }
+  }
+}

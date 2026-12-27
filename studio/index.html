@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' qrc:; style-src 'self' 'unsafe-inline'; img-src 'self' file: data:; media-src 'self' file: blob:; font-src 'self'; object-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Nanolize Studio</title>
+<link rel="stylesheet" href="style.css">
+<script src="qrc:///qtwebchannel/qwebchannel.js" defer></script>
+<script src="app.js" defer></script>
+<script src="panels.js" defer></script>
+<script src="integrations.js" defer></script>
+<script src="craft.js" defer></script>
+</head>
+<body>
+<div id="shell">
+<header class="row">
+  <div class="brand"><img src="mark.svg" alt=""><div><small>T8STAR-AIX</small><strong>Nanolize <span>Studio</span></strong></div></div>
+  <button class="projectName" data-act="projects"><i data-icon="folder"></i><b id="name">打开项目</b><i data-icon="down"></i></button>
+  <button class="square soft" data-act="new" title="从模板新建"><i data-icon="plus"></i></button>
+  <span class="divider"></span>
+  <button class="square" data-act="undo" title="撤销 Ctrl + Z"><i data-icon="undo"></i></button>
+  <button class="square" data-act="redo" title="重做 Ctrl + Y"><i data-icon="redo"></i></button>
+  <button id="saved" data-act="history" title="修订记录"><i data-icon="check"></i>已保存</button>
+  <span class="grow"></span>
+  <button data-act="agent" class="optional"><i data-icon="terminal"></i>Agent</button>
+  <button data-act="cloud" class="optional"><i data-icon="cloud"></i>云端</button>
+  <button data-act="settings" class="square" title="路径、偏好与凭据"><i data-icon="settings"></i></button>
+  <button class="btn primary" data-act="export"><i data-icon="export"></i>导出</button>
+</header>
+<div id="editing">
+  <aside class="panel" id="left">
+    <div id="leftTabs" class="tabs"></div>
+    <div class="sideBody scroll" id="shots"></div>
+    <div class="leftFoot" id="leftFoot"></div>
+  </aside>
+  <section class="panel" id="viewer">
+    <div class="row bar">
+      <div class="seg" id="viewTabs"></div>
+      <span class="grow"></span>
+      <button data-act="guide" class="square" title="构图参考线 G"><i data-icon="guide"></i></button>
+      <button data-act="expand" class="square" title="专注预览 F"><i data-icon="expand"></i></button>
+    </div>
+    <div id="screen">
+      <div id="players"><div class="stage" id="stageA"><video id="a" playsinline preload="auto"></video><img id="still" alt="">
+        <div id="unshot" hidden><strong id="unshotName"></strong><span id="unshotFrame"></span><button data-act="frame" class="btn primary"><i data-icon="camera"></i>试拍当前帧</button></div>
+        <div id="guides" hidden></div></div>
+      <div class="stage" id="stageB" hidden><video id="b" muted playsinline preload="auto"></video></div></div>
+      <div id="mediaLabel"></div><div id="playerBadge" hidden></div>
+      <div id="screenHint" hidden></div>
+      <button id="resetView" data-act="expand" title="退出专注模式"><i data-icon="collapse"></i></button>
+    </div>
+    <div id="alternates" hidden></div>
+    <div class="transport row">
+      <button class="timer" data-act="jump" title="定位时间码或帧号 J"><b id="clock">00:00:00</b><span id="duration"></span></button>
+      <div class="row transportButtons">
+        <button data-act="loop" class="square" title="循环播放"><i data-icon="loop"></i></button>
+        <button data-act="prev" class="square" title="上一帧 ←"><i data-icon="prev"></i></button>
+        <button data-act="play" id="play" title="播放 / 暂停 空格"><i data-icon="play"></i></button>
+        <button data-act="next" class="square" title="下一帧 →"><i data-icon="next"></i></button>
+        <button data-act="mute" id="mute" class="square" title="静音"><i data-icon="sound"></i></button>
+      </div>
+      <div class="row end"><button data-act="comment" title="时间码批注 M"><i data-icon="comment"></i><span id="commentCount"></span></button>
+      <button data-act="takes" title="版本与候选"><i data-icon="layers"></i>版本</button></div>
+    </div>
+    <div class="quick row">
+      <span id="viewInfo" class="grow"></span>
+      <button class="btn light" data-act="frame" title="渲染时间针所指帧"><i data-icon="camera"></i>当前帧</button>
+      <button class="btn light" data-act="boards" title="渲染各镜首中尾帧"><i data-icon="grid"></i>拍分镜</button>
+      <div class="row split"><button class="btn pink" data-act="draft"><i data-icon="clap"></i>动态预演</button><button class="btn pink" data-act="options" title="预演选项"><i data-icon="down"></i></button></div>
+    </div>
+  </section>
+  <aside class="panel" id="right">
+    <div class="row bar" id="insTitle"></div><div id="insTabs" class="tabs"></div>
+    <div id="inspector" class="scroll"></div>
+  </aside>
+</div>
+<section class="panel" id="timeline">
+  <div class="row tlbar">
+    <b class="sectionTitle"><i data-icon="timeline"></i>时间线</b>
+    <span id="tlInfo"></span>
+    <span class="grow"></span>
+    <button data-act="range" id="rangeBtn" title="本镜选段 · I 标首帧，O 标尾帧"><i data-icon="film"></i><span id="rangeName" aria-live="polite">选段</span></button>
+    <div class="zoomBox row" role="group" aria-label="时间线缩放">
+      <button data-act="zoomTl" data-v="-1" title="缩小时间线 −"><i data-icon="minus"></i></button>
+      <button data-act="zoomTl" data-v="0" title="时间线适应窗口" id="zoomLabel">1×</button>
+      <button data-act="zoomTl" data-v="1" title="放大时间线 +"><i data-icon="plus"></i></button>
+    </div>
+    <button class="optional" data-act="project"><i data-icon="ratio"></i><span id="ratio"></span></button>
+    <span class="divider"></span>
+    <button data-act="beat" title="在当前帧添加或移除节拍 B"><i data-icon="beat"></i>打点</button>
+    <button data-act="audio"><i data-icon="music"></i><span id="bpm"></span>音乐</button>
+    <button data-act="jobs" id="jobsBtn"><i data-icon="stack"></i>任务<span id="jobCount"></span></button>
+  </div>
+  <div id="trackMatrix">
+    <div class="trackNames"><span></span><button data-act="lockSequence" title="锁定顺序与时长"><i data-icon="film"></i>画面<i id="vl"></i></button>
+      <button data-act="lockAudio" title="锁定音轨"><i data-icon="wave"></i>音轨<i id="al"></i></button></div>
+    <div id="trackWrap"><div id="tracks">
+      <div id="ruler"></div><div id="film"></div>
+      <div id="wave"><canvas id="waveform"></canvas></div>
+      <div id="selection" hidden></div><div id="markers"></div><div id="needle"></div></div>
+    </div>
+  </div>
+</section>
+<footer class="row"><span class="greenDot"></span><span id="status">正在读取项目…</span>
+  <button id="progress" data-act="jobs" hidden></button><button class="square" data-act="stop" id="stop" title="停止本地渲染" hidden><i data-icon="stop"></i></button>
+  <span class="grow"></span><button data-act="outputs"><i data-icon="folder"></i>成果库</button><button data-act="help"><i data-icon="help"></i>使用指南</button>
+</footer>
+</div>
+<dialog id="dialog"><div class="row modalHead"><strong id="modalTitle"></strong><span class="grow"></span><button data-act="close" class="square" title="关闭 Esc"><i data-icon="x"></i></button></div>
+  <div id="modalBody" class="scroll"></div><div id="modalFoot" class="row"></div></dialog>
+<div id="busy" hidden><div><span class="spinner"></span><div id="busyLabel"></div><button class="btn light" data-act="interrupt">停止等待</button></div></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="splash"><img src="mark.svg"><b>Nanolize Studio</b><span id="splashText">正在载入创作工作台…</span></div>
+</body>
+</html>

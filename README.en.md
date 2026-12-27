@@ -1,0 +1,60 @@
+# Nanolize T8
+
+[简体中文](README.md) · **English**　｜　[Comfy Registry](https://registry.comfy.org/nodes/nanolize-t8) · [Model](https://huggingface.co/t8star/Nanolize-Comfy) · [Workflows](example_workflows)
+
+Build a short film from editable 3D shots. Compare camera angles and lighting on a storyboard, replace a single take or cut to a beat, then export an MP4, a Blender scene, control passes and subtitles.
+
+<p align="center">
+  <img width="32%" alt="AURA headphones on a turntable" src="https://raw.githubusercontent.com/T8mars/Comfyui-Nanolize-T8/main/studio/media/product-S01-1.webp">
+  <img width="32%" alt="A close-up of the ear cup" src="https://raw.githubusercontent.com/T8mars/Comfyui-Nanolize-T8/main/studio/media/product-S02-1.webp">
+  <img width="32%" alt="The closing frame with room for a title" src="https://raw.githubusercontent.com/T8mars/Comfyui-Nanolize-T8/main/studio/media/product-S03-1.webp">
+</p>
+
+**31 native nodes · 16 example workflows · Two independent apps**
+
+ComfyUI and the desktop Studio run independently. They can share one GGUF file and exchange projects through `.nfilm` files. Basic editing works offline without weights or an API key.
+
+## ComfyUI
+
+Search for **Nanolize T8** by `t8star` in Manager. If the listing is unavailable, run the following command from the ComfyUI root. Pick one installation method.
+
+```bash
+git clone https://github.com/T8mars/Comfyui-Nanolize-T8.git custom_nodes/nanolize-t8
+```
+
+Restart ComfyUI and search for `Nanolize`. Use Python 3.11+ and a host with the V3 API and native VIDEO support. Tested on ComfyUI 0.48.0 using its existing PyTorch, NumPy and Pillow packages.
+
+| Goal | Open this workflow | Additional requirements |
+| --- | --- | --- |
+| Check an offline export | [16 · Match lighting and export a project and SRT](example_workflows/16_Match_and_Handoff.json) | None |
+| Make a 12-second headphone film | [01 · Render and save video](example_workflows/01_Product_Film.json) | Blender, FFmpeg and ffprobe |
+| Extract endpoint frames, depth and normals | [02 · Control passes](example_workflows/02_First_Last_Controls.json) | Blender |
+| Direct the second shot with a text prompt | [09 · Local director and storyboard](example_workflows/09_Local_GGUF_Director.json) | GGUF, llama-completion and Blender |
+
+Open a template or drag JSON from `example_workflows` onto the canvas. Use the [API graphs](examples/api) for `/prompt`. Install the tools you need and add them to PATH or [configure absolute paths](docs/Paths.md). Place the optional [Qwen3 GGUF](https://huggingface.co/t8star/Nanolize-Comfy) in `ComfyUI/models/nanolize/`.
+
+## Standalone Studio
+
+Use a separate checkout and Python 3.12 virtual environment. These commands run in Windows PowerShell.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-studio.txt
+.\.venv\Scripts\python.exe start.py
+```
+
+Open **＋ → 练习工程** to compare two takes of the second shot. Set tool and model paths in Settings. The Registry package installs the node side only. Studio and its practice project are available in this repository.
+
+[Node guide (中文)](docs/ComfyUI.md) · [Studio (中文)](docs/Studio.md) · [Agent & MCP (中文)](docs/Agents.md) · [External components](THIRD_PARTY.md)
+
+**Cloud access is off by default.** Cloud workflows may upload media and incur charges. [Review permissions and limits (中文)](docs/Cloud.md) before enabling them. Keep keys out of workflows and source control.
+
+## License
+
+Original work in this repository is licensed under the [Apache License 2.0](LICENSE). Third-party tools and weights retain their respective licenses.
+
+## T8star
+
+[Bilibili](https://space.bilibili.com/385085361) · [YouTube](https://www.youtube.com/@T8star-Aix/) · [API](https://api.seedance.nz/sign-up?aff=5f4w) · [Free gallery](https://www.openzhenzhen.com) · [AI apps](https://www.runninghub.ai/zh-cn/user-center/1907375370302308353/userPost?inviteCode=rh-v1121) · [ComfyUI bundle](https://pan.quark.cn/s/264edb7e36bd) · [Hugging Face](https://huggingface.co/t8star)
+
+The API and AI app links include referral parameters.
