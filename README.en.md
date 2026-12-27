@@ -16,11 +16,13 @@ ComfyUI and the desktop Studio run independently. They can share one GGUF file a
 
 ## ComfyUI
 
-Search for **Nanolize T8** by `t8star` in Manager. If the listing is unavailable, run the following command from the ComfyUI root. Pick one installation method.
+Search for **Nanolize T8** by `t8star` in Manager. The `nightly` build tracks the GitHub main branch. To pin **1.3.0**, run this command in a ComfyUI workspace with Manager and Comfy CLI configured.
 
 ```bash
-git clone https://github.com/T8mars/Comfyui-Nanolize-T8.git custom_nodes/nanolize-t8
+comfy node install --mode cache --no-deps nanolize-t8@1.3.0
 ```
+
+For a manual install, extract the [Registry 1.3.0 ZIP](https://cdn.comfy.org/t8star/nanolize-t8/1.3.0/node.zip) into `ComfyUI/custom_nodes/nanolize-t8/` with `__init__.py` directly inside. Keep only one installation per host. [Git instructions](docs/Paths.md)
 
 Restart ComfyUI and search for `Nanolize`. Use Python 3.11+ and a host with the V3 API and native VIDEO support. Tested on ComfyUI 0.48.0 using its existing PyTorch, NumPy and Pillow packages.
 

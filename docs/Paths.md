@@ -4,6 +4,18 @@
 
 ## ComfyUI
 
+**用 Git 安装 / Install with Git**
+
+在 ComfyUI 根目录执行下方命令并重启。已通过 Manager 或 ZIP 安装的用户可跳过。
+
+Run this from the ComfyUI root and restart. Skip this step if you installed via Manager or ZIP.
+
+```bash
+git clone https://github.com/T8mars/Comfyui-Nanolize-T8.git custom_nodes/nanolize-t8
+```
+
+**外部工具 / External tools**
+
 先试运行示例 16。若只需工程和字幕交付，可跳过以下配置。工具可从宿主 PATH 查找。手动配置时，将下列 JSON 存为节点资料库的 `settings.local.json`，按实际位置修改。仅保留已安装的项目。重启宿主后运行「检查工程与时间码」查看工具状态。
 
 Try workflow 16 first. Project and subtitle export work without additional tools. For rendering, make the tools available on the host PATH, or save the example below as `settings.local.json` in the node library. Adjust the paths, remove unused entries and restart ComfyUI. An explicit path takes precedence over PATH.

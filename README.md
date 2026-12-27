@@ -16,11 +16,13 @@ ComfyUI 和桌面工作台 Studio 各自运行，可以共享同一份 GGUF，�
 
 ## ComfyUI
 
-在管理器搜索 **Nanolize T8**，确认发布者为 `t8star`。如暂时未显示，可在 ComfyUI 根目录执行以下命令。两种安装方式选一种即可。
+在 Manager 搜索 **Nanolize T8**，确认发布者为 `t8star`。`nightly` 跟随 GitHub 主分支。要固定安装 **1.3.0**，可在已配置 Manager 和 Comfy CLI 的宿主中运行下方命令。
 
 ```bash
-git clone https://github.com/T8mars/Comfyui-Nanolize-T8.git custom_nodes/nanolize-t8
+comfy node install --mode cache --no-deps nanolize-t8@1.3.0
 ```
+
+也可将 [Registry 1.3.0 ZIP](https://cdn.comfy.org/t8star/nanolize-t8/1.3.0/node.zip) 解压到 `ComfyUI/custom_nodes/nanolize-t8/`，确保这一层直接包含 `__init__.py`。同一宿主只装一份。[Git 安装说明](docs/Paths.md)
 
 重启后搜索 `Nanolize`。使用 Python 3.11+ 和支持 V3 节点、原生 VIDEO 的 ComfyUI，已在 0.48.0 验证。沿用宿主的 PyTorch、NumPy 和 Pillow。
 

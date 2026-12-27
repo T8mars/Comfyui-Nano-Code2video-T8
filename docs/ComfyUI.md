@@ -2,7 +2,7 @@
 
 ## 安装
 
-Registry 安装时搜索 `Nanolize T8`，核对发布者 `t8star`。手动安装请按[首页](../README.md)克隆仓库。重启后节点位于 `T8/Nanolize`。工作流模板在 `example_workflows`，可从模板菜单打开或直接把 JSON 拖入画布。`examples/api` 供客户端提交到宿主 `/prompt` 的 `prompt` 字段。
+Registry 安装时搜索 `Nanolize T8`，核对发布者 `t8star`。可以按[首页](../README.md)固定安装 1.3.0，或用 [Git 克隆](Paths.md)。重启后节点位于 `T8/Nanolize`。工作流模板在 `example_workflows`，可从模板菜单打开或直接把 JSON 拖入画布。`examples/api` 供客户端提交到宿主 `/prompt` 的 `prompt` 字段。
 
 节点使用 [V3 接口](https://docs.comfy.org/custom-nodes/v3_migration)，需有 `comfy_api.latest`、原生 VIDEO 支持及 Python 3.11 以上。实测宿主 0.48.0。使用宿主已有的 Torch、NumPy、Pillow，不要求替换宿主 Python、CUDA 或 Torch。旧宿主提示找不到 `comfy_api.latest` 或 `InputImpl` 时，请用支持该接口的宿主。
 
