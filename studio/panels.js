@@ -25,6 +25,8 @@ function cameraPanel(){
  const s=cur();
  return `<div class="row space"><b>运镜方式</b>${small('visualKey',s.keys.length?'关键帧 · '+s.keys.length:'定关键帧 K')}${small('keys','轨道与 JSON')}</div>
  <div class="moves">${['dolly','pull','orbit','zoom','still'].map(k=>action('move',MOVES[k],k,s.move===k?'active':'','切换会重建运镜并清空自定义轨道',k)).join('')}</div>`+
+ (s.frames===1?muted('当前镜头只有一帧。增加镜头长度后可查看运镜变化。'):
+  s.hold===s.frames-1?notice('尾部停顿占满镜头，所有帧使用同一机位。请减少停顿帧数。'):'')+
  ((s.move==='path'||s.keys.length)?row(tag(s.move==='path'?'轨道路径':'关键帧优先','lilac')+muted('编辑路径点可改变镜头轨迹')):'')+
  pairTable([['az','方位','°'],['elevation','俯仰','°'],['distance','距离','m'],['lens','焦距','mm'],['target','目标高','m']])+
  group([bindField('ease','速度曲线','select',EASE),bindField('hold','尾部停顿 / 帧','number','min="0"')])+
@@ -35,9 +37,11 @@ function cameraPanel(){
 const keyNames={az:'方位 °',elevation:'俯仰 °',distance:'距离 m',lens:'焦距 mm',target:'目标高 m',roll:'翻滚 °',focus:'焦点偏移 m'};
 async function keyPanel(at){
  pauseAtFrame();
+ const active=beginPanelRead(),id=sid;
  await saveChain;
- const id=sid,shot=cur(),d=await call('camera_at',{sid:id,frame:at});
- if(sid!==id||cur()!==shot)return;
+ if(!active()||sid!==id)return;
+ const shot=cur(),d=await call('camera_at',{sid:id,frame:at});
+ if(!active()||sid!==id||cur()!==shot)return;
  const f=d.frame,point=shot.keys.find(x=>x.f===f),locked=isLocked('camera');
  modalContext.keyEditor={id,frame:f,revision:p.revision,channels:Object.keys(d.values)};
  const fields=Object.entries(d.values).map(([k,v])=>row(check('pin_'+k,keyNames[k],false)+input('cam_'+k,+v.toFixed(6),'number','step="any" aria-label="'+keyNames[k]+'"'),'item'));
@@ -291,7 +295,19 @@ Object.assign(actions,{
   const locks=Object.keys(LOCKS).filter(k=>checked('lock'+k)),global=['scene','sequence','audio'].filter((k,i)=>checked(['globalScene','globalSeq','globalAudio'][i]));
   await commitPanel(()=>edit((q,s)=>{s.locks=locks;q.locks=global}))
  },
- move:move=>edit((q,s)=>call('move',{sid:s.id,move})),
+ move:move=>{
+  if(isLocked('camera'))throw Error('相机已锁定，请先解除锁定再切换运镜');
+  const shot=cur(),project=p.id,revision=p.revision;
+  const apply=()=>edit((q,s)=>{
+   if(q.id!==project||s?.id!==shot.id)throw Error('镜头已切换，请重新选择运镜');
+   if((s.keys.length||s.rail.length||s.aim.length)&&q.revision!==revision)
+    throw Error('相机轨迹已经变更，请重新选择运镜');
+   return call('move',{sid:s.id,move});
+  });
+  if(shot.keys.length||shot.rail.length||shot.aim.length)
+   return confirmAction('切换为「'+MOVES[move]+'」',shot.id+' 的自定义相机关键帧和轨道会被替换。可在修订记录里找回。',apply,'切换运镜');
+  return apply();
+ },
  palette:k=>edit(q=>{const [accent,backdrop,floor]=boot.palette[k];Object.assign(q.scene,{palette:k,accent,backdrop,floor})}),
  titleClear:()=>edit((q,s)=>{s.title=s.subtitle=''}),
  visualKey:()=>keyPanel(local()),
@@ -348,10 +364,15 @@ Object.assign(actions,{
   setShot('S02');actions.view('compare');toast('已建练习副本 · 打开批注查看练习步骤');
  },
  projects:async()=>{
+  const active=beginPanelRead();
   await saveChain;
+  if(!active())return;
   if(saveFault?.draft)return actions.saveIssue();
-  projects=await rpc('projects');
-  const rescue=await rpc('recoverable');modalContext.rescue=rescue;
+  const list=await rpc('projects');
+  if(!active())return;
+  const rescue=await rpc('recoverable');
+  if(!active())return;
+  projects=list;modalContext.rescue=rescue;
   const old=rescue.length?notice('部分项目无法直接打开。可以用最后一份可读的修订恢复副本，原文件会保留。')+rescue.map((x,i)=>row(`<b class="grow">${esc(x.name)} · v${x.revision}</b>`+small('recover','恢复副本',i),'item')).join(''):'';
   modal('本机项目','folder',flex(old+projects.map(x=>`<div class="item hover ${x.id===p.id?'current':''}" data-act="open" data-v="${x.id}">
   ${ic('clap')}<div class="grow"><b class="cut">${esc(x.name)}</b>${muted(x.count+' 镜头 · '+x.width+' × '+x.height+' · v'+x.revision+' · '+date(x.updated))}</div>
@@ -366,7 +387,10 @@ Object.assign(actions,{
  },
  copyProject:async()=>{await saveChain;const id=sid,at=local();activate(await call('copy'));setShot(id,{position:at,scroll:true})},
  history:async()=>{
-  await saveChain;const h=await call('history');
+  const active=beginPanelRead();
+  await saveChain;if(!active())return;
+  const h=await call('history');
+  if(!active())return;
   modal('修订历史','history',flex(muted('显示最近 200 次保存，恢复后会生成新的修订。')+h.map(x=>row(tag('v'+x.revision,'lilac')+`<div class="grow">${esc(x.name)}${muted(date(x.updated)+' · '+x.shots+' 镜头 · '+x.frames+' 帧')}</div>`+(p.revision===x.revision?tag('当前','rose'):small('restore','恢复',x.revision)),'item')).join('')),btn('close','完成'),580)
  },
  restore:id=>confirmAction('恢复 v'+id,'整个项目将恢复到这一版，当前内容保留在历史记录中。',async()=>activate(await call('restore',{target:Number(id)})),'恢复')
@@ -622,11 +646,14 @@ function exportPanel(preview=false){
   muted('按画幅顺序执行。每次创建独立成果目录，包含可编辑 .blend 和本次项目快照。替换视频只参与动态影片，控制图来自原 3D 场景。')+
   `<div class="callout">${row('<b>仅交付项目</b><span class="grow"></span>'+small('handoff','精简工程 / 字幕 / 完整备份'))}查看会随包带走的素材，或单独导出 SRT 落版字幕。工程包不包含模型权重。</div>`
  ),btn('outputs','成果库','folder')+btn('handoff','交付文件','layers')+btn('close','取消')+btn('outRun','加入渲染队列','clap','primary'),680,'export');
+ outVisibility();
 }
 function outVisibility(){
- const mode=val('outMode'),range=val('outScope');
- $('#outSection').hidden=mode!=='movie'||range!=='section';
- $('#outScope').disabled=mode==='frame';
+ const mode=val('outMode'),scope=$('#outScope');
+ scope.querySelector('[value="section"]').disabled=mode!=='movie';
+ if(mode==='frame'||mode!=='movie'&&scope.value==='section')scope.value='shot';
+ $('#outSection').hidden=mode!=='movie'||scope.value!=='section';
+ scope.disabled=mode==='frame';
  $('#outLayers').disabled=mode==='scene';$('#outKeep').disabled=mode!=='movie';
  $('#outDevice').disabled=val('outEngine')==='eevee';
 }
@@ -662,7 +689,7 @@ function viewReport(job){
 }
 function contact(){
  const square=p.shots.length===4&&p.shots.every(s=>s.frames===1);
- const list=(square?'<div class="fourGrid">':'')+p.shots.map(s=>`<div><b>${esc(s.id+'  '+s.label)}</b><div class="mini" style="--count:${Math.min(3,s.frames)}">${(s.frames===1?[0]:s.frames===2?[0,2]:[0,1,2]).map(i=>{
+ const list=(square?'<div class="fourGrid">':'')+p.shots.map(s=>`<div><b>${esc(s.id+'  '+s.label)}</b><div class="mini" style="--count:${Math.min(3,s.frames)}">${boardPositions(s).map(i=>{
   const x=poster(s.id,i,boardLayer,true);if(!x)return empty('请先拍摄控制图');
   return `<figure data-act="lookFrame" data-v="${s.id}|${i}|${esc(x.report?.job||'')}"><img src="${esc(x.path)}"><figcaption>${esc(x.name)}</figcaption></figure>`
  }).join('')}</div></div>`).join('')+(square?'</div>':'');
@@ -680,7 +707,8 @@ Object.assign(actions,{
   `<div class="mono selectable" id="packagePath">${esc(dest)}</div>`),btn('clipboard','复制路径','copy','light','packagePath')+btn('folder','打开目录','folder','primary',dest.split(/[\\/]/).at(-2)));
  },
  outputs:async()=>{
-  reports=await call('reports');
+  const active=beginPanelRead();
+  if(!await readReports()||!active())return;
   const list=reports.filter(r=>r.state==='done').map(r=>row(`<div class="grow"><b>${MODES[r.mode]}  ·  v${r.revision}  ·  ${r.params.w} × ${r.params.h}</b>
    ${muted(r.job+'  ·  '+r.shots.length+' 镜  ·  新渲 '+r.rendered+' / 复用 '+r.reused+' 帧')}</div>`+
    (r.needs_proxy?small('restorePreview','恢复预览',r.job):'')+small('viewReport','详情',r.job)+square('folder','folder','打开目录',r.job),'item')).join('');
@@ -699,11 +727,16 @@ Object.assign(actions,{
   if(!which(id)||!choice)throw Error('当前镜头长度、帧率或预览文件已变化，可直接打开成果目录查看原片');
   view='shot';closeModal();pins[id]={a:clipKey(choice)};setShot(id,{position:choice.info.frames[0],scroll:true});drawViewer()
  },
- lookStills:arg=>{const [job,id]=arg.split('|');selectedRender=job;view='board';closeModal();setShot(id);drawViewer()},
+ lookStills:arg=>{
+  const [job,id]=arg.split('|'),s=which(id);
+  const position=preferredStill(s,reports.find(r=>r.job===job)?.shots.find(x=>x.id===id));
+  if(position===null)throw Error('此批次的画面已缺失或超出当前镜头长度，请打开成果目录查看原图');
+  selectedRender=job;boardLayer='stills';view='board';closeModal();setShot(id,{position,scroll:true})
+ },
  jobs:async()=>{
-  const here=workspaceGeneration,previous=currentModal;
+  const here=workspaceGeneration,previous=modalEpoch;
   const list=await call('jobs');
-  if(here!==workspaceGeneration||previous!==currentModal)return;
+  if(here!==workspaceGeneration||previous!==modalEpoch)return;
   const elsewhere=Object.values(jobs).filter(j=>j.project!==p.id&&['running','queued'].includes(j.state));
   modal('渲染队列','stack',flex(`<div class="callout" id="jobLive">${esc($('#status').textContent)}</div>`+
   (elsewhere.length?'<b>其他工程 · 本窗口</b>'+elsewhere.map(j=>row(`<span class="grow">${esc(j.name||j.project)} · ${MODES[j.options.mode]} · v${j.revision}</span>`+tag(JOBS[j.state])+small('stopOther','停止',j.id),'item')).join(''):'')+
@@ -716,9 +749,8 @@ Object.assign(actions,{
    btn('jobs','刷新','history')+btn('outputs','成果库','folder')+btn('close','完成','','primary'),680,'jobs');
  },
  jobReport:async id=>{
-  const generation=workspaceGeneration,list=await call('reports');
-  if(generation!==workspaceGeneration||currentModal!=='jobs')return;
-  reports=list;
+  const active=beginPanelRead();
+  if(!await readReports()||!active()||currentModal!=='jobs')return;
   if(!id||!reports.some(x=>x.job===id))return actions.outputs();
   viewReport(id)
  },

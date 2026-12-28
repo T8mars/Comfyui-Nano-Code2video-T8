@@ -2,8 +2,8 @@
 from __future__ import annotations
 
 import hashlib
+from html.parser import HTMLParser
 import json
-import os
 from pathlib import Path
 import re
 import shutil
@@ -34,7 +34,7 @@ _MUTEX = threading.Lock()
 
 
 def version_key(value):
-    if not re.fullmatch(r"[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}", value):
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}", value):
         raise ValueError("版本号无效")
     return tuple(map(int, value.split(".")))
 
@@ -59,13 +59,29 @@ def _write(path, data):
     tmp.replace(path)
 
 
+def _preferences(path):
+    raw = _read(path)
+    checked = raw.get("checked")
+    if type(checked) is not int or not 0 <= checked <= time.time():
+        checked = 0
+    available = raw.get("available")
+    try:
+        if version_key(available) <= version_key(VERSION):
+            available = ""
+    except ValueError:
+        available = ""
+    return dict(auto=raw.get("auto") is True, checked=checked, available=available,
+                message=raw["message"] if isinstance(raw.get("message"), str) else "")
+
+
 def status(base):
     folder = base / ".updates"
     portable = (base / "app/studio/updates.py").is_file() and (base / "Nanolize Studio.exe").is_file()
-    prefs = _read(folder / "settings.json") if portable else {}
+    prefs = _preferences(folder / "settings.json") if portable else {}
     pending = _read(folder / "pending.json").get("version") if portable else None
     return dict(version=VERSION, portable=portable, auto=prefs.get("auto") is True,
-                pending=pending, message=prefs.get("message", ""), checked=prefs.get("checked", 0),
+                pending=pending, available="" if pending else prefs.get("available", ""),
+                message=prefs.get("message", ""), checked=prefs.get("checked", 0),
                 links=list(LINKS)[:-2])
 
 
@@ -107,6 +123,26 @@ def _verify(path, asset):
             raise ValueError("更新包 SHA-256 不匹配")
 
 
+class _PageFiles(HTMLParser):
+    """Check the local entry page without loading it or executing any code."""
+
+    def __init__(self, folder):
+        super().__init__()
+        self.folder = folder
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        name = None
+        if tag == "script":
+            name = attrs.get("src")
+        if tag == "link" and attrs.get("rel") == "stylesheet":
+            name = attrs.get("href")
+        if name and not name.startswith("qrc:/"):
+            source = name.split("?", 1)[0].split("#", 1)[0]
+            if not re.fullmatch(r"[a-zA-Z0-9_./-]+", source) or ".." in source or source.startswith("/") or not (self.folder / source).is_file():
+                raise ValueError("更新包缺少界面文件")
+
+
 def extract(path, version, target):
     prefix = package(version) + "/app/"
     seen = set()
@@ -131,6 +167,15 @@ def extract(path, version, target):
         raise ValueError("更新包文件不完整")
     if f'VERSION = "{version}"' not in (target / "studio/__init__.py").read_text("utf8"):
         raise ValueError("更新包版本不匹配")
+    # Fail before moving the installed app, even if the incoming start.py cannot run.
+    try:
+        for source in target.rglob("*.py"):
+            compile(source.read_bytes(), source.name, "exec", dont_inherit=True)
+    except (SyntaxError, ValueError, OverflowError, RecursionError) as exc:
+        raise ValueError("更新包代码无法在本机 Python 环境中运行") from exc
+    page = _PageFiles(target / "studio")
+    page.feed((target / "studio/index.html").read_text("utf8"))
+    page.close()
 
 
 def request(base, action, check=lambda: None):
@@ -141,7 +186,7 @@ def request(base, action, check=lambda: None):
     folder = base / ".updates"
     settings = folder / "settings.json"
     try:
-        prefs = _read(settings)
+        prefs = _preferences(settings)
         if action in ("enable", "disable"):
             prefs["auto"] = action == "enable"
             _write(settings, prefs)
@@ -149,12 +194,13 @@ def request(base, action, check=lambda: None):
         if action == "cancel":
             (folder / "pending.json").unlink(missing_ok=True)
             (folder / "pending.zip").unlink(missing_ok=True)
-            prefs.update(auto=False, message="已取消待安装版本，并关闭自动更新")
+            prefs.update(auto=False, available="", message="已取消待安装版本，并关闭自动更新")
             _write(settings, prefs)
             return status(base)
         if action not in ("check", "download", "auto"):
             raise ValueError("未知的更新指令")
-        if action == "auto" and (not prefs.get("auto") or time.time() - prefs.get("checked", 0) < 86400):
+        checked_today = prefs["checked"] and time.localtime(prefs["checked"])[:3] == time.localtime()[:3]
+        if action == "auto" and (not prefs["auto"] or checked_today and not prefs["available"]):
             return status(base)
         if (folder / "pending.json").is_file():
             return status(base)
@@ -163,7 +209,8 @@ def request(base, action, check=lambda: None):
         v = asset["version"]
         newer = version_key(v) > version_key(VERSION)
         if newer and action != "check":
-            if not re.fullmatch("sha256:[0-9a-f]{64}", asset["sha"]) or not 0 < asset["size"] <= MAX_BYTES:
+            if (not isinstance(asset.get("sha"), str) or not re.fullmatch("sha256:[0-9a-f]{64}", asset["sha"])
+                    or type(asset.get("size")) is not int or not 0 < asset["size"] <= MAX_BYTES):
                 raise ValueError("GitHub 未提供有效的 SHA-256 或大小，请手动检查发行页")
             folder.mkdir(exist_ok=True)
             with tempfile.TemporaryDirectory(dir=folder) as stage:
@@ -182,9 +229,9 @@ def request(base, action, check=lambda: None):
             message = f"v{v} 已校验，退出工作台后再次启动即可安装"
         else:
             message = f"可更新至 v{v}" if newer else "当前已是最新正式版"
-        prefs.update(checked=int(time.time()), message=message)
+        prefs.update(checked=int(time.time()), message=message, available=v if newer and action == "check" else "")
         _write(settings, prefs)
-        return dict(**status(base), available=v if newer else "")
+        return status(base)
     finally:
         _MUTEX.release()
 
@@ -207,7 +254,8 @@ def apply_pending(base):
     if not (pending.exists() or trial.exists()):
         return False
     settings = folder / "settings.json"
-    prefs = _read(settings)
+    prefs = _preferences(settings)
+    prefs["available"] = ""
     changed = False
     try:
         if trial.exists():

@@ -7,7 +7,7 @@ import re
 import tempfile
 import unicodedata
 from pathlib import Path
-from .common import FilmError, run, write_json, clean_text
+from .common import FilmError, run, write_json, clean_text, numeric
 from .project import patch_sheet, validate, shot, require, GROUPS, enum, CAMERA
 from .assets import Catalog
 
@@ -15,36 +15,55 @@ MOVES = ("dolly", "pull", "orbit", "zoom", "still")
 LABELS = {"dolly": "推近", "pull": "拉远", "orbit": "环绕", "zoom": "变焦", "still": "定格"}
 
 
-def move_fields(s, move, angle=55):
+def move_fields(s, move, angle=55, *, lens=None, overrides=None):
+    """Resolve the starting lens before calculating the target of a zoom."""
     enum(move, MOVES, "运镜")
+    if overrides is None:
+        overrides = {}
+    require(isinstance(overrides, dict), "更多镜头参数必须是 JSON 对象")
+    start_lens = s["lens"] if lens is None else lens
+    numeric(start_lens, 8, 400, "起始焦距")
+    numeric(s["distance"], 0.05, 500, "起始距离")
+    numeric(s["az"], -3600, 3600, "起始方位")
     fields = dict(
-        move=move,
-        keys=[],
-        rail=[],
-        aim=[],
-        end_az=s["az"],
-        end_elevation=s["elevation"],
-        end_lens=s["lens"],
-        end_distance=s["distance"],
-        end_roll=s["roll"],
-        end_target=s["target"],
+        move=move, keys=[], rail=[], aim=[], end_az=s["az"], end_elevation=s["elevation"],
+        end_lens=start_lens, end_distance=s["distance"], end_roll=s["roll"], end_target=s["target"],
     )
+    if lens is not None:
+        fields["lens"] = lens
     if "curve_end" in s:
         fields["curve_end"] = 1.0
     if move == "dolly":
-        fields["end_distance"] = max(0.3, s["distance"] * 0.76)
+        require(s["distance"] > 0.05 or "end_distance" in overrides, "起始距离已是最小值 0.05 米，请增大后再推近")
+        fields["end_distance"] = max(0.05, s["distance"] * 0.76)
     elif move == "pull":
+        require(s["distance"] < 500 or "end_distance" in overrides, "起始距离已是最大值 500 米，请减小后再拉远")
         fields["end_distance"] = min(500.0, s["distance"] * 1.3)
     elif move == "orbit":
         fields["end_az"] = s["az"] + angle
     elif move == "zoom":
-        fields["end_lens"] = min(400, s["lens"] * 1.35)
+        require(start_lens < 400 or "end_lens" in overrides, "起始焦距已达 400 mm，请先减小焦距再变焦")
+        fields["end_lens"] = min(400, start_lens * 1.35)
+    fields.update(overrides)
     return fields
+
+
+def camera_inputs(s, move, angle, lens, fields):
+    """Translate the public Camera node's optional lens and JSON into one edit."""
+    extra = json.loads(fields) if fields.strip() else {}
+    require(isinstance(extra, dict), "更多镜头参数必须是 JSON 对象")
+    if move == "keep":
+        values = dict(lens=lens, end_lens=lens) if lens else {}
+        return {**values, **extra}
+    base = {**s, **extra}
+    return move_fields(base, move, angle, lens=extra.get("lens", lens or None), overrides=extra)
 
 
 def explicit(s, text):
     """Exact numeric instructions take precedence over stylistic suggestions."""
     out = {}
+    focal = re.search(r"(\d+(?:\.\d+)?)\s*(?:mm|毫米)", text, re.I)
+    lens = float(focal[1]) if focal else None
     if re.search(
         r"(?:不要|不能|别|禁止|避免|取消|不再)\s*(?:向?[左右]绕|环绕|绕到|绕拍|推进|推近|拉远|后拉|变焦|固定|静止|停|定格)",
         text,
@@ -71,14 +90,13 @@ def explicit(s, text):
             a = float(angle[1]) if angle else 180 if "背面" in text else 55
             if any(t in text.lower() for t in ("左", "逆时针", "left")):
                 a = -abs(a)
-            out.update(move_fields(s, move, a))
+            out.update(move_fields(s, move, a, lens=lens))
             break
     hold = re.search(r"(?:停|留|定格|hold)\D{0,6}(\d+)\s*(?:帧|frames?)", text, re.I)
     if hold:
         out["hold"] = int(hold[1])
-    lens = re.search(r"(\d+(?:\.\d+)?)\s*(?:mm|毫米)", text, re.I)
-    if lens:
-        out.update(lens=float(lens[1]), end_lens=float(lens[1]))
+    if lens is not None and "move" not in out:
+        out.update(lens=lens, end_lens=lens)
     if "匀速" in text:
         out["ease"] = "linear"
     if "缓入缓出" in text:
@@ -313,7 +331,12 @@ def suggest(home, p, text, ids=None, provider="rules", model="", check=None, aut
             require(
                 type(v) is dict and set(v) == {"label", "note", "move", "lighting", "ease"}, "编导字段不匹配"
             )
-            fields = {**move_fields(s, v["move"]), **v}
+            enum(v["move"], MOVES, "运镜")
+            fields = dict(v)
+            if "camera" not in s["locks"] and "move" not in direct:
+                fields.update(move_fields(s, v["move"], lens=direct.get("lens")))
+                if v["move"] == "zoom" and "lens" in direct:
+                    direct.pop("end_lens", None)
             for group in s["locks"]:
                 for field in GROUPS[group]:
                     fields.pop(field, None)

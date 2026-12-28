@@ -77,6 +77,27 @@ CONFIG_FIELDS = {
 }
 
 
+def validate_report_shot(shot):
+    """Reject broken ranges before the viewer indexes or unpacks them."""
+    key(shot["id"])
+    frames = shot["frames"]
+    require(isinstance(frames, list) and len(frames) == 2, "镜头帧区间损坏")
+    first, end = frames
+    length = shot.get("length", end)
+    require(all(type(i) is int for i in (first, end, length)) and 0 <= first < end <= length,
+            "镜头帧区间损坏")
+    for field in ("stills", "passes"):
+        previous = first - 1
+        for image in shot[field]:
+            index = image.get("frame", image.get("index"))
+            require(type(index) is int and previous < index < end, "镜头图片帧号损坏")
+            previous = index
+    require(isinstance(shot["engine"], dict), "渲染引擎信息损坏")
+    warnings = shot["warnings"]
+    require(isinstance(warnings, dict) and isinstance(warnings.get("first", []), list)
+            and all(isinstance(item, dict) for item in warnings.get("first", [])), "镜头检查信息损坏")
+
+
 def compact_report(r):
     """Keep a few stills in the UI even for 4K image sequences."""
     out = {k: v for k, v in r.items() if k != "shots"}
@@ -211,7 +232,18 @@ class Studio:
             )
         for k, v in d.get("credentials", {}).items():
             validate_key(v, k)
-        chosen = conf.get("local_gguf", "")
+        chosen = conf.get("local_gguf", self.home.config.get("local_gguf", ""))
+        old_path = self.home.config.get("local_gguf", "")
+        if old_path and chosen == old_path and "models" in conf and conf["models"] != self.home.config.get("models", []):
+            self.home._check_settings({"models": conf["models"]})
+            candidate = copy(self.home)
+            candidate.config = dict(self.home.config, models=conf["models"])
+            selected = Path(chosen)
+            if any(selected.is_relative_to(root) for root in self.home.roots("models")):
+                require(
+                    any(selected.is_relative_to(root) for root in candidate.roots("models")),
+                    "已移除固定 GGUF 所在目录，请重新选择文件、添加目录或改为自动查找后再保存",
+                )
         if chosen and (chosen != self.home.config.get("local_gguf") or d.get("pin_model")):
             rows = self.model_preview(conf.get("models", self.home.config.get("models", [])), check)["items"]
             require(
@@ -273,7 +305,7 @@ class Studio:
         export_path(out, "board")
         proxy(out, "video")
         for s in out["shots"]:
-            key(s["id"])
+            validate_report_shot(s)
             proxy(s, "clip")
             export_path(s, "blend")
             for entry in s["passes"]:
@@ -316,7 +348,13 @@ class Studio:
     def reports(self, pid):
         base = inside(self.home.directory("exports"), key(pid))
         out = []
-        for path in sorted(base.glob("*/render.local.json"), key=lambda x: x.stat().st_mtime, reverse=True):
+        manifests = []
+        for path in base.glob("*/render.local.json"):
+            try:
+                manifests.append((path.stat().st_mtime_ns, path))
+            except OSError:
+                continue
+        for _, path in sorted(manifests, reverse=True):
             try:
                 out.append(self.report(inside(base, path.parent.name), pid))
             except (ValueError, OSError, KeyError, TypeError, AttributeError, RecursionError):

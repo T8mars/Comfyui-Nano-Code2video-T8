@@ -39,13 +39,14 @@ comfy node install --mode cache --no-deps nanolize-t8@1.3.0
 
 ## 独立工作台
 
-**[下载 Studio v1.3.1 · Windows x64](https://github.com/T8mars/Comfyui-Nanolize-T8/releases/download/studio-v1.3.1/Nanolize-Studio-T8-v1.3.1-Windows-x64.zip)**　[版本说明及校验文件](https://github.com/T8mars/Comfyui-Nanolize-T8/releases/tag/studio-v1.3.1)
+**[下载 Studio v1.3.2 · Windows x64](https://github.com/T8mars/Comfyui-Nanolize-T8/releases/download/studio-v1.3.2/Nanolize-Studio-T8-v1.3.2-Windows-x64.zip)**　[版本说明及校验文件](https://github.com/T8mars/Comfyui-Nanolize-T8/releases/tag/studio-v1.3.2)
 
 ZIP 不含 Python 运行时或模型。完整解压到可写目录，双击 `Nanolize Studio.exe`，确认后自动下载并校验私有 Python、界面组件、Blender、FFmpeg 和 llama.cpp，约 800 MB，建议预留 5 GB。装好后基础功能可离线使用。
 
-- 选中镜头，切换运镜后点 **拍本镜** 或 **拍全部**。默认显示当前镜头的中帧，点击首、中、尾缩略图比较构图。要看连续运动，选「单镜 → 动态预演」。
+- 选中镜头，切换运镜后点 **拍本镜** 或 **拍全部**。同一起点的运镜首帧相同，默认显示中帧。点尾帧比较终点，选「单镜 → 动态预演」查看连续运动。
 - 仅「智能编导 → 本地 GGUF」需要模型。手动下载 [Qwen3-1.7B-Q8_0.gguf · 1.83 GB](https://huggingface.co/t8star/Nanolize-Comfy/resolve/main/Qwen3-1.7B-Q8_0.gguf?download=true)，放在解压目录的 `models/` 下，或点「设置 → 模型与素材 → 选择 GGUF 文件 → 保存并刷新」。[模型说明与校验值](https://huggingface.co/t8star/Nanolize-Comfy)
-- 在右下角 **更新与链接** 手动检查或开启自动更新。开启后每天首次启动检查并下载，下一次启动更新 `app/`，保留项目、模型和运行环境。旧版首次升级前请退出工作台，备份后将 ZIP 内同名目录的内容合并到原安装目录。
+- 在右下角 **更新与链接** 手动检查或开启自动更新。开启后每天首次启动检查并下载，下一次启动更新 `app/`，保留项目、模型和运行环境。
+- 如需升级启动器，请退出工作台并备份，将新版 ZIP 内层目录的内容合并到原安装目录。缺少运行组件或工具时，退出后运行 `修复环境.cmd`。
 
 ### 从源码运行
 

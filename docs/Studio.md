@@ -2,9 +2,11 @@
 
 ## 第一次开机
 
-[下载 Studio Windows 版](https://github.com/T8mars/Comfyui-Nanolize-T8/releases/download/studio-v1.3.1/Nanolize-Studio-T8-v1.3.1-Windows-x64.zip)。GitHub ZIP 不含 Python 或模型。完整解压到可写目录后双击 `Nanolize Studio.exe`，确认联网安装私有运行环境及工具。建议预留 5 GB。仅「智能编导 → 本地 GGUF」需要单独[下载 Qwen3](https://huggingface.co/t8star/Nanolize-Comfy/resolve/main/Qwen3-1.7B-Q8_0.gguf?download=true)。安装后在「设置 → 模型与素材 → 选择 GGUF 文件」选中并保存。
+[下载 Studio Windows 版](https://github.com/T8mars/Comfyui-Nanolize-T8/releases/download/studio-v1.3.2/Nanolize-Studio-T8-v1.3.2-Windows-x64.zip)。GitHub ZIP 不含 Python 或模型。完整解压到可写目录后双击 `Nanolize Studio.exe`，确认联网安装私有运行环境及工具。建议预留 5 GB。仅「智能编导 → 本地 GGUF」需要单独[下载 Qwen3](https://huggingface.co/t8star/Nanolize-Comfy/resolve/main/Qwen3-1.7B-Q8_0.gguf?download=true)。安装后在「设置 → 模型与素材 → 选择 GGUF 文件」选中并保存。
 
-Studio v1.3.1 支持「拍本镜」和「拍全部」。默认显示当前镜头的中帧，可点首、中、尾缩略图比较构图。在右下角「更新与链接」可手动检查更新，或开启自动更新。开启后每天首次启动检查并下载新版，下一次启动只替换 `app`，保留项目、模型和运行环境。
+Studio v1.3.2 支持「拍本镜」和「拍全部」。同一起点的运镜首帧相同，默认显示中帧，点尾帧可比较终点。打开历史单帧会定位到实际拍摄帧。切换运镜会先询问是否替换已有关键帧和轨道。
+
+右下角「更新与链接」可手动检查或开启自动更新。开启后每天首次启动检查并下载新版，下一次启动只替换 `app`，保留项目、模型和运行环境。需要升级启动器时，退出工作台并备份，再将新版 ZIP 内层目录的内容合并到原目录。界面组件或工具缺失时，退出后运行 `修复环境.cmd`。
 
 单独克隆 [GitHub 仓库](https://github.com/T8mars/Comfyui-Nanolize-T8)，按[首页](../README.md)创建 Python 3.12 环境并运行 `python start.py`。渲染工具与 GGUF 可在设置中指定。源码版默认把工作台数据放在 `StudioLibrary`，节点仍使用独立的 `Library`。
 

@@ -49,7 +49,7 @@ from .nano_film.project import (
     four_views,
 )
 from .nano_film.production import render_movie, resize
-from .nano_film.director import suggest, move_fields
+from .nano_film.director import suggest, camera_inputs
 from .nano_film import audio, media
 from .nano_film.cloud import Cloud, MODELS, Chat
 
@@ -420,17 +420,14 @@ class Camera(io.ComfyNode):
     @classmethod
     def execute(cls, project, shot_id, move, angle, lens, frames, hold, ease, fields):
         s = shot(project, shot_id)
-        changes = move_fields(s, move, angle) if move != "keep" else {}
-        if lens:
-            changes.update(lens=lens, end_lens=lens * 1.35 if move == "zoom" else lens)
+        changes = {}
         if frames:
             changes["frames"] = frames
         if hold >= 0:
             changes["hold"] = hold
         if ease != "keep":
             changes["ease"] = ease
-        if fields.strip():
-            changes.update(json.loads(fields))
+        changes.update(camera_inputs(s, move, angle, lens, fields))
         q, _ = patch_sheet(project, [{"id": shot_id, "set": changes}])
         return result(q)
 

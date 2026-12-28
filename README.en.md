@@ -39,13 +39,14 @@ Open a template or drag JSON from `example_workflows` onto the canvas. Use the [
 
 ## Standalone Studio
 
-**[Download Studio v1.3.1 for Windows x64](https://github.com/T8mars/Comfyui-Nanolize-T8/releases/download/studio-v1.3.1/Nanolize-Studio-T8-v1.3.1-Windows-x64.zip)** · [Release notes and checksum](https://github.com/T8mars/Comfyui-Nanolize-T8/releases/tag/studio-v1.3.1)
+**[Download Studio v1.3.2 for Windows x64](https://github.com/T8mars/Comfyui-Nanolize-T8/releases/download/studio-v1.3.2/Nanolize-Studio-T8-v1.3.2-Windows-x64.zip)** · [Release notes and checksum](https://github.com/T8mars/Comfyui-Nanolize-T8/releases/tag/studio-v1.3.2)
 
 The ZIP excludes the Python runtime and model weights. Extract it to a writable directory and run `Nanolize Studio.exe`. After confirmation, setup downloads and verifies a private Python installation, UI libraries, Blender, FFmpeg and llama.cpp. Allow about 800 MB of downloads and 5 GB of disk space. Basic editing and rendering work offline after setup.
 
-- Select a shot and a camera move. **拍本镜** captures the selected shot and **拍全部** captures the sequence. Compare the first, middle and last frames, or choose 单镜 → 动态预演 for motion playback.
+- Select a shot and a camera move. **拍本镜** captures the selected shot and **拍全部** captures the sequence. Moves with a common starting pose share the first frame. The board opens on the middle frame. Compare the last frames or choose 单镜 → 动态预演 for motion playback.
 - Only the local GGUF director needs a model. [Download Qwen3-1.7B-Q8_0.gguf · 1.83 GB](https://huggingface.co/t8star/Nanolize-Comfy/resolve/main/Qwen3-1.7B-Q8_0.gguf?download=true) and put it in `models/`, or use 设置 → 模型与素材 → 选择 GGUF 文件 → 保存并刷新 to select an existing file. [Model card and checksum](https://huggingface.co/t8star/Nanolize-Comfy)
-- Open **更新与链接** at the bottom right to check manually or enable automatic updates. Once enabled, Studio checks GitHub daily at launch, verifies the download and replaces `app/` on the next launch. Projects, models and the runtime stay in place. For the first upgrade from an older version, close Studio, back up the installation and merge the ZIP contents into its root.
+- Open **更新与链接** at the bottom right to check manually or enable automatic updates. Once enabled, Studio checks GitHub daily at launch, verifies the download and replaces `app/` on the next launch. Projects, models and the runtime stay in place.
+- To update the launcher, close Studio, back up the installation and merge the contents of the ZIP’s inner folder into the installation root. If a required component is missing, close Studio and run `修复环境.cmd` to repair it.
 
 ### Run from source
 

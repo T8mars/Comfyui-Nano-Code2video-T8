@@ -252,7 +252,9 @@ function handoff(mode){
 }
 Object.assign(actions,{
  match:async()=>{
+  const active=beginPanelRead(),shot=sid;
   await saveChain;
+  if(!active()||shot!==sid)return;
   if(saveFault?.draft)throw Error('请先处理未保存的修改');
   matchDraft={...ref(),source:sid,groups:[inspectorTab==='light'?'light':inspectorTab==='cut'?'titles':'camera'],targets:[]};
   matchPanel();
@@ -266,7 +268,9 @@ Object.assign(actions,{
  },
  reviseMatch:matchPanel,
  handoff:async()=>{
+  const active=beginPanelRead();
   await saveChain;
+  if(!active())return;
   if(saveFault)throw Error('请先检查顶部未保存的修改');
   modalContext.handoff=await task('handoff','正在检查交付内容…');
   missing=modalContext.handoff.missing;drawLeft();updateStatus();

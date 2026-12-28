@@ -87,6 +87,13 @@ let leftTab='list', inspectorTab='cam', view='movie', boardLayer='stills', focus
 let pending=new Map(), actions={}, changeActions={}, jobs={}, undo=[], redo=[], saveChain=Promise.resolve(), saving=0, busyId='', currentModal='', modalContext={}, dragID=null;
 let saveFault=null, typingField=null, refreshInspectorLater=false;
 let modalEpoch=0;
+let panelRequest=0,reportRequest=0,appliedReports=0;
+// Read-only panels can resolve out of order on slower storage. Only show the
+// latest request if the user is still at the same project and dialog.
+function beginPanelRead(){
+ const owner=workspaceGeneration,epoch=modalEpoch,ticket=++panelRequest;
+ return ()=>owner===workspaceGeneration&&epoch===modalEpoch&&ticket===panelRequest;
+}
 const panelWrites=new Set();
 const A=$('#a'), B=$('#b'), dialog=$('#dialog');
 const cur=()=>p.shots.find(s=>s.id===sid)||p.shots[0];
@@ -211,6 +218,8 @@ function remember(){
 function accept(q,{rememberUndo=true,selectID='',seek=false,reset=false}={}){
  if(rememberUndo&&p&&q.revision!==p.revision)remember();
  const offset=p?local():0;
+ // A manual choice of an earlier render belongs to that edit only.
+ if(p&&(p.id!==q.id||p.revision!==q.revision))selectedRender='';
  p=q;
  if(reset||saveFault?.project===q.id&&saveFault.revision!==q.revision)saveFault=null;
  if(selectID)sid=selectID;
@@ -281,9 +290,14 @@ function activate(r){
  resetWorkspace();sid=r.project.shots[0].id;audioSignature='';score=null;accept(r.project,{reset:true,rememberUndo:false});
  if(missing.length||unknown.length)showIssues();
 }
+async function readReports(){
+ const owner=workspaceGeneration,ticket=++reportRequest,results=await call('reports');
+ if(owner!==workspaceGeneration)return false;
+ if(ticket>appliedReports){reports=results;appliedReports=ticket}
+ return true;
+}
 async function refreshReports(){
- const id=p.id,results=await call('reports');
- if(p.id===id){reports=results;drawAll()}
+ if(await readReports())drawAll()
 }
 function drawAll(){
  $('#name').textContent=p.name;$('#name').title=p.name+' · v'+p.revision;
@@ -364,11 +378,24 @@ function resolveChoice(list,i){
  return live;
 }
 function clips(r){return r?.shots.map(s=>s.id).join(',')}
-function poster(id,idx=1,type='stills',completeOnly=false,at=null,currentOnly=false){
+const boardPositions=s=>s.frames===1?[0]:s.frames===2?[0,2]:[0,1,2];
+const boardFrame=(s,i)=>[0,Math.floor(s.frames/2),s.frames-1][i];
+function preferredStill(s,shot){
+ if(!s||!shot)return null;
+ const frames=shot.stills.map(x=>x.frame??x.index).filter(f=>f>=0&&f<s.frames);
+ if(!frames.length)return null;
+ const middle=Math.floor((shot.length??s.frames)/2);
+ return frames.reduce((a,b)=>Math.abs(a-middle)<=Math.abs(b-middle)?a:b);
+}
+function chooseShot(id){
+ const shot=view==='board'?poster(id)?.report?.shots.find(s=>s.id===id):null;
+ setShot(id,{position:preferredStill(which(id),shot)})
+}
+function poster(id,idx=1,type='stills',completeOnly=false,at=null,currentOnly=false,onlyJob=''){
  const shot=which(id);
  if(!shot)return null;
- const target=[0,Math.floor(shot.frames/2),shot.frames-1][idx];
- const rs=selectedRender?[reports.find(r=>r.job===selectedRender),...reports]:reports;
+ const target=boardFrame(shot,idx);
+ const rs=onlyJob?[reports.find(r=>r.job===onlyJob)]:selectedRender?[reports.find(r=>r.job===selectedRender),...reports]:reports;
  for(const r of rs){
   if(!r||r.state!=='done'||currentOnly&&r.revision!==p.revision)continue;
   const s=r.shots.find(x=>x.id===id);if(!s)continue;
@@ -390,7 +417,7 @@ function poster(id,idx=1,type='stills',completeOnly=false,at=null,currentOnly=fa
   return {path:url(type==='stills'?m.path:m[type]),name:'v'+r.revision+' · '+id+' / '+pad(m.frame??m.index,4),report:r,
           handle:{job:r.job,sid:id,tag:type,index:m.frame??m.index}};
  }
- if(type!=='stills')return null;
+ if(type!=='stills'||onlyJob)return null;
  const kind=preset(),s=templateShot(id,kind);
  if(!s)return {path:'unshot.svg',name:'待试拍 · '+id,missing:true,handle:null};
  return {path:'media/'+kind+'-'+s.id+'-'+idx+'.webp',name:'模板参考 · '+s.id,handle:kind==='product'?{demo:true,sid:s.id,index:idx}:null};
@@ -500,9 +527,14 @@ function drawViewer(){
  const still=$('#still'),unshot=$('#unshot');
  unshot.hidden=true;
  if(isBoard||!source){
-  const pos=local()/(cur().frames-1||1),idx=pos<.25?0:pos>.75?2:1;
-  let item=poster(sid,idx,boardLayer,false,local());
-  if(!item){item=poster(sid,idx,'stills',false,local());sub='暂无控制图，在导出中勾选分层通道即可生成'}
+  const positions=boardPositions(cur());
+  const nearest=at=>positions.reduce((a,b)=>Math.abs(boardFrame(cur(),a)-at)<=Math.abs(boardFrame(cur(),b)-at)?a:b);
+  const idx=nearest(local()),color=poster(sid,idx,'stills',false,local());
+  let item=boardLayer==='stills'?color:poster(sid,idx,boardLayer,false,local(),false,color.report?.job);
+  if(!item){
+   item=color;boardLayer='stills';
+   sub='本次拍摄没有该控制图，已显示彩色画面。可在导出中勾选分层通道';
+  }
   still.hidden=!!item.missing;A.hidden=true;bindMedia(A,'');
   if(item.missing){
    still.removeAttribute('src');
@@ -513,17 +545,27 @@ function drawViewer(){
   playbackLength=0;
   label.textContent=item.name;
   alt.hidden=false;
-  const triplet=['首帧','中帧','尾帧'].map((text,i)=>{
-   const pic=poster(sid,i,boardLayer,true);
-   const image=pic?.report&&pic.report===item.report?'<img src="'+esc(pic.path)+'" alt="">':'';
-   return '<button data-act="stillPos" data-v="'+i+'" class="'+(idx===i?'active':'')+'">'+image+text+'</button>';
+  const highlighted=item.report?nearest(item.handle.index):idx;
+  const captured=item.report?.shots.find(s=>s.id===sid);
+  const available=captured&&(boardLayer==='stills'?captured.stills:captured.passes.filter(x=>x[boardLayer]));
+  const indices=available?.map(x=>x.frame??x.index).filter(f=>f<cur().frames);
+  const exact=indices?.length&&(indices.length!==positions.length||positions.some((i,k)=>boardFrame(cur(),i)!==indices[k]));
+  const triplet=exact?indices.map(f=>{
+   const pic=poster(sid,idx,boardLayer,false,f,false,item.report.job);
+   if(!pic)return '';
+   return '<button data-act="stillFrame" data-v="'+item.report.job+'|'+f+'" class="'+(item.handle.index===f?'active':'')+'"><img src="'+esc(pic.path)+'" alt="">第 '+f+' 帧</button>';
+  }).join(''):positions.map(i=>{
+   const text=cur().frames===1?'单帧':['首帧','中帧','尾帧'][i];
+   const pic=item.report&&poster(sid,i,boardLayer,true,null,false,item.report.job);
+   const image=pic?'<img src="'+esc(pic.path)+'" alt="">':'';
+   return '<button data-act="stillPos" data-v="'+i+'" class="'+(highlighted===i?'active':'')+'">'+image+text+'</button>';
   }).join('');
   alt.innerHTML='<div class="seg triplet">'+triplet+'</div>'+
     select('boardLayer',{stills:'彩色画面',depth:'深度',normal:'法线',mask:'遮罩',motion:'运动矢量'},boardLayer)+action('contact','总览','grid','compact');
   if(!isBoard)sub='还没有匹配当前时间线的预演，请先试拍或渲染';
   else if(item.report&&item.report.revision!==p.revision)sub='历史画面 v'+item.report.revision+' · 点「拍本镜」查看当前版本';
   else if(item.report&&item.handle.index!==local())sub='分镜参考在第 '+item.handle.index+' 帧，当前定位在第 '+local()+' 帧';
-  else if(item.report?.mode==='boards')badgeText=MOVES[cur().move]+' · 静帧';
+  else if(item.report?.mode==='boards')badgeText=(MOVES[cur().move]||'自定义')+' · 静帧';
   $('#play').disabled=true;
  }else{
   still.hidden=true;A.hidden=false;$('#play').disabled=false;
@@ -679,7 +721,7 @@ function updateStatus(){
  if(currentModal==='jobs'&&$('#jobLive'))$('#jobLive').textContent=$('#status').textContent+'  '+$('#progress').textContent;
 }
 async function render(options){
- const owner=workspaceGeneration;
+ const owner=workspaceGeneration,source=modalEpoch,shot=sid,mode=view,at=frame;
  commitInput();
  await saveChain;
  if(owner!==workspaceGeneration)throw Error('已经切换工程，请重新选择任务');
@@ -689,11 +731,11 @@ async function render(options){
   toast('同一任务已在队列中');return;
  }
  pendingJobs.add(signature);
- const origin=previewPosition(),source=currentModal;
+ const origin=sid===shot&&view===mode&&frame===at&&source===modalEpoch?previewPosition():null;
  try{
   const j=await call('render',options);
   jobs[j.id]={...j,signature,origin};
-  if(owner===workspaceGeneration&&source===currentModal)closeModal();
+  if(owner===workspaceGeneration&&source===modalEpoch&&dialog.open)closeModal();
   updateStatus();
   toast('已加入队列 · '+MODES[j.options.mode]+'  v'+j.revision);
   if(earlyEvents.has(j.id)){const ev=earlyEvents.get(j.id);earlyEvents.delete(j.id);jobEvent(ev)}
@@ -714,9 +756,8 @@ function jobEvent(raw){
   toast((p.id===j.project?'':'「'+(j.name||j.project)+'」')+MODES[r.mode]+'完成 · 新渲 '+r.rendered+' 帧，复用 '+r.reused+' 帧');
   if(p.id===ev.project){
    const generation=workspaceGeneration;
-   call('reports').then(list=>{
-    if(p.id!==ev.project||workspaceGeneration!==generation)return;
-    reports=list;
+   readReports().then(loaded=>{
+    if(!loaded||p.id!==ev.project||workspaceGeneration!==generation)return;
     if(dialog.open||p.revision!==r.revision||typingField||saving||busyId||tracking||!A.paused||view==='compare'||previewPosition()!==j.origin)return;
     if(!reports.some(x=>x.job===r.job))return;
     selectedRender=r.job;
@@ -813,14 +854,18 @@ function bind(){
  })
 }
 Object.assign(actions,{
- close:()=>currentModal==='settings'?returnSettings():closeModal(),confirm:()=>{closeModal();return modalContext.confirm()},choose:id=>setShot(id),
+ close:()=>currentModal==='settings'?returnSettings():closeModal(),confirm:()=>{closeModal();return modalContext.confirm()},choose:chooseShot,
  left:id=>{leftTab=id;drawLeft()},view:id=>{view=id;drawViewer()},
  play:playToggle,prev:()=>scrub(frame-1),next:()=>scrub(frame+1),
  mute:()=>{A.muted=!A.muted;$('#mute').innerHTML=ic(A.muted?'mute':'sound')},
  loop:()=>{if(rangeLoop){cancelSpanLoop();return}loop=!loop;$('[data-act=loop]').classList.toggle('active',loop)},
  guide:()=>{$('#guides').hidden=!$('#guides').hidden;$('[data-act=guide]').classList.toggle('active',!$('#guides').hidden)},
  expand:()=>{focus=!focus;document.body.classList.toggle('focus',focus);sizeGuides()},
- stillPos:i=>{frame=start()+[0,Math.floor(cur().frames/2),cur().frames-1][i];drawViewer()},
+ stillPos:i=>{frame=start()+boardFrame(cur(),i);drawViewer()},
+ stillFrame:v=>{
+  const [job,at]=v.split('|');
+  selectedRender=job;scrub(start()+Number(at));
+ },
  blend:()=>{comparison.blend=!comparison.blend;drawViewer()},
  undo:()=>travel(),redo:()=>travel(true),saveNow:async()=>{commitInput();await saveChain;if(saveFault)return actions.saveIssue();toast('自动保存 · 修订 v'+p.revision)},
  saveIssue:async()=>{

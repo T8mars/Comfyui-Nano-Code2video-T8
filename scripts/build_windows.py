@@ -35,6 +35,8 @@ def entries(exe):
         "启动工作台.cmd": SCRIPTS / "Launch.cmd",
         "一键启动.bat": SCRIPTS / "Launch.cmd",
         "终止工作台.cmd": SCRIPTS / "Stop.cmd",
+        "修复环境.cmd": SCRIPTS / "Repair.cmd",
+        "docs/repair.txt": SCRIPTS / "repair.txt",
         "docs/source/Launcher.cs": SCRIPTS / "Launcher.cs",
     }
     for name in ("Diagnose.cmd", "setup_runtime.py", "wheels.json"):

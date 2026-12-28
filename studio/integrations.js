@@ -106,14 +106,20 @@ function settingsPage(which){
   btn('cancelSettings',settingsReturn?'返回创作':'取消')+btn('saveSettings','保存并刷新','save','primary'),705,'settings');
 }
 async function openSettings(page='models'){
- settingsReturn=['director','cloud'].includes(currentModal)?currentModal:'';
- if(settingsReturn==='director'){
+ const active=beginPanelRead();
+ const config=await rpc('config');
+ if(!active())return;
+ const target=['director','cloud'].includes(currentModal)?currentModal:'';
+ if(target==='director'){
   brief={provider:val('directorMode'),scope:val('directorShots'),text:val('brief')};
   if($('#directorModel'))brief.model=val('directorModel');
  }
- if(settingsReturn==='cloud')cloudDraft=cloudForm();
- cfg=await rpc('config');configDraft=copy(cfg.values);credentials={};
- if(page==='models')await loadModels();
+ if(target==='cloud')cloudDraft=cloudForm();
+ const draft=copy(config.values);
+ const models=page==='models'?await task('model_preview','正在只读索引本机模型…',{models:draft.models||[]}):null;
+ if(!active())return;
+ settingsReturn=target;cfg=config;configDraft=draft;credentials={};
+ if(models){indexedModels=models.items;missingModelRoots=models.missing}
  settingsPage(page);
 }
 async function loadModels(roots=configDraft.models||[]){
@@ -251,7 +257,7 @@ function modelOptions(){
    detail('查看镜头摘要',muted(refs.join('，')))+check('allowChat','同意本次发送，按所选接口计费 · 最多 1 次回复 / 1600 输出 Token'));
  }else{
   $('#consent').innerHTML='';
-  if(prov==='gguf')html=row(muted('离线模式 · '+(cfg.values.local_gguf||'自动选择 Qwen3-1.7B'))+small('settings','模型路径','models'));
+  if(prov==='gguf')html=row(muted('离线模式 · '+(cfg.values.local_gguf||'自动查找 GGUF，优先使用 Qwen3-1.7B'))+small('settings','模型路径','models'));
   if(prov==='rules')html=muted('支持推近、拉远、变焦、环绕角度、固定机位、停顿帧、毫米焦距与匀速。多镜可选自动识别，试写「S01推近；S02左绕45度，尾停8帧」。');
   if(prov==='json')html=muted('接受 [{"id":"S02","set":{"hold":8}}]。范围由清单里的镜头 ID 决定，仍需核对差异。');
  }
@@ -299,7 +305,9 @@ Object.assign(actions,{
   presentProposal(r);
  },
  proposals:async()=>{
-  suggestions=await call('proposals');
+  const active=beginPanelRead(),revision=p.revision,list=await call('proposals');
+  if(!active()||revision!==p.revision)return;
+  suggestions=list;
   modal('待审阅的 Agent 提案','terminal',flex(muted('只显示基于当前 v'+p.revision+' 创建的提案。')+(suggestions.map((r,i)=>row(`<b class="grow">${esc(r.diff.map(x=>x.id).join('、'))} · ${date(r.created)}</b>`+small('proposal','审阅',i),'item')).join('')||empty('暂无待处理的提案'))),btn('director','返回')+btn('agent','接入 Agent','terminal','primary'));
  },
  proposal:i=>presentProposal(suggestions[i]),
@@ -492,7 +500,9 @@ Object.assign(actions,{
   const rec=await task('cloud_submit','正在提交唯一候选，请勿关闭窗口…',data,false);taskDialog(rec)
  },
  cloudHistory:async()=>{
+  const active=beginPanelRead();
   const bill=await call('cloud_ledger');
+  if(!active())return;
   cloudHistory=bill.records;
   const line=(title,b)=>row('<b>'+title+'</b>'+tag('¥ '+b.cny,'rose')+muted(b.count+' 笔已结算 · '+b.pending+' 笔待核对'+(b.other?' · 其他币种 '+b.other+' 笔':'')+(b.conflicts?' · 回执冲突 '+b.conflicts+' 笔':'')),'item');
   const header=line('当前工程',bill.project)+line('本机资料库',bill.all)+budgetLine(bill.budget)+
@@ -508,7 +518,11 @@ Object.assign(actions,{
   const rec=modalContext.cloud;
   modal('绑定已有任务','history',flex(field('任务类型',select('remoteKind',CLOUD_KINDS,request?rec.kind:'video'))+field('平台任务 ID',input('remoteID'))+muted('绑定不会创建新任务，查询时只使用给定的 ID。')),btn('close','取消')+btn('doAttach','绑定','check','primary',request),520)
  },
- doAttach:async request=>taskDialog(await call('cloud_attach',{request:request||null,kind:val('remoteKind'),task:val('remoteID').trim()})),
+ doAttach:async request=>{
+  const active=beginPanelRead();
+  const rec=await call('cloud_attach',{request:request||null,kind:val('remoteKind'),task:val('remoteID').trim()});
+  if(active())taskDialog(rec)
+ },
  help:()=>modal('Nanolize Studio · '+boot.version,'help',flex(
   '<h3>试一次只改第二镜</h3><p>选中 S02，点「环绕」再点「拍本镜」。点击中帧或尾帧查看机位变化，点「拍全部」检查整组镜头。要看连续运动，切换到「单镜」后点「动态预演」。</p>'+
   row(tag('空格  播放','rose')+tag('← → 逐帧')+tag('G 参考线')+tag('F 专注')+tag('K 相机关键帧')+tag('B 打点')+tag('M 批注')+tag('J 定位')+tag('↑ ↓ 切镜')+tag('I / O 选段')+tag('Shift + 空格 试看选段')+tag('− / + / 0 缩放与复位')+tag('Ctrl Z / Y 撤销与重做'),'wrap')+

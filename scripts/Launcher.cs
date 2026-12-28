@@ -13,13 +13,55 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Nanolize Studio")]
 [assembly: AssemblyCompany("T8star-Aix")]
-[assembly: AssemblyVersion("1.3.1.0")]
-[assembly: AssemblyFileVersion("1.3.1.0")]
+[assembly: AssemblyVersion("1.3.2.0")]
+[assembly: AssemblyFileVersion("1.3.2.0")]
 
 internal static class Launcher
 {
     internal static readonly string Root = AppDomain.CurrentDomain.BaseDirectory;
     internal const string Title = "Nanolize Studio";
+    private static bool Complete(string directory, params string[] files)
+    {
+        foreach (string name in files) {
+            var info = new FileInfo(Path.Combine(directory, name));
+            if (!info.Exists || info.Length == 0) return false;
+        }
+        return true;
+    }
+    private static bool RuntimeReady()
+    {
+        return Complete(Path.Combine(Root, "runtime"),
+            "python.exe", "python3.dll", "python312.dll", "python312.zip", "python312._pth",
+            "_socket.pyd", "_ssl.pyd", "libcrypto-3.dll", "libssl-3.dll",
+            "Lib/site-packages/PySide6/__init__.py", "Lib/site-packages/PySide6/pyside6.abi3.dll",
+            "Lib/site-packages/PySide6/QtWebEngineProcess.exe",
+            "Lib/site-packages/PySide6/plugins/platforms/qwindows.dll",
+            "Lib/site-packages/PySide6/resources/icudtl.dat",
+            "Lib/site-packages/PySide6/resources/qtwebengine_resources.pak",
+            "Lib/site-packages/PySide6/resources/v8_context_snapshot.bin",
+            "Lib/site-packages/PySide6/QtCore.pyd", "Lib/site-packages/PySide6/Qt6Core.dll",
+            "Lib/site-packages/PySide6/QtGui.pyd", "Lib/site-packages/PySide6/Qt6Gui.dll",
+            "Lib/site-packages/PySide6/QtWidgets.pyd", "Lib/site-packages/PySide6/Qt6Widgets.dll",
+            "Lib/site-packages/PySide6/QtWebEngineCore.pyd",
+            "Lib/site-packages/PySide6/Qt6WebEngineCore.dll",
+            "Lib/site-packages/PySide6/QtWebEngineWidgets.pyd",
+            "Lib/site-packages/PySide6/Qt6WebEngineWidgets.dll",
+            "Lib/site-packages/PySide6/QtWebChannel.pyd",
+            "Lib/site-packages/PySide6/Qt6WebChannel.dll", "Lib/site-packages/PySide6/QtNetwork.pyd",
+            "Lib/site-packages/PySide6/Qt6Network.dll", "Lib/site-packages/shiboken6/__init__.py",
+            "Lib/site-packages/shiboken6/Shiboken.pyd",
+            "Lib/site-packages/shiboken6/shiboken6.abi3.dll", "Lib/site-packages/numpy/__init__.py",
+            "Lib/site-packages/numpy/_core/_multiarray_umath.cp312-win_amd64.pyd",
+            "Lib/site-packages/PIL/Image.py", "Lib/site-packages/PIL/_imaging.cp312-win_amd64.pyd");
+    }
+    private static bool ToolsReady()
+    {
+        return Complete(Root,
+            "tools/blender/blender.exe", "tools/blender/blender_cpu_check.dll",
+            "tools/ffmpeg/bin/ffmpeg.exe", "tools/ffmpeg/bin/ffprobe.exe",
+            "tools/llama/llama-completion.exe", "tools/llama/llama.dll", "tools/llama/ggml.dll",
+            "tools/llama/ggml-base.dll");
+    }
     private static string InstanceName()
     {
         string path = Path.GetFullPath(Root).TrimEnd('\\').ToUpperInvariant();
@@ -78,6 +120,7 @@ internal static class Launcher
 
     static void Install()
     {
+        if (RuntimeReady() && ToolsReady()) return;
         const string archive = "python-3.12.10-embed-amd64.zip";
         const string digest = "4acbed6dd1c744b0376e3b1cf57ce906f9dc9e95e68824584c8099a63025a3c3";
         var cache = Directory.CreateDirectory(Path.Combine(Root, ".setup")).FullName;
@@ -118,9 +161,10 @@ internal static class Launcher
                     return child.ExitCode;
                 }
             }
-            if (install) { Install(); return 0; }
-            Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
+            if (!install) {
+                Application.EnableVisualStyles();
+                Application.SetCompatibleTextRenderingDefault(false);
+            }
             string id = InstanceName();
             using (var instance = new Mutex(false, id))
             using (var activate = new EventWaitHandle(false, EventResetMode.AutoReset, id + ".show"))
@@ -129,16 +173,18 @@ internal static class Launcher
                 try { acquired = instance.WaitOne(0); }
                 catch (AbandonedMutexException) { acquired = true; }
                 if (!acquired) {
+                    if (install) return 2;
                     (stop ? requestStop : activate).Set();
                     return 0;
                 }
                 try {
+                    if (install) { Install(); return 0; }
                     if (stop) {
                         MessageBox.Show("此目录没有正在运行的工作台。", Title, MessageBoxButtons.OK, MessageBoxIcon.Information);
                         return 0;
                     }
-                    if (!File.Exists(Path.Combine(Root, "runtime", "python.exe")) && File.Exists(Path.Combine(Root, "setup_runtime.py"))) {
-                        if (MessageBox.Show("首次启动需要联网下载 Python、界面组件、Blender、FFmpeg 和 llama.cpp，约 800 MB。\n安装在当前目录，建议预留 5 GB。不会下载模型。继续安装？",
+                    if (!RuntimeReady() && File.Exists(Path.Combine(Root, "setup_runtime.py"))) {
+                        if (MessageBox.Show("首次安装或运行环境不完整。需要联网下载 Python、界面组件和缺失的工具，完整安装约 800 MB。\n安装在当前目录，建议预留 5 GB。不会下载模型。原有残缺目录会留在 .setup 下。继续安装？",
                             Title, MessageBoxButtons.YesNo, MessageBoxIcon.Information) != DialogResult.Yes) return 0;
                         AllocConsole();
                         try {

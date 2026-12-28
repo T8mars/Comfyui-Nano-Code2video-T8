@@ -69,26 +69,85 @@ def fetch(urls, sha):
     raise RuntimeError(f"下载失败。可手动将 {name} 放入 .setup 目录再启动。")
 
 
+RUNTIME_FILES = (
+    "python.exe", "python3.dll", "python312.dll", "python312.zip", "python312._pth", "_socket.pyd",
+    "_ssl.pyd", "libcrypto-3.dll", "libssl-3.dll", "Lib/site-packages/PySide6/__init__.py",
+    "Lib/site-packages/PySide6/pyside6.abi3.dll", "Lib/site-packages/PySide6/QtWebEngineProcess.exe",
+    "Lib/site-packages/PySide6/plugins/platforms/qwindows.dll",
+    "Lib/site-packages/PySide6/resources/icudtl.dat",
+    "Lib/site-packages/PySide6/resources/qtwebengine_resources.pak",
+    "Lib/site-packages/PySide6/resources/v8_context_snapshot.bin",
+    "Lib/site-packages/PySide6/QtCore.pyd", "Lib/site-packages/PySide6/Qt6Core.dll",
+    "Lib/site-packages/PySide6/QtGui.pyd", "Lib/site-packages/PySide6/Qt6Gui.dll",
+    "Lib/site-packages/PySide6/QtWidgets.pyd", "Lib/site-packages/PySide6/Qt6Widgets.dll",
+    "Lib/site-packages/PySide6/QtWebEngineCore.pyd", "Lib/site-packages/PySide6/Qt6WebEngineCore.dll",
+    "Lib/site-packages/PySide6/QtWebEngineWidgets.pyd",
+    "Lib/site-packages/PySide6/Qt6WebEngineWidgets.dll", "Lib/site-packages/PySide6/QtWebChannel.pyd",
+    "Lib/site-packages/PySide6/Qt6WebChannel.dll", "Lib/site-packages/PySide6/QtNetwork.pyd",
+    "Lib/site-packages/PySide6/Qt6Network.dll", "Lib/site-packages/shiboken6/__init__.py",
+    "Lib/site-packages/shiboken6/Shiboken.pyd", "Lib/site-packages/shiboken6/shiboken6.abi3.dll",
+    "Lib/site-packages/numpy/__init__.py",
+    "Lib/site-packages/numpy/_core/_multiarray_umath.cp312-win_amd64.pyd",
+    "Lib/site-packages/PIL/Image.py", "Lib/site-packages/PIL/_imaging.cp312-win_amd64.pyd",
+)
+
+TOOL_DEPENDENCIES = {
+    "blender": ("blender_cpu_check.dll",),
+    "ffmpeg": ("bin/ffprobe.exe",),
+    "llama": ("llama.dll", "ggml.dll", "ggml-base.dll"),
+}
+
+
+def complete(folder, required):
+    return all((folder / name).is_file() and (folder / name).stat().st_size for name in required)
+
+
+def activate(staged, dest):
+    """Preserve an incomplete installation instead of overwriting individual user files."""
+    backup = None
+    if dest.is_symlink() or (hasattr(dest, "is_junction") and dest.is_junction()):
+        raise ValueError(f"请检查链接目录后再重试：{dest}")
+    if dest.exists():
+        backup = Path(tempfile.mkdtemp(prefix="previous-", dir=CACHE)) / dest.name
+        dest.rename(backup)
+    try:
+        staged.rename(dest)
+    except OSError:
+        if backup:
+            backup.rename(dest)
+        raise
+    if backup:
+        log("旧目录保留在 " + str(backup))
+
+
+def discard_cache(path):
+    try:
+        path.unlink(missing_ok=True)
+    except OSError:
+        log("安装已完成，暂时无法清理缓存 " + path.name)
+
+
 def install():
     tools = ROOT / "tools"
     tools.mkdir(exist_ok=True)
     consumed = []
     for tool, (exe, prefix, sha, urls) in TOOLS.items():
         dest = tools / tool
-        if (dest / exe).is_file():
+        required = [exe, *TOOL_DEPENDENCIES.get(tool, ())]
+        if complete(dest, required):
             continue
         archive = fetch(urls, sha)
         log("正在安装 " + tool)
         with tempfile.TemporaryDirectory(dir=CACHE) as work, zipfile.ZipFile(archive) as z:
             source = Path(work) / "extracted"
             z.extractall(source)
-            if not (source / prefix / exe).is_file():
-                raise ValueError("缺少 " + exe)
-            (source / prefix).rename(dest)
-        archive.unlink(missing_ok=True)
+            if not complete(source / prefix, required):
+                raise ValueError("工具文件不完整 " + tool)
+            activate(source / prefix, dest)
+        discard_cache(archive)
     # Commit runtime last, so an interrupted first install always retries on next start.
     runtime = ROOT / "runtime"
-    if not (runtime / "python.exe").exists():
+    if not complete(runtime, RUNTIME_FILES):
         with tempfile.TemporaryDirectory(dir=CACHE) as work:
             stage = Path(work) / "runtime"
             with zipfile.ZipFile(CACHE / PYTHON) as z:
@@ -100,12 +159,11 @@ def install():
                 with zipfile.ZipFile(wheel) as z:
                     z.extractall(packages)
                 consumed.append(wheel)
-            for name in ("PySide6/QtWebEngineProcess.exe", "shiboken6/__init__.py", "numpy/__init__.py", "PIL/Image.py"):
-                if not (packages / name).is_file():
-                    raise ValueError("缺少 " + name)
-            stage.rename(runtime)
+            if not complete(stage, RUNTIME_FILES):
+                raise ValueError("Python 运行环境不完整")
+            activate(stage, runtime)
     for file in consumed + [CACHE / PYTHON]:
-        file.unlink(missing_ok=True)
+        discard_cache(file)
     log("安装完成。模型可按需另行下载。")
 
 
