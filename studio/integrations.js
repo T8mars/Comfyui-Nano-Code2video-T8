@@ -300,9 +300,15 @@ Object.assign(actions,{
   toast('已读取 '+chatList.length+' 个型号，未发送创作内容或发起计费对话');
  },
  propose:async()=>{
-  await saveChain;const d=briefData();if($('#allowChat'))$('#allowChat').checked=false;
+  const active=beginPanelRead(),d=briefData(),revision=p.revision;
+  if($('#allowChat'))$('#allowChat').checked=false;
+  await saveChain;
+  if(!active())return;
+  if(d.text!==val('brief').trim()||d.provider!==val('directorMode')||d.scope!==val('directorShots')||
+     d.model!==($('#directorModel')?.value.trim()||'')||REMOTE.includes(d.provider)&&p.revision!==revision)
+   return toast('编导内容或工程已修改，请重新确认');
   const r=await task('propose',d.provider==='gguf'?'本地模型正在规划镜头…':'正在生成并校验差异…',d,!REMOTE.includes(d.provider));
-  presentProposal(r);
+  if(active())presentProposal(r);
  },
  proposals:async()=>{
   const active=beginPanelRead(),revision=p.revision,list=await call('proposals');
@@ -476,11 +482,20 @@ Object.assign(actions,{
  removeExternal:i=>{cloudDraft.files.splice(i,1);renderFiles()},
  estimate:async()=>{
   if(!checked('allowUpload'))throw Error('请核对本次外发清单并授权');
-  const payload={...cloudForm(),approved:true,ratio:$('#cloudRatio')?.value||'16:9'};
+  const active=beginPanelRead(),draft=copy(cloudForm());
+  const payload={...draft,approved:true,ratio:draft.ratio||'16:9'};
   $('#allowUpload').checked=false;
   const rec=await task('cloud_estimate','正在上传已选文件并询价…',payload,false);
-  cloudDraft={...payload,files:payload.files.slice(),ratio:$('#cloudRatio')?.value||''};
-  taskDialog(rec,true,(await call('cloud_ledger')).budget);
+  // A successful quote consumes its request id, even if its panel is dismissed.
+  const next=uid();
+  if(cloudDraft.request===draft.request)cloudDraft.request=next;
+  if(!active())return;
+  const bill=await call('cloud_ledger');
+  if(!active())return;
+  if(JSON.stringify(cloudForm())!==JSON.stringify({...draft,request:next}))
+   return toast('上次询价已记入任务记录，当前内容有改动，请重新询价');
+  cloudDraft=draft;
+  taskDialog(rec,true,bill.budget);
  },
  reviseCloud:()=>{
   const d=copy(cloudDraft);

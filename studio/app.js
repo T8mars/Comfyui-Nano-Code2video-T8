@@ -695,26 +695,44 @@ function bindPlayer(){
 }
 
 const stageLabel={ratio:'调整画幅',shot:'读取镜头',prepare:'校验缓存',waiting:'等待设备',building:'搭建场景',engine:'选择渲染器',warnings:'检查构图',saved:'保存场景',frame:'渲染',control:'分层输出',ready:'画面就绪',encode:'编码镜头',compose:'混音合成',review:'解码检查',complete:'整理文件'};
-function activeJob(){return Object.values(jobs).find(r=>r.state==='running')||Object.values(jobs).find(r=>r.state==='queued')}
+const localJobs=()=>Object.values(jobs).filter(j=>['running','queued'].includes(j.state)).concat([...pendingJobs.values()]);
+function activeJob(){
+ const list=localJobs();
+ return list.find(j=>!j.stopping&&j.state==='running')||list.find(j=>!j.stopping)||list[0]
+}
 let workspaceGeneration=0;
-const pendingJobs=new Set(),earlyEvents=new Map();
+const pendingJobs=new Map(),earlyEvents=new Map();
 const previewPosition=()=>JSON.stringify([workspaceGeneration,p.id,sid,view,frame,selectedRender,pins[sid]]);
 function stopJob(id){
- const j=jobs[id];
+ const j=jobs[id]||pendingJobs.get(id);
  if(!j||!['running','queued'].includes(j.state))return toast('任务已结束');
- if(j.project!==p.id)return confirmAction('停止其他工程的任务','将停止「'+(j.name||j.project)+'」的'+MODES[j.options.mode]+'，已算出的画面会保留。',()=>{closeModal();return actions.cancelJob(id)},'停止任务');
+ if(j.stopping)return;
+ if(j.project!==p.id)return confirmAction('停止其他工程的任务','将停止「'+(j.name||j.project)+'」的'+(MODES[j.options.mode]||'续渲')+'，已算出的画面会保留。',()=>{closeModal();return actions.cancelJob(id)},'停止任务');
  return actions.cancelJob(id);
 }
+async function cancelLocal(id){
+ const intent=pendingJobs.get(id),j=intent||jobs[id];
+ if(j?.stopping)return;
+ if(j){j.stopping=true;updateStatus()}
+ try{
+  if(!intent||intent.sent)await rpc('cancel',intent?{rid:id}:{job:id});
+  toast(intent&&!intent.sent?'已取消待提交任务':'已请求停止');
+ }catch(e){
+  if(j){j.stopping=false;updateStatus()}
+  throw e;
+ }
+}
 function updateStatus(){
- const job=activeJob(),count=Object.values(jobs).filter(r=>['queued','running'].includes(r.state)).length;
+ const job=activeJob(),count=localJobs().length;
  $('#jobCount').textContent=count||'';$('#stop').hidden=!job;$('#progress').hidden=!job;
  if(!job){
   $('#status').textContent=missing.length?'有 '+missing.length+' 项素材待定位':(cfg.values.cloud_enabled?'本地渲染 · 允许手动联网':'本地模式')+'  ·  '+(cfg.values.engine==='eevee'?'EEVEE':'Cycles')+'  /  '+(cfg.values.device||'AUTO')+'   ·   v'+p.revision;
   return;
  }
- const e=job.event||{},part=job.part||{};
- $('#status').textContent=[job.project===p.id?'':'其他工程「'+(job.name||job.project)+'」',MODES[job.options.mode],job.ratio||'',e.shot||part.shot||'',part.number?part.number+'/'+part.count:'',job.stopping?'正在停止':stageLabel[e.stage]||'排队中',e.device||'',e.cached?'复用 '+e.cached+' 帧':''].filter(Boolean).join('  ·  ');
- $('#stop').title='停止「'+(job.name||job.project)+'」的'+MODES[job.options.mode];
+ const e=job.event||{},part=job.part||{},label=MODES[job.options.mode]||'续渲';
+ const phase=pendingJobs.has(job.id)?(job.sent?'正在提交':'等待保存'):stageLabel[e.stage]||'排队中';
+ $('#status').textContent=[job.project===p.id?'':'其他工程「'+(job.name||job.project)+'」',label,job.ratio||'',e.shot||part.shot||'',part.number?part.number+'/'+part.count:'',job.stopping?'正在停止':phase,e.device||'',e.cached?'复用 '+e.cached+' 帧':''].filter(Boolean).join('  ·  ');
+ $('#stop').title='停止「'+(job.name||job.project)+'」的'+label;
  $('#stop').disabled=!!job.stopping;
  $('#progress').textContent=e.total?e.done+' / '+e.total+'  ·  '+Math.round(100*e.done/e.total)+'%':'查看进度';
  $('#progress').style.setProperty('--done',(e.total?100*e.done/e.total:0)+'%');
@@ -723,23 +741,36 @@ function updateStatus(){
 async function render(options){
  const owner=workspaceGeneration,source=modalEpoch,shot=sid,mode=view,at=frame;
  commitInput();
- await saveChain;
- if(owner!==workspaceGeneration)throw Error('已经切换工程，请重新选择任务');
- if(saveFault)throw Error('请先点击顶部「未保存」检查最近一次修改');
- const signature=JSON.stringify([ref(),options]);
- if(pendingJobs.has(signature)||Object.values(jobs).some(x=>x.signature===signature&&['running','queued'].includes(x.state)&&!x.stopping)){
+ const barrier=saveChain,request=JSON.stringify([owner,options]);
+ if([...pendingJobs.values()].some(x=>x.request===request&&x.barrier===barrier&&!x.stopping)){
   toast('同一任务已在队列中');return;
  }
- pendingJobs.add(signature);
- const origin=sid===shot&&view===mode&&frame===at&&source===modalEpoch?previewPosition():null;
+ const id=uid(),intent={id,options,request,barrier,project:p.id,name:p.name,state:'queued'};
+ pendingJobs.set(id,intent);updateStatus();
  try{
-  const j=await call('render',options);
-  jobs[j.id]={...j,signature,origin};
-  if(owner===workspaceGeneration&&source===modalEpoch&&dialog.open)closeModal();
+  await barrier;
+  if(intent.stopping)return;
+  if(owner!==workspaceGeneration)throw Error('已经切换工程，请重新选择任务');
+  if(saveFault)throw Error('请先点击顶部「未保存」检查最近一次修改');
+  const signature=JSON.stringify([ref(),options]);
+  if(localJobs().some(x=>x.signature===signature&&!x.stopping)){toast('同一任务已在队列中');return}
+  const origin=sid===shot&&view===mode&&frame===at&&source===modalEpoch?previewPosition():null;
+  intent.signature=signature;intent.sent=true;updateStatus();
+  const j=await rpc('render',{...ref(),...options},id);
+  pendingJobs.delete(id);
+  jobs[j.id]={...j,signature,origin,stopping:intent.stopping};
+  if(!intent.stopping&&owner===workspaceGeneration&&source===modalEpoch&&dialog.open)closeModal();
   updateStatus();
-  toast('已加入队列 · '+MODES[j.options.mode]+'  v'+j.revision);
+  if(!intent.stopping)toast('已加入队列 · '+MODES[j.options.mode]+'  v'+j.revision);
   if(earlyEvents.has(j.id)){const ev=earlyEvents.get(j.id);earlyEvents.delete(j.id);jobEvent(ev)}
- }finally{pendingJobs.delete(signature)}
+ }catch(e){
+  if(!intent.stopping||e.message!=='任务已取消')throw e;
+ }finally{
+  pendingJobs.delete(id);
+  if(!pendingJobs.size)earlyEvents.clear();
+  updateStatus();
+  if(currentModal==='jobs')actions.jobs().catch(fail);
+ }
 }
 function jobEvent(raw){
  const ev=JSON.parse(raw),j=jobs[ev.job];
@@ -753,12 +784,14 @@ function jobEvent(raw){
  if(ev.error){toast(ev.error,!ev.cancelled)}
  else{
   const r=ev.report;
-  toast((p.id===j.project?'':'「'+(j.name||j.project)+'」')+MODES[r.mode]+'完成 · 新渲 '+r.rendered+' 帧，复用 '+r.reused+' 帧');
+  const stats=r.batch||r;
+  const summary=stats.count>1?stats.count+' 个画幅 · '+(stats.retained?'沿用 '+stats.retained+' 个 · ':''):'';
+  toast((p.id===j.project?'':'「'+(j.name||j.project)+'」')+MODES[r.mode]+'完成 · '+summary+'新渲 '+stats.rendered+' 帧，复用 '+stats.reused+' 帧');
   if(p.id===ev.project){
    const generation=workspaceGeneration;
    readReports().then(loaded=>{
     if(!loaded||p.id!==ev.project||workspaceGeneration!==generation)return;
-    if(dialog.open||p.revision!==r.revision||typingField||saving||busyId||tracking||!A.paused||view==='compare'||previewPosition()!==j.origin)return;
+    if(j.stopping||dialog.open||p.revision!==r.revision||typingField||saving||busyId||tracking||!A.paused||view==='compare'||previewPosition()!==j.origin)return;
     if(!reports.some(x=>x.job===r.job))return;
     selectedRender=r.job;
     if(r.mode!=='scene'){
@@ -896,20 +929,28 @@ Object.assign(actions,{
  boardsAll:()=>render({mode:'boards',quality:'draft'}),
  stop:()=>{const j=activeJob();if(j)return stopJob(j.id)},
  terminate:async()=>{
-  commitInput();await saveChain;
-  if(saveFault?.draft)return actions.saveIssue();
-  const count=Object.values(jobs).filter(j=>['running','queued'].includes(j.state)).length;
+  commitInput();
+  const count=localJobs().length;
+  if(!count&&saveFault?.draft)return actions.saveIssue();
   const note=count?'本窗口共有 '+count+' 个执行中或排队的渲染任务。终止后保留已完成的帧，可在任务面板续渲。':'当前没有执行中或排队的本地渲染任务。';
   modal('终止与退出','stop',flex('<p>'+esc(note)+'</p>'+muted('退出只关闭本工作台。已经提交的云端任务可能继续运行并计费。')),
    btn('close','返回编辑')+(count?btn('stopQueue','终止全部任务','stop','danger'):'')+btn('leaveStudio','退出工作台','','primary'),510,'terminate');
  },
  stopQueue:async()=>{
-  await rpc('stopAll');
-  for(const j of Object.values(jobs))if(['running','queued'].includes(j.state))j.stopping=true;
-  closeModal();updateStatus();toast('已请求终止本窗口的渲染队列');
+  const targets=localJobs().filter(j=>!j.stopping),source=modalEpoch;
+  for(const j of targets)j.stopping=true;
+  updateStatus();
+  try{await rpc('stopAll')}catch(e){
+   for(const j of targets)j.stopping=false;
+   updateStatus();throw e
+  }
+  if(source===modalEpoch&&currentModal==='terminate')closeModal();
+  updateStatus();toast('已请求终止本窗口的渲染队列');
  },
  leaveStudio:async()=>{
+  const source=modalEpoch;
   await saveChain;
+  if(currentModal!=='terminate'||source!==modalEpoch)return;
   if(saveFault?.draft)return actions.saveIssue();
   closeModal();await rpc('exitStudio');
  },

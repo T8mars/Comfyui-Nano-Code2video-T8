@@ -102,6 +102,7 @@ article{padding-top:15px}.brand{font-size:18px;gap:7px}article section{padding:2
 <article><p id="miss" hidden>没有匹配的章节。试试更短的词，或按 Esc 清除搜索。</p><section><div class="unit" id="README"><h1>Nanolize T8</h1>
 <p><strong>简体中文</strong> · <a href="#README.en">English</a>　｜　<a href="https://registry.comfy.org/nodes/nanolize-t8" rel="noopener noreferrer" target="_blank">Comfy Registry</a> · <a href="https://huggingface.co/t8star/Nanolize-Comfy" rel="noopener noreferrer" target="_blank">模型下载</a> · <a href="../example_workflows">示例工作流</a></p>
 <p>用可编辑的 3D 分镜制作短片。先在分镜板上比较机位和布光，再替换单个镜头或按音乐重排剪辑，最后导出 MP4、Blender 工程、控制图与字幕。</p>
+<p><strong>12 秒有声样片</strong>　<a href="../studio/media/aura.webm">耳机发布片</a> · <a href="../studio/media/music.webm">音乐短片</a> · <a href="../studio/media/walk.webm">空间漫游</a>　｜　<a href="https://github.com/T8mars/Comfyui-Nanolize-T8/blob/main/docs/showcase/README.md" rel="noopener noreferrer" target="_blank">查看分镜表和控制图</a></p>
 <p><strong>31 个原生节点 · 16 套工作流 · 两种独立入口</strong></p>
 <p>ComfyUI 和桌面工作台 Studio 各自运行，可以共享同一份 GGUF，也能用 <code>.nfilm</code> 交换工程。基础剪辑无需模型或 API 密钥。</p>
 </div>
@@ -146,16 +147,22 @@ article{padding-top:15px}.brand{font-size:18px;gap:7px}article section{padding:2
 </tbody>
 </table></div>
 <p>从模板菜单打开示例，或将 <code>example_workflows</code> 中的 JSON 拖进画布。<a href="../examples/api">API 示例</a> 供 <code>/prompt</code> 调用。渲染工具需自行安装并加入 PATH，或<a href="#Paths">填写绝对路径</a>。可选的 <a href="https://huggingface.co/t8star/Nanolize-Comfy" rel="noopener noreferrer" target="_blank">Qwen3 GGUF</a> 放到 <code>ComfyUI/models/nanolize/</code>。</p>
+<p><strong><a href="../example_workflows/16_Match_and_Handoff.json">工作流 16 · 离线交付</a></strong>　将第二镜缩到 48 帧，把第一镜的灯光复用到后两镜，再导出精简工程和 SRT 字幕。</p>
+<p><a href="https://github.com/T8mars/Comfyui-Nanolize-T8/blob/main/docs/showcase/comfy-handoff.png" rel="noopener noreferrer" target="_blank">ComfyUI 画布，镜头时长、灯光复用、工程与字幕交付节点的连线</a></p>
+<p><strong>同一帧的五种输出</strong>　从左到右为彩色画面、深度、法线、主体遮罩和运动矢量。<a href="https://github.com/T8mars/Comfyui-Nanolize-T8/blob/main/docs/showcase/README.md#tidal" rel="noopener noreferrer" target="_blank">对照原图与工作流</a></p>
 </div>
 <div class="unit" id="README-独立工作台"><h2>独立工作台</h2>
-<p><strong><a href="https://github.com/T8mars/Comfyui-Nanolize-T8/releases/download/studio-v1.3.2/Nanolize-Studio-T8-v1.3.2-Windows-x64.zip" rel="noopener noreferrer" target="_blank">下载 Studio v1.3.2 · Windows x64</a></strong>　<a href="https://github.com/T8mars/Comfyui-Nanolize-T8/releases/tag/studio-v1.3.2" rel="noopener noreferrer" target="_blank">版本说明及校验文件</a></p>
+<p><strong><a href="https://github.com/T8mars/Comfyui-Nanolize-T8/releases/download/studio-v1.3.3/Nanolize-Studio-T8-v1.3.3-Windows-x64.zip" rel="noopener noreferrer" target="_blank">下载 Studio v1.3.3 · Windows x64</a></strong>　<a href="https://github.com/T8mars/Comfyui-Nanolize-T8/releases/tag/studio-v1.3.3" rel="noopener noreferrer" target="_blank">版本说明及校验文件</a></p>
 <p>ZIP 不含 Python 运行时或模型。完整解压到可写目录，双击 <code>Nanolize Studio.exe</code>，确认后自动下载并校验私有 Python、界面组件、Blender、FFmpeg 和 llama.cpp，约 800 MB，建议预留 5 GB。装好后基础功能可离线使用。</p>
 <ul>
 <li>选中镜头，切换运镜后点 <strong>拍本镜</strong> 或 <strong>拍全部</strong>。同一起点的运镜首帧相同，默认显示中帧。点尾帧比较终点，选「单镜 → 动态预演」查看连续运动。</li>
+<li>底栏 <strong>任务</strong> 可分画幅查看成果。等待保存时也能取消拍摄，镜头修改仍会保存。点「续渲」会核对并沿用已完成的画幅。</li>
 <li>仅「智能编导 → 本地 GGUF」需要模型。手动下载 <a href="https://huggingface.co/t8star/Nanolize-Comfy/resolve/main/Qwen3-1.7B-Q8_0.gguf?download=true" rel="noopener noreferrer" target="_blank">Qwen3-1.7B-Q8_0.gguf · 1.83 GB</a>，放在解压目录的 <code>models/</code> 下，或点「设置 → 模型与素材 → 选择 GGUF 文件 → 保存并刷新」。<a href="https://huggingface.co/t8star/Nanolize-Comfy" rel="noopener noreferrer" target="_blank">模型说明与校验值</a></li>
 <li>在右下角 <strong>更新与链接</strong> 手动检查或开启自动更新。开启后每天首次启动检查并下载，下一次启动更新 <code>app/</code>，保留项目、模型和运行环境。</li>
 <li>如需升级启动器，请退出工作台并备份，将新版 ZIP 内层目录的内容合并到原安装目录。缺少运行组件或工具时，退出后运行 <code>修复环境.cmd</code>。</li>
 </ul>
+<p><a href="https://github.com/T8mars/Comfyui-Nanolize-T8/blob/main/docs/showcase/studio-timeline.png" rel="noopener noreferrer" target="_blank">Nanolize Studio 的耳机发布片工程，左侧为分镜，中间预演，右侧调相机，底部为音画时间线</a></p>
+<p><em>界面截图来自 Studio 1.3.0。新版已把图中的「拍分镜」拆成「拍本镜」和「拍全部」。</em></p>
 </div>
 <div class="unit" id="README-从源码运行"><h3>从源码运行</h3>
 <p>在单独的源码目录和 Python 3.12 虚拟环境中运行。Windows 示例使用 PowerShell。</p>
@@ -177,8 +184,8 @@ article{padding-top:15px}.brand{font-size:18px;gap:7px}article section{padding:2
 <section><div class="unit" id="Studio"><h1>从分镜到成片</h1>
 </div>
 <div class="unit" id="Studio-第一次开机"><h2>第一次开机</h2>
-<p><a href="https://github.com/T8mars/Comfyui-Nanolize-T8/releases/download/studio-v1.3.2/Nanolize-Studio-T8-v1.3.2-Windows-x64.zip" rel="noopener noreferrer" target="_blank">下载 Studio Windows 版</a>。GitHub ZIP 不含 Python 或模型。完整解压到可写目录后双击 <code>Nanolize Studio.exe</code>，确认联网安装私有运行环境及工具。建议预留 5 GB。仅「智能编导 → 本地 GGUF」需要单独<a href="https://huggingface.co/t8star/Nanolize-Comfy/resolve/main/Qwen3-1.7B-Q8_0.gguf?download=true" rel="noopener noreferrer" target="_blank">下载 Qwen3</a>。安装后在「设置 → 模型与素材 → 选择 GGUF 文件」选中并保存。</p>
-<p>Studio v1.3.2 支持「拍本镜」和「拍全部」。同一起点的运镜首帧相同，默认显示中帧，点尾帧可比较终点。打开历史单帧会定位到实际拍摄帧。切换运镜会先询问是否替换已有关键帧和轨道。</p>
+<p><a href="https://github.com/T8mars/Comfyui-Nanolize-T8/releases/download/studio-v1.3.3/Nanolize-Studio-T8-v1.3.3-Windows-x64.zip" rel="noopener noreferrer" target="_blank">下载 Studio Windows 版</a>。GitHub ZIP 不含 Python 或模型。完整解压到可写目录后双击 <code>Nanolize Studio.exe</code>，确认联网安装私有运行环境及工具。建议预留 5 GB。仅「智能编导 → 本地 GGUF」需要单独<a href="https://huggingface.co/t8star/Nanolize-Comfy/resolve/main/Qwen3-1.7B-Q8_0.gguf?download=true" rel="noopener noreferrer" target="_blank">下载 Qwen3</a>。安装后在「设置 → 模型与素材 → 选择 GGUF 文件」选中并保存。</p>
+<p>Studio v1.3.3 支持「拍本镜」和「拍全部」。同一起点的运镜首帧相同，默认显示中帧，点尾帧可比较终点。打开历史单帧会定位到实际拍摄帧。切换运镜会先询问是否替换已有关键帧和轨道。</p>
 <p>右下角「更新与链接」可手动检查或开启自动更新。开启后每天首次启动检查并下载新版，下一次启动只替换 <code>app</code>，保留项目、模型和运行环境。需要升级启动器时，退出工作台并备份，再将新版 ZIP 内层目录的内容合并到原目录。界面组件或工具缺失时，退出后运行 <code>修复环境.cmd</code>。</p>
 <p>单独克隆 <a href="https://github.com/T8mars/Comfyui-Nanolize-T8" rel="noopener noreferrer" target="_blank">GitHub 仓库</a>，按<a href="#README">首页</a>创建 Python 3.12 环境并运行 <code>python start.py</code>。渲染工具与 GGUF 可在设置中指定。源码版默认把工作台数据放在 <code>StudioLibrary</code>，节点仍使用独立的 <code>Library</code>。</p>
 <p>主界面采用粉白配色。左侧管理镜头、素材和模板，中间查看画面，右侧改参数，底部拖动时间线。<strong>预览区左上角显示画面来源</strong>。内置样片是已渲染的参考。修改参数会自动存为新修订，重新拍摄后画面才包含改动。工作台会提示当前预览与项目的版本差异。</p>
@@ -378,7 +385,8 @@ article{padding-top:15px}.brand{font-size:18px;gap:7px}article section{padding:2
 </tbody>
 </table></div>
 <p><strong>原件会完整带走。</strong> 精简工程仍包含剪辑所选视频和音乐的整份原文件，其中可能有选段以外的画面、声音或元数据。还会保留项目名称、镜头名称、素材名称和扩展字段。精简不等于匿名化。已烧录文字的 MP4 与同名 SRT 放在一起时，部分播放器会叠加字幕。</p>
-<p>后台队列会显示其他工程的活动任务。停止另一工程的任务前需要确认。通过「任务 → 查看」直接定位对应的成果，多个画幅默认打开最后完成的一版。</p>
+<p>在底栏「任务」可查看等待保存、正在提交、排队和执行中的任务。等待保存时取消拍摄，工作台仍会保存镜头修改。右上角「终止 → 终止全部任务」只停止本窗口的渲染任务。停止其他工程的单个任务前会要求确认。</p>
+<p>单画幅点「查看」，多画幅点「原画幅」「9:16」等名称即可分别打开成果。任务中断后点「续渲」，工作台会核对原修订、画幅、镜头范围、渲染参数和文件。已经完成且文件齐全的画幅会标为「沿用」，其余画幅会重新导出。</p>
 <p>已有渲染可以停止，在「任务」中按原版本续渲。程序会检查已完成帧，缺失或损坏的图像重新计算。相同渲染参数下，只改字幕和音量复用 3D 画面。更换引擎、版本或质量可能使缓存失效。高磁盘占用时先停止所有任务，备份工程和成片，再清理仅用作缓存的目录。请保留 <code>StudioLibrary/catalog</code> 中的托管素材。</p>
 <p>升级时将新版解压到新目录，退出旧版，备份资料库和自选路径。在相同用户下使用原资料库副本或导入 <code>.nfilm</code>。复用旧缓存需保留相应缓存目录，重新解压或移动同一个 Blender 程序不会仅因文件时间变化而丢失复用。更换不同的 Blender 二进制文件会重新计算画面。凭据跟随本机 Windows 用户，迁移到另一台电脑请重新配置。卸载前保留上述数据，再移走程序目录，外置的模型和媒体无需变动。</p>
 </div>
@@ -971,6 +979,7 @@ $job = $preview | ConvertTo-Json -Compress | &amp; $python -B -X utf8 $entry pro
 <section><div class="unit" id="README.en"><h1>Nanolize T8</h1>
 <p><a href="#README">简体中文</a> · <strong>English</strong>　｜　<a href="https://registry.comfy.org/nodes/nanolize-t8" rel="noopener noreferrer" target="_blank">Comfy Registry</a> · <a href="https://huggingface.co/t8star/Nanolize-Comfy" rel="noopener noreferrer" target="_blank">Model</a> · <a href="../example_workflows">Workflows</a></p>
 <p>Build a short film from editable 3D shots. Compare camera angles and lighting on a storyboard, replace a single take or cut to a beat, then export an MP4, a Blender scene, control passes and subtitles.</p>
+<p><strong>12-second films with sound</strong>　<a href="../studio/media/aura.webm">AURA headphones</a> · <a href="../studio/media/music.webm">Music</a> · <a href="../studio/media/walk.webm">Gallery walkthrough</a>　｜　<a href="https://github.com/T8mars/Comfyui-Nanolize-T8/blob/main/docs/showcase/README.en.md" rel="noopener noreferrer" target="_blank">Storyboards and control passes</a></p>
 <p><strong>31 native nodes · 16 example workflows · Two independent apps</strong></p>
 <p>ComfyUI and the desktop Studio run independently. They can share one GGUF file and exchange projects through <code>.nfilm</code> files. Basic editing works offline without weights or an API key.</p>
 </div>
@@ -1015,16 +1024,22 @@ $job = $preview | ConvertTo-Json -Compress | &amp; $python -B -X utf8 $entry pro
 </tbody>
 </table></div>
 <p>Open a template or drag JSON from <code>example_workflows</code> onto the canvas. Use the <a href="../examples/api">API graphs</a> for <code>/prompt</code>. Install the tools you need and add them to PATH or <a href="#Paths">configure absolute paths</a>. Place the optional <a href="https://huggingface.co/t8star/Nanolize-Comfy" rel="noopener noreferrer" target="_blank">Qwen3 GGUF</a> in <code>ComfyUI/models/nanolize/</code>.</p>
+<p><strong><a href="../example_workflows/16_Match_and_Handoff.json">Workflow 16 · Offline export</a></strong> shortens the second shot to 48 frames, matches the lighting of the last two shots to the first, and exports a compact project and SRT subtitles.</p>
+<p><a href="https://github.com/T8mars/Comfyui-Nanolize-T8/blob/main/docs/showcase/comfy-handoff.png" rel="noopener noreferrer" target="_blank">ComfyUI graph for shot timing, lighting reuse, project export and subtitles</a></p>
+<p><strong>Five outputs from one frame</strong>　From left to right, RGB, depth, surface normals, subject mask and motion vectors. <a href="https://github.com/T8mars/Comfyui-Nanolize-T8/blob/main/docs/showcase/README.en.md#tidal" rel="noopener noreferrer" target="_blank">Full images and related workflows</a></p>
 </div>
 <div class="unit" id="README.en-Standalone Studio"><h2>Standalone Studio</h2>
-<p><strong><a href="https://github.com/T8mars/Comfyui-Nanolize-T8/releases/download/studio-v1.3.2/Nanolize-Studio-T8-v1.3.2-Windows-x64.zip" rel="noopener noreferrer" target="_blank">Download Studio v1.3.2 for Windows x64</a></strong> · <a href="https://github.com/T8mars/Comfyui-Nanolize-T8/releases/tag/studio-v1.3.2" rel="noopener noreferrer" target="_blank">Release notes and checksum</a></p>
+<p><strong><a href="https://github.com/T8mars/Comfyui-Nanolize-T8/releases/download/studio-v1.3.3/Nanolize-Studio-T8-v1.3.3-Windows-x64.zip" rel="noopener noreferrer" target="_blank">Download Studio v1.3.3 for Windows x64</a></strong> · <a href="https://github.com/T8mars/Comfyui-Nanolize-T8/releases/tag/studio-v1.3.3" rel="noopener noreferrer" target="_blank">Release notes and checksum</a></p>
 <p>The ZIP excludes the Python runtime and model weights. Extract it to a writable directory and run <code>Nanolize Studio.exe</code>. After confirmation, setup downloads and verifies a private Python installation, UI libraries, Blender, FFmpeg and llama.cpp. Allow about 800 MB of downloads and 5 GB of disk space. Basic editing and rendering work offline after setup.</p>
 <ul>
 <li>Select a shot and a camera move. <strong>拍本镜</strong> captures the selected shot and <strong>拍全部</strong> captures the sequence. Moves with a common starting pose share the first frame. The board opens on the middle frame. Compare the last frames or choose 单镜 → 动态预演 for motion playback.</li>
+<li>Open <strong>任务</strong> to review each aspect ratio. You can cancel a capture while Studio saves your edits. Choose <strong>续渲</strong> to resume an interrupted export and reuse completed sizes after validation.</li>
 <li>Only the local GGUF director needs a model. <a href="https://huggingface.co/t8star/Nanolize-Comfy/resolve/main/Qwen3-1.7B-Q8_0.gguf?download=true" rel="noopener noreferrer" target="_blank">Download Qwen3-1.7B-Q8_0.gguf · 1.83 GB</a> and put it in <code>models/</code>, or use 设置 → 模型与素材 → 选择 GGUF 文件 → 保存并刷新 to select an existing file. <a href="https://huggingface.co/t8star/Nanolize-Comfy" rel="noopener noreferrer" target="_blank">Model card and checksum</a></li>
 <li>Open <strong>更新与链接</strong> at the bottom right to check manually or enable automatic updates. Once enabled, Studio checks GitHub daily at launch, verifies the download and replaces <code>app/</code> on the next launch. Projects, models and the runtime stay in place.</li>
 <li>To update the launcher, close Studio, back up the installation and merge the contents of the ZIP’s inner folder into the installation root. If a required component is missing, close Studio and run <code>修复环境.cmd</code> to repair it.</li>
 </ul>
+<p><a href="https://github.com/T8mars/Comfyui-Nanolize-T8/blob/main/docs/showcase/studio-timeline.png" rel="noopener noreferrer" target="_blank">Studio showing the shot list, AURA playback, camera settings and audio timeline</a></p>
+<p><em>Captured in Studio 1.3.0. The current version splits the storyboard button into 拍本镜 for one shot and 拍全部 for the sequence.</em></p>
 </div>
 <div class="unit" id="README.en-Run from source"><h3>Run from source</h3>
 <p>Use a separate checkout and Python 3.12 virtual environment. These commands run in Windows PowerShell.</p>
@@ -1043,7 +1058,7 @@ $job = $preview | ConvertTo-Json -Compress | &amp; $python -B -X utf8 $entry pro
 <p><a href="https://space.bilibili.com/385085361" rel="noopener noreferrer" target="_blank">Bilibili</a> · <a href="https://www.youtube.com/@T8star-Aix/" rel="noopener noreferrer" target="_blank">YouTube</a> · <a href="https://api.seedance.nz/sign-up?aff=5f4w" rel="noopener noreferrer" target="_blank">API</a> · <a href="https://www.openzhenzhen.com" rel="noopener noreferrer" target="_blank">Free gallery</a> · <a href="https://www.runninghub.ai/zh-cn/user-center/1907375370302308353/userPost?inviteCode=rh-v1121" rel="noopener noreferrer" target="_blank">AI apps</a> · <a href="https://pan.quark.cn/s/264edb7e36bd" rel="noopener noreferrer" target="_blank">ComfyUI bundle</a> · <a href="https://huggingface.co/t8star" rel="noopener noreferrer" target="_blank">Hugging Face</a></p>
 <p>The API and AI app links include referral parameters.</p>
 </div></section>
-<footer>Studio v1.3.2 · 本机文档　/　按 Ctrl+P 打印，外部参考链接需要联网。</footer></article></main>
+<footer>Studio v1.3.3 · 本机文档　/　按 Ctrl+P 打印，外部参考链接需要联网。</footer></article></main>
 <script>
 const $=id=>document.getElementById(id), search=$('find'), nav=$('index'), anchors=[...nav.querySelectorAll('a')], units=[...document.querySelectorAll('article .unit')];
 for(const table of document.querySelectorAll('.grid table')){

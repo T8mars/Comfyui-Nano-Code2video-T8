@@ -5,13 +5,11 @@ from copy import copy, deepcopy
 import hashlib
 from contextlib import ExitStack
 import json
-import os
 from pathlib import Path
-import sys
 import threading
-import time
 
 from . import VERSION, updates
+from .jobs import check_record, check_report, previous_results, reusable_result
 from nano_film import audio, media, director
 from nano_film.common import (
     Home,
@@ -22,7 +20,6 @@ from nano_film.common import (
     clean_text,
     safe_error,
     inside,
-    file_sha,
     FilmError,
     Cancelled,
     digest,
@@ -40,7 +37,6 @@ from nano_film.project import (
     shot,
     protect,
     patch_sheet,
-    make_shot,
     retime,
     conform_fps,
     require,
@@ -50,7 +46,7 @@ from nano_film.project import (
     four_views,
 )
 from nano_film.assets import Catalog, glb_info
-from nano_film.editing import active_copy, export_file, title_cues, match_changes, section_for
+from nano_film.editing import active_copy, export_file, title_cues, match_changes
 from nano_film.production import render_movie, resize, validate_request
 from nano_film.cloud import Cloud, Chat, DEFAULT_CHAT, MODELS, get_key, set_key, validate_key
 
@@ -154,6 +150,7 @@ class Studio:
         self._jobs = {}
         self._leases = {}
         self._mut = threading.Lock()
+        self._admission = threading.Lock()
 
     def allow(self, path):
         """Issue a per-session handle for a native picker selection."""
@@ -267,13 +264,7 @@ class Studio:
     def report(self, folder, pid):
         r = read_json(folder / "render.local.json", limit=64 << 20)
         require(r["project"] == pid and key(r["job"]) == folder.name, "批次与项目不符")
-        require(
-            isinstance(r["shots"], list)
-            and isinstance(r["params"], dict)
-            and type(r["revision"]) is int
-            and r["mode"] in ("movie", "boards", "frame", "scene"),
-            "批次信息损坏",
-        )
+        check_report(r)
         out = compact_report(r)
         out.update(folder=str(folder), needs_proxy=False, missing_files=[])
 
@@ -463,25 +454,28 @@ class Studio:
     def job_list(self, pid):
         base = self.home.folder("desktop_jobs")
         out = []
-        for path in sorted(base.glob("*.json"), key=lambda x: x.stat().st_mtime_ns, reverse=True):
+        paths = []
+        for path in base.glob("*.json"):
+            try:
+                paths.append((path.stat().st_mtime_ns, path))
+            except OSError:
+                continue
+        for _, path in sorted(paths, reverse=True):
             try:
                 record = read_json(path, limit=1 << 20)
-                if record["project"] != pid or key(record["id"]) != path.stem:
+                if record["project"] != pid:
                     continue
+                check_record(record, pid, path.stem)
                 if record["state"] in ("running", "queued") and record["id"] not in self._jobs:
                     try:
                         with lock(path.with_suffix(".lock"), timeout=0):
                             record = read_json(path, limit=1 << 20)
+                            check_record(record, pid, path.stem)
                             if record["state"] in ("running", "queued"):
                                 record["state"] = "interrupted"
                     except FilmError:
                         record["external"] = True
-                require(
-                    record["state"] in ("running", "queued", "done", "cancelled", "interrupted", "failed")
-                    and isinstance(record["options"], dict)
-                    and type(record["revision"]) is int,
-                    "任务记录损坏",
-                )
+                        check_record(record, pid, path.stem)
                 json.dumps(record, allow_nan=False)
                 out.append(record)
             except (ValueError, KeyError, OSError, TypeError, RecursionError):
@@ -593,6 +587,14 @@ class Studio:
             return self.agent_config(d)
         if action == "reports":
             return self.reports(d["project"])
+        if action == "report":
+            folder = inside(self.home.directory("exports"), key(d["project"]), key(d["job"]))
+            try:
+                report = self.report(folder, d["project"])
+            except (ValueError, OSError, KeyError, TypeError, AttributeError, RecursionError) as exc:
+                raise FilmError("成果已移走或记录损坏，请检查成果目录") from exc
+            require(report["state"] == "done", "该画幅尚未完成")
+            return report
         if action == "restore_preview":
             return self.restore_preview(d["project"], d["job"], check)
         if action == "jobs":
@@ -798,6 +800,7 @@ class Studio:
             path = self.job_file(d["retry"])
             with lock(path.with_suffix(".lock"), timeout=0):
                 r = read_json(path)
+                check_record(r, r["project"], d["retry"])
                 require(r["id"] == d["retry"] and r["state"] != "done", "该任务已完成或记录有误")
                 require(not r.get("continued"), "该任务已经续渲，请刷新队列并查看最新任务")
                 opts = r["options"]
@@ -854,25 +857,35 @@ class Studio:
             "results": [],
             "name": p["name"],
         }
-        with self._mut, ExitStack() as pending:
-            require(len(self._jobs) < 12, "队列已满")
+        # File locks, fsync and replace retries must never hold up the Stop button.
+        with self._admission, ExitStack() as pending:
+            with self._mut:
+                require(len(self._jobs) < 12, "队列已满")
             path = self.job_file(jid)
             pending.enter_context(lock(path.with_suffix(".lock"), timeout=0))
+            require(not path.exists(), "任务编号冲突，请重新提交")
             if parent:
                 job["resumed_from"] = parent["id"]
+                job["previous"] = previous_results(parent)
             write_json(path, job)
             if parent:
-                write_json(self.job_file(parent["id"]), dict(parent, continued=jid))
-            self._leases[jid] = pending.pop_all()
-            self._jobs[jid] = threading.Event()
+                try:
+                    write_json(self.job_file(parent["id"]), dict(parent, continued=jid))
+                except Exception:
+                    # This admission has not been published. Keep the parent retryable.
+                    path.unlink(missing_ok=True)
+                    raise
+            with self._mut:
+                self._leases[jid] = pending.pop_all()
+                self._jobs[jid] = threading.Event()
         return job
 
     def release(self, jid):
         with self._mut:
             self._jobs.pop(jid, None)
             lease = self._leases.pop(jid, None)
-            if lease:
-                lease.close()
+        if lease:
+            lease.close()
 
     def stop(self, jid=None):
         with self._mut:
@@ -899,16 +912,23 @@ class Studio:
             ratios = job["options"].get("ratios") or ["original"]
             # Take one settings snapshot. Editing tool paths must not change an in-flight render.
             home = Home(self.home.root, self.home.base)
+            batch = dict(count=len(ratios), retained=0, rendered=0, reused=0)
             for index, ratio in enumerate(ratios):
                 check()
                 progress(dict(stage="ratio", ratio=ratio, index=index + 1, num_ratios=len(ratios)))
-                result = render_movie(
-                    home, resize(p, ratio), **opts, web=True, progress=progress, check=check
-                )
+                project = resize(p, ratio)
+                result = reusable_result(home, project, opts, job.get("previous", {}).get(ratio), check)
+                if result is None:
+                    result = render_movie(home, project, **opts, web=True, progress=progress, check=check)
+                    for name in ("rendered", "reused"):
+                        batch[name] += result.get(name, 0)
+                else:
+                    job.setdefault("retained", []).append(ratio)
+                    batch["retained"] += 1
                 job["results"].append(result["job"])
                 save()
             job["state"] = "done"
-            return compact_report(result)
+            return dict(compact_report(result), batch=batch)
         except Cancelled as e:
             job.update(state="cancelled", error=safe_error(e))
             raise

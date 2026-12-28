@@ -64,7 +64,8 @@ def build(output):
         exe = Path(stage) / "Nanolize Studio.exe"
         launcher(exe)
         files = entries(exe)
-        assert {"app/studio/updates.py", "app/studio/startup.py", "app/studio/media/aura.webm",
+        assert {"app/studio/updates.py", "app/studio/startup.py", "app/studio/dispatch.py", "app/studio/jobs.py",
+                "app/studio/media/aura.webm",
                 "app/nano_film/production.py", "app/studio/index.html"} <= files.keys()
         manifest = []
         with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as z:
@@ -72,6 +73,8 @@ def build(output):
                 if src.is_symlink() or not src.resolve().is_relative_to(ROOT) and src != exe:
                     raise ValueError(rel)
                 data = src.read_bytes()
+                if rel == "docs/handbook.html":
+                    data = data.replace(b'href="../studio/media/', b'href="../app/studio/media/')
                 ext = Path(rel).suffix.lower()
                 if ext in (".cmd", ".bat"):
                     data = data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")

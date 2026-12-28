@@ -16,7 +16,8 @@ from PySide6.QtWebEngineWidgets import QWebEngineView
 from . import startup_stage
 startup_stage("tools")
 from .service import Studio, HERE
-from nano_film.common import FilmError, Cancelled, RevisionConflict, safe_error, key, inside
+from .dispatch import RenderQueue
+from nano_film.common import Cancelled, RevisionConflict, safe_error, key, inside
 from nano_film.project import require, ASSET_KINDS
 
 
@@ -79,7 +80,7 @@ class Desk(QObject):
         self.win=win
         self.svc=win.svc
         self.pool=ThreadPoolExecutor(max_workers=4,thread_name_prefix='desk')
-        self.renders=ThreadPoolExecutor(max_workers=1,thread_name_prefix='render')
+        self.queue=RenderQueue(self.svc,self.reply,self.render)
         self.stops={}
         self.closing=False
         self.pending=False
@@ -165,29 +166,21 @@ class Desk(QObject):
                 QTimer.singleShot(0, self.win.close)
                 return
             if op=='stopAll':
-                self.svc.stop()
+                self.queue.stop_all()
                 return self.reply(rid,True)
             if op=='cancel':
                 if d.get('job'):
                     self.svc.stop(d['job'])
-                elif d.get('rid') in self.stops:
-                    self.stops[d['rid']].set()
+                elif d.get('rid'):
+                    request=key(d['rid'])
+                    stop=self.stops.get(request)
+                    if stop is not None:
+                        stop.set()
+                    else:
+                        self.queue.cancel(request)
                 return self.reply(rid,True)
             if op=='render':
-                job=self.svc.enqueue(d)
-                announced=threading.Event()
-                def render_after_reply():
-                    announced.wait()
-                    self.render(job)
-                try:
-                    self.renders.submit(render_after_reply)
-                except Exception:
-                    self.svc.release(job['id'])
-                    raise
-                try:
-                    self.reply(rid,job)
-                finally:
-                    announced.set()
+                self.queue.submit(rid,d)
                 return
             self.stops[rid]=threading.Event()
             self.pool.submit(self.work,rid,op,d)
@@ -218,10 +211,9 @@ class Desk(QObject):
 
     def close(self):
         self.closing=True
-        self.svc.stop()
+        self.queue.close()
         for ev in list(self.stops.values()):
             ev.set()
-        self.renders.shutdown(wait=False,cancel_futures=False)
         self.pool.shutdown(wait=False,cancel_futures=True)
 
 
@@ -269,7 +261,7 @@ class Window(QMainWindow):
         return super().eventFilter(obj,ev)
 
     def closeEvent(self,event):
-        if self.desk.pending or self.svc._jobs or self.desk.stops:
+        if self.desk.pending or self.desk.queue.pending or self.svc._jobs or self.desk.stops:
             answer=QMessageBox.question(self,'关闭工作台',
                  '仍有未保存的改动或执行中的任务。关闭将停止本地工作并保留已完成帧，已提交的云任务不会取消。继续关闭吗？',
                  QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)

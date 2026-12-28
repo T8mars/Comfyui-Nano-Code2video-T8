@@ -60,3 +60,14 @@ def test_partial_and_older_manifests_remain_readable(history):
     shot.update(frames=[25, 32], passes=[dict(index=28)], meta={"warnings": {"first": []}})
     write_json(path, doc)
     assert len(svc.reports("project")) == 2
+
+
+@pytest.mark.parametrize("change", [
+    {"state": None}, {"state": "unknown"}, {"params": {"w": "invalid"}}, {"missing": "bad"},
+    {"qc": {"findings": "unreadable"}}, {"shots": []}, {"qc": {"streams": []}},
+])
+def test_malformed_details_do_not_break_results(history, change):
+    svc, path = history
+    write_json(path, dict(read_json(path), **change))
+    assert [r["job"] for r in svc.reports("project")] == ["keep"]
+    assert path.exists()

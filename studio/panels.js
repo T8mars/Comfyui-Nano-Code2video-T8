@@ -244,10 +244,21 @@ function projectValues(){
  return {name:val('projectName').trim(),width:num('projectWidth'),height:num('projectHeight'),fps:num('projectFps')};
 }
 async function pick(kind){return await rpc('pick',{kind})}
-async function importProject(item){
- await saveChain;
- activate(await task('import','正在校验项目和素材…',{ticket:item.ticket},false));
- toast('已作为独立副本导入');
+function switchProject(action,label,data={},after){
+ const owner=workspaceGeneration,epoch=modalEpoch;
+ return commitPanel(async()=>{
+  await saveChain;
+  if(epoch!==modalEpoch||owner!==workspaceGeneration)return;
+  if(saveFault?.draft){await actions.saveIssue();return}
+  return task(action,label,data,false)
+ },result=>{
+  if(!result||owner!==workspaceGeneration)return;
+  activate(result);
+  return after?.()
+ });
+}
+function importProject(item){
+ return switchProject('import','正在校验项目和素材…',{ticket:item.ticket},()=>toast('已作为独立副本导入'));
 }
 function editLock(group,global=false){
  return edit((q,s)=>{toggle(global?q.locks:s.locks,group)}).then(()=>{if(currentModal==='sequence')sequence()})
@@ -269,11 +280,11 @@ Object.assign(actions,{
    btn('close','取消')+btn('createViews','建副本并试拍','camera','primary'),610,'viewSetup')
  },
  createViews:async()=>{
-  await saveChain;
   const args={order:val('viewOrder'),size:num('viewSize'),distance:num('viewDistance'),target:num('viewTarget')};
-  const r=await task('four_views','正在准备四向副本…',args,false);
-  activate(r);view='board';boardLayer='stills';drawAll();
-  if(!missing.length)await render({mode:'boards',quality:'final',samples:12});
+  await switchProject('four_views','正在准备四向副本…',args,()=>{
+   view='board';boardLayer='stills';drawAll();
+   if(!missing.length)return render({mode:'boards',quality:'final',samples:12});
+  })
  },
  ins:id=>{inspectorTab=id;$('#inspector').scrollTop=0;drawInspector()},
  add:()=>addShot(),dup:async id=>{await addShot(id);if(currentModal==='sequence')sequence()},
@@ -345,7 +356,7 @@ Object.assign(actions,{
  doRetime:()=>{const frames=num('retFrames'),method=val('retMethod');return commitPanel(()=>edit((q,s)=>call('retimeDraft',{data:q,sid:s.id,frames,method})))},
  new:k=>projectForm(true,PRESETS[k]?k:'product'),project:()=>projectForm(false),
  size:s=>{[$('#projectWidth').value,$('#projectHeight').value]=s.split('x')},
- create:async()=>{await saveChain;activate(await rpc('new',{kind:modalContext.preset,...projectValues()}))},
+ create:()=>switchProject('new','正在新建项目…',{kind:modalContext.preset,...projectValues()}),
  editProject:async()=>{
   const data=projectValues(),timing=val('projectTiming'),prev=p.fps,at=frame;
   await commitPanel(()=>edit(async q=>{
@@ -358,11 +369,9 @@ Object.assign(actions,{
  },
  inspect:async()=>{const r=await task('inspect','正在校验素材指纹…');missing=r.missing;unknown=r.unknown;showIssues()},
  import:async()=>{const items=await pick('exchange');if(items.length)await importProject(items[0])},
- practice:async()=>{
-  await saveChain;
-  activate(await task('practice','正在打开练习素材和镜头版本…',{},false));
+ practice:()=>switchProject('practice','正在打开练习素材和镜头版本…',{},()=>{
   setShot('S02');actions.view('compare');toast('已建练习副本 · 打开批注查看练习步骤');
- },
+ }),
  projects:async()=>{
   const active=beginPanelRead();
   await saveChain;
@@ -379,13 +388,16 @@ Object.assign(actions,{
   ${x.id===p.id?tag('当前 · 点击重载','rose'):ic('right')}</div>`).join('')),
    btn('project','当前设置','settings')+btn('copyProject','另存副本','copy')+btn('import','导入','import')+btn('new','新建','plus','primary'),680)
  },
- open:async id=>activate(await task('open','正在打开并检查素材…',{project:id})),
+ open:id=>switchProject('open','正在打开并检查素材…',{project:id}),
  recover:async index=>{
   const x=modalContext.rescue[index];
-  activate(await task('recover','正在检查历史修订…',{project:x.id,revision:x.revision},false));
-  toast('已恢复为独立副本，原文件保留在资料库')
+  await switchProject('recover','正在检查历史修订…',{project:x.id,revision:x.revision},
+   ()=>toast('已恢复为独立副本，原文件保留在资料库'))
  },
- copyProject:async()=>{await saveChain;const id=sid,at=local();activate(await call('copy'));setShot(id,{position:at,scroll:true})},
+ copyProject:()=>{
+  const id=sid,at=local();
+  return switchProject('copy','正在创建项目副本…',{},()=>setShot(id,{position:at,scroll:true}))
+ },
  history:async()=>{
   const active=beginPanelRead();
   await saveChain;if(!active())return;
@@ -393,7 +405,7 @@ Object.assign(actions,{
   if(!active())return;
   modal('修订历史','history',flex(muted('显示最近 200 次保存，恢复后会生成新的修订。')+h.map(x=>row(tag('v'+x.revision,'lilac')+`<div class="grow">${esc(x.name)}${muted(date(x.updated)+' · '+x.shots+' 镜头 · '+x.frames+' 帧')}</div>`+(p.revision===x.revision?tag('当前','rose'):small('restore','恢复',x.revision)),'item')).join('')),btn('close','完成'),580)
  },
- restore:id=>confirmAction('恢复 v'+id,'整个项目将恢复到这一版，当前内容保留在历史记录中。',async()=>activate(await call('restore',{target:Number(id)})),'恢复')
+ restore:id=>confirmAction('恢复 v'+id,'整个项目将恢复到这一版，当前内容保留在历史记录中。',()=>switchProject('restore','正在恢复项目修订…',{target:Number(id)}),'恢复')
 });
 
 function drawAssets(el){
@@ -622,7 +634,10 @@ Object.assign(actions,{
   return commitPanel(()=>edit(q=>{checkRow(q.comments,rows,i);q.comments.splice(i,1)}),comments)
  },
  gotoNote:i=>{checkRow(p.comments,modalContext.noteRows,i);const x=p.comments[i];closeModal();setShot(x.shot,{position:x.f,scroll:true})},
- audio:audioPanel,beat:()=>edit(q=>{toggle(q.beats,frame);q.beats.sort((a,b)=>a-b)}),
+ audio:audioPanel,beat:()=>{
+  const at=frame;
+  return edit(q=>{toggle(q.beats,at);q.beats.sort((a,b)=>a-b)})
+ },
  applySound:()=>analyzeSound(readSound(true)),
  saveSound:()=>{const d=readSound();return commitPanel(()=>edit(q=>{Object.assign(q,d)}))},
  doSnap:async()=>{
@@ -670,8 +685,9 @@ function collectJob(){
  }
  return opts;
 }
-function viewReport(job){
+function viewReport(job,back='outputs'){
  const r=reports.find(x=>x.job===job);
+ if(!r)throw Error('该成果已移走或不在当前列表，请刷新成果库');
  const info=r.qc?.streams;
  const body=flex(row(tag('v'+r.revision,'rose')+tag(r.params.w+' × '+r.params.h)+tag(r.params.fps+' fps')+tag(r.params.engine+' / '+r.params.samples+' 采样'))+
   (r.proxy?`<video class="bigPreview" src="${esc(url(r.proxy))}" controls></video>`:r.board?`<img class="bigPreview" src="${esc(url(r.board))}">`:'')+
@@ -685,7 +701,16 @@ function viewReport(job){
    ${s.warnings?.count?notice('构图检查提示 '+s.warnings.count+' 项')+row((s.warnings.first||[]).slice(0,4).map(w=>small('warningFrame',(w.type==='camera_step'?'机位或焦距突变':'机位接近边界')+' · 第 '+w.frame+' 帧',s.id+'|'+w.frame)).join(''),'wrap'):''}</div>
    ${s.proxy&&which(s.id)?small('playShot','预览',job+'|'+s.id):''}${s.stills.length&&which(s.id)?small('lookStills','查看分层',job+'|'+s.id):''}</div>`).join('')+
    `<div class="mono selectable">${esc(r.folder)}</div>`);
- modal(MODES[r.mode]+' · '+job,'clap',body,btn('outputs','返回')+(r.mode==='movie'?btn('restorePreview','重建预览','history','light',job):'')+btn('folder','打开成果目录','folder','primary',job),790,'viewReport');
+ modal(MODES[r.mode]+' · '+job,'clap',body,btn(back==='jobs'?'jobs':'outputs','返回')+(r.mode==='movie'?btn('restorePreview','重建预览','history','light',job):'')+btn('folder','打开成果目录','folder','primary',job),790,'viewReport');
+}
+function resultLinks(job){
+ const ids=job.results||[],ratios=job.options.ratios||['original'];
+ if(!ids.length)return '';
+ const links=ids.map((id,i)=>{
+  const ratio=ratios[i],label=ratio==='original'?'原画幅':ratio;
+  return small('jobReport',ratios.length===1?'查看':label+(job.retained?.includes(ratio)?' · 沿用':''),id)
+ });
+ return row(links.join(''),'wrap')
 }
 function contact(){
  const square=p.shots.length===4&&p.shots.every(s=>s.frames===1);
@@ -734,28 +759,32 @@ Object.assign(actions,{
   selectedRender=job;boardLayer='stills';view='board';closeModal();setShot(id,{position,scroll:true})
  },
  jobs:async()=>{
-  const here=workspaceGeneration,previous=modalEpoch;
+  const active=beginPanelRead();
   const list=await call('jobs');
-  if(here!==workspaceGeneration||previous!==modalEpoch)return;
+  if(!active())return;
+  const waiting=[...pendingJobs.values()];
   const elsewhere=Object.values(jobs).filter(j=>j.project!==p.id&&['running','queued'].includes(j.state));
   modal('渲染队列','stack',flex(`<div class="callout" id="jobLive">${esc($('#status').textContent)}</div>`+
+  waiting.map(j=>row(`<span class="grow">${esc(j.name)} · ${MODES[j.options.mode]||'续渲'}</span>`+tag(j.stopping?'正在停止':j.sent?'正在提交':'等待保存')+(j.stopping?'':small('stopOther','取消',j.id)),'item')).join('')+
   (elsewhere.length?'<b>其他工程 · 本窗口</b>'+elsewhere.map(j=>row(`<span class="grow">${esc(j.name||j.project)} · ${MODES[j.options.mode]} · v${j.revision}</span>`+tag(JOBS[j.state])+small('stopOther','停止',j.id),'item')).join(''):'')+
   '<b>当前工程 · '+esc(p.name)+'</b>'+
-  (list.map(j=>row(`<div class="grow"><b>${MODES[j.options.mode]}  ·  v${j.revision} · ${esc(JOBS[j.state]||j.state)}</b>
-    ${muted(date(j.created)+' · '+(j.options.ids?.join(', ')||'全片')+(j.options.section?' · 第 '+j.options.section[0]+'–'+(j.options.section[1]-1)+' 帧':'')+' · '+QUALITIES[j.options.quality])}
-    ${j.error?`<details><summary>查看原因</summary><pre>${esc(j.error)}</pre></details>`:''}</div>`+
-   (j.external?tag('其他窗口执行中'):j.continued?tag('已续渲'):j.state==='done'?small('jobReport','查看',j.results?.at(-1)||''):['running','queued'].includes(j.state)?small('cancelJob','停止',j.id):small('retry','续渲',j.id)),'item')).join('')||empty('这个工程还没有任务。'))+
-   muted('停止保留已生成帧。续渲以原项目修订为准，会检查缺帧并创建新的成果目录。')),
+  (list.map(j=>row(`<div class="grow"><b>${MODES[j.options.mode||'movie']}  ·  v${j.revision} · ${esc(JOBS[j.state]||j.state)}</b>
+    ${muted(date(j.created)+' · '+(j.options.ids?.join(', ')||'全片')+(j.options.section?' · 第 '+j.options.section[0]+'–'+(j.options.section[1]-1)+' 帧':'')+' · '+QUALITIES[j.options.quality||'preview'])}
+    ${resultLinks(j)}${j.error?`<details><summary>查看原因</summary><pre>${esc(j.error)}</pre></details>`:''}</div>`+
+   (j.external?tag('其他窗口执行中'):j.continued?tag('已续渲'):j.state==='done'?'':['running','queued'].includes(j.state)?(jobs[j.id]?.stopping?tag('正在停止'):small('cancelJob','停止',j.id)):small('retry','续渲',j.id)),'item')).join('')||(waiting.some(j=>j.project===p.id)?'':empty('这个工程还没有任务。')))+
+   muted('停止会保留已生成的帧。续渲使用原修订，已完成且文件齐全的画幅会沿用，其余画幅单独导出。')),
    btn('jobs','刷新','history')+btn('outputs','成果库','folder')+btn('close','完成','','primary'),680,'jobs');
  },
  jobReport:async id=>{
   const active=beginPanelRead();
-  if(!await readReports()||!active()||currentModal!=='jobs')return;
-  if(!id||!reports.some(x=>x.job===id))return actions.outputs();
-  viewReport(id)
+  const report=await call('report',{job:id});
+  if(!active()||currentModal!=='jobs')return;
+  const i=reports.findIndex(x=>x.job===id);
+  if(i>=0)reports[i]=report;else reports.push(report);
+  viewReport(id,'jobs')
  },
  stopOther:stopJob,
- cancelJob:async job=>{await rpc('cancel',{job});if(jobs[job])jobs[job].stopping=true;updateStatus();toast('正在停止…')},
+ cancelJob:cancelLocal,
  retry:retry=>render({retry}),
  contact,boardType:id=>{boardLayer=id;contact()},
  controlJob:()=>render({mode:'boards',quality:'draft',controls:true}),
