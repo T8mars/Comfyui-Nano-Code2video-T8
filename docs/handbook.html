@@ -54,6 +54,7 @@ article{padding-top:15px}.brand{font-size:18px;gap:7px}article section{padding:2
 <main><nav aria-label="章节" id="index"><a class="main" href="#README">快速开始</a>
 <a class="sub" href="#README-ComfyUI">ComfyUI</a>
 <a class="sub" href="#README-独立工作台">独立工作台</a>
+<a class="minor" href="#README-从源码运行">从源码运行</a>
 <a class="sub" href="#README-许可">许可</a>
 <a class="sub" href="#README-T8star">T8star</a>
 <a class="main" href="#Studio">独立工作台</a>
@@ -95,6 +96,7 @@ article{padding-top:15px}.brand{font-size:18px;gap:7px}article section{padding:2
 <a class="main" href="#README.en">English</a>
 <a class="sub" href="#README.en-ComfyUI">ComfyUI</a>
 <a class="sub" href="#README.en-Standalone Studio">Standalone Studio</a>
+<a class="minor" href="#README.en-Run from source">Run from source</a>
 <a class="sub" href="#README.en-License">License</a>
 <a class="sub" href="#README.en-T8star">T8star</a></nav>
 <article><p id="miss" hidden>没有匹配的章节。试试更短的词，或按 Esc 清除搜索。</p><section><div class="unit" id="README"><h1>Nanolize T8</h1>
@@ -146,6 +148,15 @@ article{padding-top:15px}.brand{font-size:18px;gap:7px}article section{padding:2
 <p>从模板菜单打开示例，或将 <code>example_workflows</code> 中的 JSON 拖进画布。<a href="../examples/api">API 示例</a> 供 <code>/prompt</code> 调用。渲染工具需自行安装并加入 PATH，或<a href="#Paths">填写绝对路径</a>。可选的 <a href="https://huggingface.co/t8star/Nanolize-Comfy" rel="noopener noreferrer" target="_blank">Qwen3 GGUF</a> 放到 <code>ComfyUI/models/nanolize/</code>。</p>
 </div>
 <div class="unit" id="README-独立工作台"><h2>独立工作台</h2>
+<p><strong><a href="https://github.com/T8mars/Comfyui-Nanolize-T8/releases/download/studio-v1.3.1/Nanolize-Studio-T8-v1.3.1-Windows-x64.zip" rel="noopener noreferrer" target="_blank">下载 Studio v1.3.1 · Windows x64</a></strong>　<a href="https://github.com/T8mars/Comfyui-Nanolize-T8/releases/tag/studio-v1.3.1" rel="noopener noreferrer" target="_blank">版本说明及校验文件</a></p>
+<p>ZIP 不含 Python 运行时或模型。完整解压到可写目录，双击 <code>Nanolize Studio.exe</code>，确认后自动下载并校验私有 Python、界面组件、Blender、FFmpeg 和 llama.cpp，约 800 MB，建议预留 5 GB。装好后基础功能可离线使用。</p>
+<ul>
+<li>选中镜头，切换运镜后点 <strong>拍本镜</strong> 或 <strong>拍全部</strong>。默认显示当前镜头的中帧，点击首、中、尾缩略图比较构图。要看连续运动，选「单镜 → 动态预演」。</li>
+<li>仅「智能编导 → 本地 GGUF」需要模型。手动下载 <a href="https://huggingface.co/t8star/Nanolize-Comfy/resolve/main/Qwen3-1.7B-Q8_0.gguf?download=true" rel="noopener noreferrer" target="_blank">Qwen3-1.7B-Q8_0.gguf · 1.83 GB</a>，放在解压目录的 <code>models/</code> 下，或点「设置 → 模型与素材 → 选择 GGUF 文件 → 保存并刷新」。<a href="https://huggingface.co/t8star/Nanolize-Comfy" rel="noopener noreferrer" target="_blank">模型说明与校验值</a></li>
+<li>在右下角 <strong>更新与链接</strong> 手动检查或开启自动更新。开启后每天首次启动检查并下载，下一次启动更新 <code>app/</code>，保留项目、模型和运行环境。旧版首次升级前请退出工作台，备份后将 ZIP 内同名目录的内容合并到原安装目录。</li>
+</ul>
+</div>
+<div class="unit" id="README-从源码运行"><h3>从源码运行</h3>
 <p>在单独的源码目录和 Python 3.12 虚拟环境中运行。Windows 示例使用 PowerShell。</p>
 <pre><code class="language-powershell">py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-studio.txt
@@ -153,7 +164,7 @@ article{padding-top:15px}.brand{font-size:18px;gap:7px}article section{padding:2
 </code></pre>
 <p>打开「＋ → 练习工程」可比较第二镜的两个版本。在设置中选择外部工具和模型路径。Registry 安装包仅含节点端，工作台源码和练习工程在本仓库。</p>
 <p><a href="#ComfyUI">节点手册</a> · <a href="#Studio">工作台</a> · <a href="#Agents">Agent 与 MCP</a> · <a href="#THIRD_PARTY">第三方组件</a></p>
-<p><strong>联网默认关闭。</strong> 云端工作流可能上传素材并产生费用，<a href="#Cloud">启用前请核对授权与预算</a>。请勿把密钥保存到工作流或提交到仓库。</p>
+<p><strong>云端生成默认关闭。</strong> 云端工作流可能上传素材并产生费用，<a href="#Cloud">启用前请核对授权与预算</a>。请勿把密钥保存到工作流或提交到仓库。</p>
 </div>
 <div class="unit" id="README-许可"><h2>许可</h2>
 <p>仓库原创内容采用 <a href="../LICENSE">Apache License 2.0</a>。第三方工具和模型保留各自许可。</p>
@@ -165,12 +176,14 @@ article{padding-top:15px}.brand{font-size:18px;gap:7px}article section{padding:2
 <section><div class="unit" id="Studio"><h1>从分镜到成片</h1>
 </div>
 <div class="unit" id="Studio-第一次开机"><h2>第一次开机</h2>
+<p><a href="https://github.com/T8mars/Comfyui-Nanolize-T8/releases/download/studio-v1.3.1/Nanolize-Studio-T8-v1.3.1-Windows-x64.zip" rel="noopener noreferrer" target="_blank">下载 Studio Windows 版</a>。GitHub ZIP 不含 Python 或模型。完整解压到可写目录后双击 <code>Nanolize Studio.exe</code>，确认联网安装私有运行环境及工具。建议预留 5 GB。仅「智能编导 → 本地 GGUF」需要单独<a href="https://huggingface.co/t8star/Nanolize-Comfy/resolve/main/Qwen3-1.7B-Q8_0.gguf?download=true" rel="noopener noreferrer" target="_blank">下载 Qwen3</a>。安装后在「设置 → 模型与素材 → 选择 GGUF 文件」选中并保存。</p>
+<p>Studio v1.3.1 支持「拍本镜」和「拍全部」。默认显示当前镜头的中帧，可点首、中、尾缩略图比较构图。在右下角「更新与链接」可手动检查更新，或开启自动更新。开启后每天首次启动检查并下载新版，下一次启动只替换 <code>app</code>，保留项目、模型和运行环境。</p>
 <p>单独克隆 <a href="https://github.com/T8mars/Comfyui-Nanolize-T8" rel="noopener noreferrer" target="_blank">GitHub 仓库</a>，按<a href="#README">首页</a>创建 Python 3.12 环境并运行 <code>python start.py</code>。渲染工具与 GGUF 可在设置中指定。源码版默认把工作台数据放在 <code>StudioLibrary</code>，节点仍使用独立的 <code>Library</code>。</p>
 <p>主界面采用粉白配色。左侧管理镜头、素材和模板，中间查看画面，右侧改参数，底部拖动时间线。<strong>预览区左上角显示画面来源</strong>。内置样片是已渲染的参考。修改参数会自动存为新修订，重新拍摄后画面才包含改动。工作台会提示当前预览与项目的版本差异。</p>
 <p>第一次建议按下面的顺序体验。遇到耗时任务，可继续改别的镜头或在底栏查看任务。</p>
 <ol>
 <li>进入「声场 · 耳机发布片」，点击播放，试听内置的 120 BPM 配乐。原始项目为 1280 × 720、24 fps、3 镜共 288 帧。</li>
-<li>单击「拍分镜」，在「分镜板 → 总览」看三个镜头的首、中、尾帧。若光照或视线不合适，只改右侧参数，先试「当前帧」。</li>
+<li>选中镜头，改运镜后点「拍本镜」。同一机位起拍时首帧可能相同，重点比较中帧和尾帧。点「拍全部」可在「分镜板 → 总览」看全部镜头。连续运动请用「单镜 → 动态预演」。</li>
 <li>在「全片」点「动态预演」出一版片子。选 S02，点右下「版本」存下当前参数。可以单独锁住主体和灯光。</li>
 <li>左下进入「智能编导 → 快速指令」，输入“只给 S02 加一个向左环绕 45° 的版本，末尾停 8 帧”。核对角度、停顿和影响帧数后应用。也可以直接填相机参数。</li>
 <li>切到「单镜」，再点「动态预演」。在「A/B 对比」选择两个版本，播放、暂停、并排或叠看。选择「采用 B」会把 B 的镜头参数写回当前镜头。旧版仍保留在修订历史和成果目录。</li>
@@ -1002,6 +1015,15 @@ $job = $preview | ConvertTo-Json -Compress | &amp; $python -B -X utf8 $entry pro
 <p>Open a template or drag JSON from <code>example_workflows</code> onto the canvas. Use the <a href="../examples/api">API graphs</a> for <code>/prompt</code>. Install the tools you need and add them to PATH or <a href="#Paths">configure absolute paths</a>. Place the optional <a href="https://huggingface.co/t8star/Nanolize-Comfy" rel="noopener noreferrer" target="_blank">Qwen3 GGUF</a> in <code>ComfyUI/models/nanolize/</code>.</p>
 </div>
 <div class="unit" id="README.en-Standalone Studio"><h2>Standalone Studio</h2>
+<p><strong><a href="https://github.com/T8mars/Comfyui-Nanolize-T8/releases/download/studio-v1.3.1/Nanolize-Studio-T8-v1.3.1-Windows-x64.zip" rel="noopener noreferrer" target="_blank">Download Studio v1.3.1 for Windows x64</a></strong> · <a href="https://github.com/T8mars/Comfyui-Nanolize-T8/releases/tag/studio-v1.3.1" rel="noopener noreferrer" target="_blank">Release notes and checksum</a></p>
+<p>The ZIP excludes the Python runtime and model weights. Extract it to a writable directory and run <code>Nanolize Studio.exe</code>. After confirmation, setup downloads and verifies a private Python installation, UI libraries, Blender, FFmpeg and llama.cpp. Allow about 800 MB of downloads and 5 GB of disk space. Basic editing and rendering work offline after setup.</p>
+<ul>
+<li>Select a shot and a camera move. <strong>拍本镜</strong> captures the selected shot and <strong>拍全部</strong> captures the sequence. Compare the first, middle and last frames, or choose 单镜 → 动态预演 for motion playback.</li>
+<li>Only the local GGUF director needs a model. <a href="https://huggingface.co/t8star/Nanolize-Comfy/resolve/main/Qwen3-1.7B-Q8_0.gguf?download=true" rel="noopener noreferrer" target="_blank">Download Qwen3-1.7B-Q8_0.gguf · 1.83 GB</a> and put it in <code>models/</code>, or use 设置 → 模型与素材 → 选择 GGUF 文件 → 保存并刷新 to select an existing file. <a href="https://huggingface.co/t8star/Nanolize-Comfy" rel="noopener noreferrer" target="_blank">Model card and checksum</a></li>
+<li>Open <strong>更新与链接</strong> at the bottom right to check manually or enable automatic updates. Once enabled, Studio checks GitHub daily at launch, verifies the download and replaces <code>app/</code> on the next launch. Projects, models and the runtime stay in place. For the first upgrade from an older version, close Studio, back up the installation and merge the ZIP contents into its root.</li>
+</ul>
+</div>
+<div class="unit" id="README.en-Run from source"><h3>Run from source</h3>
 <p>Use a separate checkout and Python 3.12 virtual environment. These commands run in Windows PowerShell.</p>
 <pre><code class="language-powershell">py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-studio.txt
@@ -1018,7 +1040,7 @@ $job = $preview | ConvertTo-Json -Compress | &amp; $python -B -X utf8 $entry pro
 <p><a href="https://space.bilibili.com/385085361" rel="noopener noreferrer" target="_blank">Bilibili</a> · <a href="https://www.youtube.com/@T8star-Aix/" rel="noopener noreferrer" target="_blank">YouTube</a> · <a href="https://api.seedance.nz/sign-up?aff=5f4w" rel="noopener noreferrer" target="_blank">API</a> · <a href="https://www.openzhenzhen.com" rel="noopener noreferrer" target="_blank">Free gallery</a> · <a href="https://www.runninghub.ai/zh-cn/user-center/1907375370302308353/userPost?inviteCode=rh-v1121" rel="noopener noreferrer" target="_blank">AI apps</a> · <a href="https://pan.quark.cn/s/264edb7e36bd" rel="noopener noreferrer" target="_blank">ComfyUI bundle</a> · <a href="https://huggingface.co/t8star" rel="noopener noreferrer" target="_blank">Hugging Face</a></p>
 <p>The API and AI app links include referral parameters.</p>
 </div></section>
-<footer>v1.3.0 · 本机文档　/　按 Ctrl+P 打印，外部参考链接需要联网。</footer></article></main>
+<footer>Studio v1.3.1 · 本机文档　/　按 Ctrl+P 打印，外部参考链接需要联网。</footer></article></main>
 <script>
 const $=id=>document.getElementById(id), search=$('find'), nav=$('index'), anchors=[...nav.querySelectorAll('a')], units=[...document.querySelectorAll('article .unit')];
 for(const table of document.querySelectorAll('.grid table')){

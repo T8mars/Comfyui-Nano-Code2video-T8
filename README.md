@@ -39,6 +39,16 @@ comfy node install --mode cache --no-deps nanolize-t8@1.3.0
 
 ## 独立工作台
 
+**[下载 Studio v1.3.1 · Windows x64](https://github.com/T8mars/Comfyui-Nanolize-T8/releases/download/studio-v1.3.1/Nanolize-Studio-T8-v1.3.1-Windows-x64.zip)**　[版本说明及校验文件](https://github.com/T8mars/Comfyui-Nanolize-T8/releases/tag/studio-v1.3.1)
+
+ZIP 不含 Python 运行时或模型。完整解压到可写目录，双击 `Nanolize Studio.exe`，确认后自动下载并校验私有 Python、界面组件、Blender、FFmpeg 和 llama.cpp，约 800 MB，建议预留 5 GB。装好后基础功能可离线使用。
+
+- 选中镜头，切换运镜后点 **拍本镜** 或 **拍全部**。默认显示当前镜头的中帧，点击首、中、尾缩略图比较构图。要看连续运动，选「单镜 → 动态预演」。
+- 仅「智能编导 → 本地 GGUF」需要模型。手动下载 [Qwen3-1.7B-Q8_0.gguf · 1.83 GB](https://huggingface.co/t8star/Nanolize-Comfy/resolve/main/Qwen3-1.7B-Q8_0.gguf?download=true)，放在解压目录的 `models/` 下，或点「设置 → 模型与素材 → 选择 GGUF 文件 → 保存并刷新」。[模型说明与校验值](https://huggingface.co/t8star/Nanolize-Comfy)
+- 在右下角 **更新与链接** 手动检查或开启自动更新。开启后每天首次启动检查并下载，下一次启动更新 `app/`，保留项目、模型和运行环境。旧版首次升级前请退出工作台，备份后将 ZIP 内同名目录的内容合并到原安装目录。
+
+### 从源码运行
+
 在单独的源码目录和 Python 3.12 虚拟环境中运行。Windows 示例使用 PowerShell。
 
 ```powershell
@@ -51,7 +61,7 @@ py -3.12 -m venv .venv
 
 [节点手册](docs/ComfyUI.md) · [工作台](docs/Studio.md) · [Agent 与 MCP](docs/Agents.md) · [第三方组件](THIRD_PARTY.md)
 
-**联网默认关闭。** 云端工作流可能上传素材并产生费用，[启用前请核对授权与预算](docs/Cloud.md)。请勿把密钥保存到工作流或提交到仓库。
+**云端生成默认关闭。** 云端工作流可能上传素材并产生费用，[启用前请核对授权与预算](docs/Cloud.md)。请勿把密钥保存到工作流或提交到仓库。
 
 ## 许可
 

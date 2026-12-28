@@ -513,10 +513,17 @@ function drawViewer(){
   playbackLength=0;
   label.textContent=item.name;
   alt.hidden=false;
-  alt.innerHTML=seg('stillPos',{'0':'首帧','1':'中帧','2':'尾帧'},String(idx))+
+  const triplet=['首帧','中帧','尾帧'].map((text,i)=>{
+   const pic=poster(sid,i,boardLayer,true);
+   const image=pic?.report&&pic.report===item.report?'<img src="'+esc(pic.path)+'" alt="">':'';
+   return '<button data-act="stillPos" data-v="'+i+'" class="'+(idx===i?'active':'')+'">'+image+text+'</button>';
+  }).join('');
+  alt.innerHTML='<div class="seg triplet">'+triplet+'</div>'+
     select('boardLayer',{stills:'彩色画面',depth:'深度',normal:'法线',mask:'遮罩',motion:'运动矢量'},boardLayer)+action('contact','总览','grid','compact');
   if(!isBoard)sub='还没有匹配当前时间线的预演，请先试拍或渲染';
+  else if(item.report&&item.report.revision!==p.revision)sub='历史画面 v'+item.report.revision+' · 点「拍本镜」查看当前版本';
   else if(item.report&&item.handle.index!==local())sub='分镜参考在第 '+item.handle.index+' 帧，当前定位在第 '+local()+' 帧';
+  else if(item.report?.mode==='boards')badgeText=MOVES[cur().move]+' · 静帧';
   $('#play').disabled=true;
  }else{
   still.hidden=true;A.hidden=false;$('#play').disabled=false;
@@ -714,7 +721,10 @@ function jobEvent(raw){
     if(!reports.some(x=>x.job===r.job))return;
     selectedRender=r.job;
     if(r.mode!=='scene'){
-     if(r.shots.length===1){sid=r.shots[0].id;frame=start()+r.shots[0].frames[0];if(r.mode==='frame')frame=start()+r.shots[0].stills[0].frame}
+     if(r.mode==='boards'){
+      if(!r.shots.some(s=>s.id===sid))sid=r.shots[0].id;
+      frame=start()+Math.floor(cur().frames/2);
+     }else if(r.shots.length===1){sid=r.shots[0].id;frame=start()+r.shots[0].frames[0];if(r.mode==='frame')frame=start()+r.shots[0].stills[0].frame}
      else {sid=p.shots[0].id;frame=0}
      view=r.mode==='movie'?(r.shots.length>1?'movie':'shot'):'board';boardLayer='stills';
      if(view==='shot')pins[sid]={a:'job:'+r.job};
@@ -745,7 +755,7 @@ function bind(){
    if(e.target.type==='checkbox')syncReviewFile(b,e.target);
    return;
   }
-  if(['comment','gotoNote','beat','frame','prev','next','export','options','takes','director','cloud','visualKey','jumpKey','match','range','jump','choose'].includes(name))pauseAtFrame();
+  if(['comment','gotoNote','beat','frame','boards','boardsAll','prev','next','export','options','takes','director','cloud','visualKey','jumpKey','match','range','jump','choose'].includes(name))pauseAtFrame();
   Promise.resolve().then(()=>fn(b.dataset.v||'',b)).catch(fail);
  });
  document.addEventListener('change',e=>{
@@ -837,8 +847,27 @@ Object.assign(actions,{
  },
  draft:()=>render({mode:'movie',quality:'draft',ids:view==='shot'||view==='compare'?[sid]:null}),
  frame:()=>render({mode:'frame',quality:'preview',ids:[sid],frame:local()}),
- boards:()=>render({mode:'boards',quality:'draft'}),
+ boards:()=>render({mode:'boards',quality:'draft',ids:[sid]}),
+ boardsAll:()=>render({mode:'boards',quality:'draft'}),
  stop:()=>{const j=activeJob();if(j)return stopJob(j.id)},
+ terminate:async()=>{
+  commitInput();await saveChain;
+  if(saveFault?.draft)return actions.saveIssue();
+  const count=Object.values(jobs).filter(j=>['running','queued'].includes(j.state)).length;
+  const note=count?'本窗口共有 '+count+' 个执行中或排队的渲染任务。终止后保留已完成的帧，可在任务面板续渲。':'当前没有执行中或排队的本地渲染任务。';
+  modal('终止与退出','stop',flex('<p>'+esc(note)+'</p>'+muted('退出只关闭本工作台。已经提交的云端任务可能继续运行并计费。')),
+   btn('close','返回编辑')+(count?btn('stopQueue','终止全部任务','stop','danger'):'')+btn('leaveStudio','退出工作台','','primary'),510,'terminate');
+ },
+ stopQueue:async()=>{
+  await rpc('stopAll');
+  for(const j of Object.values(jobs))if(['running','queued'].includes(j.state))j.stopping=true;
+  closeModal();updateStatus();toast('已请求终止本窗口的渲染队列');
+ },
+ leaveStudio:async()=>{
+  await saveChain;
+  if(saveFault?.draft)return actions.saveIssue();
+  closeModal();await rpc('exitStudio');
+ },
  interrupt:()=>rpc('cancel',{rid:busyId}),
  folder:id=>call('folder',id?.startsWith('@')?{area:id.slice(1)}:{job:id}),
  clipboard:id=>rpc('clipboard',{text:$('#'+id).value??$('#'+id).textContent}).then(()=>toast('已复制')),
@@ -859,9 +888,10 @@ function init(){
   desk.event.connect(jobEvent);desk.dropped.connect(raw=>dropFiles(JSON.parse(raw)).catch(fail));
   try{
    boot=await rpc('boot');cfg=boot.config;activate(boot);$('#splash').remove();document.body.dataset.ready='yes';
+   if(boot.updates?.auto&&boot.updates.portable&&!boot.updates.pending)setTimeout(()=>studioUpdate('auto'),5000);
    if(cfg.warning)toast(cfg.warning,true);
    if(boot.recoverable?.length)toast('发现 '+boot.recoverable.length+' 个无法直接打开的项目，请到左上角项目列表恢复历史副本。',true);
-  }catch(e){$('#splashText').textContent=e.message;console.error(e.stack)}
+  }catch(e){document.body.dataset.failed='yes';if($('#splashText'))$('#splashText').textContent=e.message;console.error(e.stack)}
  });
 }
 window.addEventListener('DOMContentLoaded',init);

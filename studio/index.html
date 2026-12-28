@@ -25,8 +25,9 @@
   <span class="grow"></span>
   <button data-act="agent" class="optional"><i data-icon="terminal"></i>Agent</button>
   <button data-act="cloud" class="optional"><i data-icon="cloud"></i>云端</button>
-  <button data-act="settings" class="square" title="路径、偏好与凭据"><i data-icon="settings"></i></button>
+  <button data-act="settings" title="模型路径、自动更新与社媒链接"><i data-icon="settings"></i>设置</button>
   <button class="btn primary" data-act="export"><i data-icon="export"></i>导出</button>
+  <button id="terminate" data-act="terminate" title="终止本地任务或退出工作台"><i data-icon="stop"></i>终止</button>
 </header>
 <div id="editing">
   <aside class="panel" id="left">
@@ -66,7 +67,7 @@
     <div class="quick row">
       <span id="viewInfo" class="grow"></span>
       <button class="btn light" data-act="frame" title="渲染时间针所指帧"><i data-icon="camera"></i>当前帧</button>
-      <button class="btn light" data-act="boards" title="渲染各镜首中尾帧"><i data-icon="grid"></i>拍分镜</button>
+      <div class="row split"><button class="btn light" data-act="boards" title="拍分镜 · 仅当前镜头的首、中、尾帧"><i data-icon="grid"></i>拍本镜</button><button class="btn light" data-act="boardsAll" title="拍分镜 · 所有镜头的首、中、尾帧">拍全部</button></div>
       <div class="row split"><button class="btn pink" data-act="draft"><i data-icon="clap"></i>动态预演</button><button class="btn pink" data-act="options" title="预演选项"><i data-icon="down"></i></button></div>
     </div>
   </section>
@@ -103,8 +104,8 @@
   </div>
 </section>
 <footer class="row"><span class="greenDot"></span><span id="status">正在读取项目…</span>
-  <button id="progress" data-act="jobs" hidden></button><button class="square" data-act="stop" id="stop" title="停止本地渲染" hidden><i data-icon="stop"></i></button>
-  <span class="grow"></span><button data-act="outputs"><i data-icon="folder"></i>成果库</button><button data-act="help"><i data-icon="help"></i>使用指南</button>
+  <button id="progress" data-act="jobs" hidden></button><button data-act="stop" id="stop" title="停止本地渲染" hidden><i data-icon="stop"></i>终止当前任务</button>
+  <span class="grow"></span><button data-act="settings" data-v="updates" title="自动更新与 T8star 社媒链接">更新与链接</button><button data-act="outputs"><i data-icon="folder"></i>成果库</button><button data-act="help"><i data-icon="help"></i>使用指南</button>
 </footer>
 </div>
 <dialog id="dialog"><div class="row modalHead"><strong id="modalTitle"></strong><span class="grow"></span><button data-act="close" class="square" title="关闭 Esc"><i data-icon="x"></i></button></div>

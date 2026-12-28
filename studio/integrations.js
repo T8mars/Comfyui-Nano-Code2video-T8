@@ -2,10 +2,34 @@
 
 const CONFIG_NAMES={models:'模型目录',assets:'素材目录',cache:'渲染缓存',exports:'成果目录',blender:'Blender',ffmpeg:'FFmpeg',ffprobe:'ffprobe',llama:'llama-completion',font:'字幕字体'};
 const TOOL_KEYS=['blender','ffmpeg','ffprobe','llama','font'];
-const CONFIG_TABS={models:'模型与素材',render:'渲染与路径',network:'贞贞与兼容接口',agents:'Agent'};
+const CONFIG_TABS={models:'模型与素材',render:'渲染与路径',network:'贞贞与兼容接口',agents:'Agent',updates:'更新与链接'};
+let updateBusy=false,updateError='';
+function updatePanel(){
+ const u=boot.updates;
+ const open=name=>btn('openResource',name,'','light compact',name);
+ const status=updateBusy?'正在连接 GitHub 并校验版本…':updateError||u.message||'尚未检查更新';
+ const controls=u.pending?btn('studioUpdate','取消待安装更新','','light','cancel'):
+  btn('studioUpdate','检查更新','history','light','check')+(u.available?btn('studioUpdate','下载 v'+u.available,'','primary','download'):'');
+ return row('<h3 class="grow">Nanolize Studio　v'+esc(u.version)+'</h3>'+open('GitHub Releases'))+
+  (u.portable?flex(row('<b class="grow">自动更新</b>'+btn('studioUpdate',u.auto?'已开启 · 关闭':'已关闭 · 开启','',u.auto?'pink':'light',u.auto?'disable':'enable'))+
+   muted('开启后每天首次启动时从 GitHub 检查并下载新版，核验 SHA-256，下次启动时安装。只替换 app 目录，保留项目、运行环境和模型。此处设置即时生效。')+
+   row('<span class="grow" role="status">'+esc(u.pending?'v'+u.pending+' 已就绪，重启工作台安装':status)+'</span>'+(updateBusy?'':controls),'wrap')):muted('源码版请通过 Git 更新，自动更新适用于 Windows 发行包。'))+
+  '<hr><h3>T8star 社媒与资源</h3><div class="socialLinks">'+u.links.map(open).join('')+'</div>'+muted('点击链接将使用系统默认浏览器打开。');
+}
+async function studioUpdate(command){
+ if(updateBusy||command==='auto'&&!boot.updates.auto)return;
+ const refresh=()=>{const panel=$('#updatePanel');if(panel)panel.innerHTML=updatePanel()};
+ updateBusy=true;updateError='';refresh();
+ try{
+  boot.updates=await rpc('studioUpdate',{command});
+  if(boot.updates.pending)toast(boot.updates.message);
+  else if(command==='enable')toast('自动更新已开启，下次启动时检查');
+ }catch(e){updateError='更新失败 · '+e.message;if(command!=='auto')fail(e)}
+ finally{updateBusy=false;refresh()}
+}
 let configDraft={},configPage='models',credentials={},indexedModels=[],missingModelRoots=[],settingsReturn='';
 function syncDraft(){
- const update={render:['device','engine'],network:['llm_model','llm_url','cloud_budget','cloud_total','cloud_enabled'],agents:['agent_max_frames'],models:['local_gguf']};
+ const update={updates:[],render:['device','engine'],network:['llm_model','llm_url','cloud_budget','cloud_total','cloud_enabled'],agents:['agent_max_frames'],models:['local_gguf']};
  for(const key of update[configPage]){
   const el=$('#cfg_'+key);if(!el)continue;
   if(el.type==='number'&&(el.value===''||!el.checkValidity())){el.focus();throw Error('请填写有效的'+({cloud_budget:'单次上限',cloud_total:'累计上限',agent_max_frames:'帧数上限'}[key]))}
@@ -45,12 +69,13 @@ function settingsPage(which){
  if(which==='models'){
   const active=d.local_gguf,found=indexedModels.find(x=>x.compatible&&x.path===active);
   const auto=indexedModels.filter(x=>x.compatible),first=auto.find(x=>x.name.toLowerCase().includes('qwen3-1.7b'))||auto[0];
-  body=folderSection('models')+field('本地编导模型',modelSelect())+
+  body=row('<b class="grow">Qwen 仅供智能编导使用，拍分镜与导出无需模型</b>'+small('openResource','下载 GGUF ↗','模型下载'))+
+   field('本地编导模型',modelSelect())+
    (active&&!found?notice('未找到所选模型。可添加新目录后按文件指纹重连，或重新选择文件。'):
     muted(active?'选定文件后，保存时记录内容指纹供迁移使用。':'自动选择 · '+(first?.path||'尚未发现可选 GGUF')))+
    row(btn('pickModel','选择 GGUF 文件','folder','pink compact')+(cfg.model_link?btn('findModel','按指纹重连','history','light compact'):'')+
     '<span class="grow"></span>'+btn('scanModels','刷新索引','history','light compact'),'wrap')+
-   muted('按目录顺序只读预览。点击保存后才会更改模型配置，不复制权重。')+
+   folderSection('models')+muted('按目录顺序只读预览。点击保存后才会更改模型配置，不复制权重。')+
    detail('已发现 '+indexedModels.length+' 个文件 · 查看支持状态',indexedModels.slice(0,250).map(x=>row(`<div class="grow"><b>${esc(x.name)}</b>${muted(x.path)}</div>`+tag(x.status,x.compatible?'ok':''),'item')).join('')||empty('未发现模型'))+
    muted('内置推理使用 Qwen3 聊天模板。发现 GGUF 仅代表通过文件头检查，视觉投影、扩散模型等不能用作文本编导。')+'<hr>'+folderSection('assets');
  }else if(which==='render'){
@@ -70,6 +95,8 @@ function settingsPage(which){
    keySetup('compatible','独立凭据 · 本机服务可留空')+
    field('默认对话模型 ID · 可在编导页覆盖',input('cfg_llm_model',d.llm_model||''))+
    muted('凭据使用当前 Windows 用户的 DPAPI 加密，两个接口各用独立的密钥。清除本地保存后仍可从环境变量读取。');
+ }else if(which==='updates'){
+  body='<div class="stack" id="updatePanel">'+updatePanel()+'</div>';
  }else{
   body=field('Agent 单次任务帧数上限',input('cfg_agent_max_frames',d.agent_max_frames??720,'number','min="1" max="100000"'))+
    muted('Agent 通过命令行或 MCP stdio 调用当前安装包。读写权限在启动参数中指定，不启用付费生成工具。')+
@@ -124,6 +151,7 @@ Object.assign(changeActions,{agentOnly:refreshAgent,agentWrite:refreshAgent,agen
  cfg_local_gguf:()=>{syncDraft();settingsPage('models')}});
 Object.assign(actions,{
  settings:k=>openSettings(k||'models'),agent:agentPanel,
+ studioUpdate,openResource:name=>rpc('external',{name}),
  cfgPage:async k=>{
   syncDraft();
   if(k==='models')await loadModels();
@@ -227,7 +255,7 @@ function modelOptions(){
   if(prov==='rules')html=muted('支持推近、拉远、变焦、环绕角度、固定机位、停顿帧、毫米焦距与匀速。多镜可选自动识别，试写「S01推近；S02左绕45度，尾停8帧」。');
   if(prov==='json')html=muted('接受 [{"id":"S02","set":{"hold":8}}]。范围由清单里的镜头 ID 决定，仍需核对差异。');
  }
- $('#modelOptions').innerHTML=html;
+ $('#modelOptions').innerHTML=html+(prov==='gguf'?'':small('settings','设置本地 Qwen 路径','models'));
 }
 function briefData(){
  const provider=val('directorMode'),scope=val('directorShots');
@@ -482,7 +510,7 @@ Object.assign(actions,{
  },
  doAttach:async request=>taskDialog(await call('cloud_attach',{request:request||null,kind:val('remoteKind'),task:val('remoteID').trim()})),
  help:()=>modal('Nanolize Studio · '+boot.version,'help',flex(
-  '<h3>试一次只改第二镜</h3><p>选中 S02，打开「智能编导」，用快速指令让相机向左环绕 45°、末尾停 8 帧。核对改动后应用，在「单镜」里动态预演，再用 A/B 和原版比较。</p>'+
+  '<h3>试一次只改第二镜</h3><p>选中 S02，点「环绕」再点「拍本镜」。点击中帧或尾帧查看机位变化，点「拍全部」检查整组镜头。要看连续运动，切换到「单镜」后点「动态预演」。</p>'+
   row(tag('空格  播放','rose')+tag('← → 逐帧')+tag('G 参考线')+tag('F 专注')+tag('K 相机关键帧')+tag('B 打点')+tag('M 批注')+tag('J 定位')+tag('↑ ↓ 切镜')+tag('I / O 选段')+tag('Shift + 空格 试看选段')+tag('− / + / 0 缩放与复位')+tag('Ctrl Z / Y 撤销与重做'),'wrap')+
   muted('可拖入自包含 GLB、参考图、音频或视频，拖动镜头卡改变顺序。首中尾帧用于检查构图，动态预演用于检查运动。')+
   muted('每次编辑自动保存，项目菜单可重载 Agent 新版本。导出的 MP4、逐镜视频、工程和检查结果在成果库查看。')+

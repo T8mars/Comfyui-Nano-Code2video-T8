@@ -3,3 +3,5 @@
 *.webp binary
 *.webm binary
 *.nfilm binary
+*.ico binary
+*.cmd text eol=crlf

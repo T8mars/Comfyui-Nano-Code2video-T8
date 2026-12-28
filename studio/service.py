@@ -11,7 +11,8 @@ import sys
 import threading
 import time
 
-from nano_film import __version__, audio, media, director
+from . import VERSION, updates
+from nano_film import audio, media, director
 from nano_film.common import (
     Home,
     uid,
@@ -345,7 +346,8 @@ class Studio:
         active = self.activate(p)
         return dict(
             **active,
-            version=__version__,
+            version=VERSION,
+            updates=updates.status(self.home.base),
             config=self.config(),
             palette=PALETTES,
             recoverable=self.db.recoverable(active["projects"]),
@@ -476,6 +478,8 @@ class Studio:
         check()
         if action == "boot":
             return self.boot()
+        if action == "studioUpdate":
+            return updates.request(self.home.base, d["command"], check)
         if action == "projects":
             return self.db.list()
         if action == "recoverable":
