@@ -5,10 +5,12 @@
 Build a short film from editable 3D shots. Compare camera angles and lighting on a storyboard, replace a single take or cut to a beat, then export an MP4, a Blender scene, control passes and subtitles.
 
 <p align="center">
-  <img width="32%" alt="AURA headphones on a turntable" src="https://cdn.jsdelivr.net/gh/T8mars/Comfyui-Nanolize-T8@v1.3.0/studio/media/product-S01-1.webp">
-  <img width="32%" alt="A close-up of the ear cup" src="https://cdn.jsdelivr.net/gh/T8mars/Comfyui-Nanolize-T8@v1.3.0/studio/media/product-S02-1.webp">
-  <img width="32%" alt="The closing frame with room for a title" src="https://cdn.jsdelivr.net/gh/T8mars/Comfyui-Nanolize-T8@v1.3.0/studio/media/product-S03-1.webp">
+  <a href="studio/media/aura.webm?raw=true"><img width="32%" alt="A dolly shot of AURA headphones on a turntable" src="docs/showcase/aura.gif"></a>
+  <a href="studio/media/music.webm?raw=true"><img width="32%" alt="Violet rings in motion against a dark stage" src="docs/showcase/music.gif"></a>
+  <a href="studio/media/walk.webm?raw=true"><img width="32%" alt="Camera moving through an arched gallery" src="docs/showcase/walk.gif"></a>
 </p>
+
+**12-second films with sound**　[AURA headphones](studio/media/aura.webm?raw=true) · [Music](studio/media/music.webm?raw=true) · [Gallery walkthrough](studio/media/walk.webm?raw=true)　｜　[Storyboards and control passes](docs/showcase/README.en.md)
 
 **31 native nodes · 16 example workflows · Two independent apps**
 
@@ -37,6 +39,20 @@ Restart ComfyUI and search for `Nanolize`. Use Python 3.11+ and a host with the 
 
 Open a template or drag JSON from `example_workflows` onto the canvas. Use the [API graphs](examples/api) for `/prompt`. Install the tools you need and add them to PATH or [configure absolute paths](docs/Paths.md). Place the optional [Qwen3 GGUF](https://huggingface.co/t8star/Nanolize-Comfy) in `ComfyUI/models/nanolize/`.
 
+**[Workflow 16 · Offline export](example_workflows/16_Match_and_Handoff.json)** shortens the second shot to 48 frames, matches the lighting of the last two shots to the first, and exports a compact project and SRT subtitles.
+
+[![ComfyUI graph for shot timing, lighting reuse, project export and subtitles](docs/showcase/comfy-handoff.png)](docs/showcase/comfy-handoff.png)
+
+**Five outputs from one frame**　From left to right, RGB, depth, surface normals, subject mask and motion vectors. [Full images and related workflows](docs/showcase/README.en.md#tidal)
+
+<p align="center">
+  <img width="19%" alt="Tidal beauty render" src="docs/showcase/tidal-rgb.png">
+  <img width="19%" alt="Depth" src="docs/showcase/tidal-depth.png">
+  <img width="19%" alt="Surface normals" src="docs/showcase/tidal-normal.png">
+  <img width="19%" alt="Subject mask" src="docs/showcase/tidal-mask.png">
+  <img width="19%" alt="Motion vectors" src="docs/showcase/tidal-motion.png">
+</p>
+
 ## Standalone Studio
 
 **[Download Studio v1.3.2 for Windows x64](https://github.com/T8mars/Comfyui-Nanolize-T8/releases/download/studio-v1.3.2/Nanolize-Studio-T8-v1.3.2-Windows-x64.zip)** · [Release notes and checksum](https://github.com/T8mars/Comfyui-Nanolize-T8/releases/tag/studio-v1.3.2)
@@ -47,6 +63,10 @@ The ZIP excludes the Python runtime and model weights. Extract it to a writable 
 - Only the local GGUF director needs a model. [Download Qwen3-1.7B-Q8_0.gguf · 1.83 GB](https://huggingface.co/t8star/Nanolize-Comfy/resolve/main/Qwen3-1.7B-Q8_0.gguf?download=true) and put it in `models/`, or use 设置 → 模型与素材 → 选择 GGUF 文件 → 保存并刷新 to select an existing file. [Model card and checksum](https://huggingface.co/t8star/Nanolize-Comfy)
 - Open **更新与链接** at the bottom right to check manually or enable automatic updates. Once enabled, Studio checks GitHub daily at launch, verifies the download and replaces `app/` on the next launch. Projects, models and the runtime stay in place.
 - To update the launcher, close Studio, back up the installation and merge the contents of the ZIP’s inner folder into the installation root. If a required component is missing, close Studio and run `修复环境.cmd` to repair it.
+
+![Studio showing the shot list, AURA playback, camera settings and audio timeline](docs/showcase/studio-timeline.png)
+
+*Captured in Studio 1.3.0. The current version splits the storyboard button into 拍本镜 for one shot and 拍全部 for the sequence.*
 
 ### Run from source
 

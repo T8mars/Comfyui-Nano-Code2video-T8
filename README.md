@@ -5,10 +5,12 @@
 用可编辑的 3D 分镜制作短片。先在分镜板上比较机位和布光，再替换单个镜头或按音乐重排剪辑，最后导出 MP4、Blender 工程、控制图与字幕。
 
 <p align="center">
-  <img width="32%" alt="耳机与转台全景" src="https://cdn.jsdelivr.net/gh/T8mars/Comfyui-Nanolize-T8@v1.3.0/studio/media/product-S01-1.webp">
-  <img width="32%" alt="耳罩细节特写" src="https://cdn.jsdelivr.net/gh/T8mars/Comfyui-Nanolize-T8@v1.3.0/studio/media/product-S02-1.webp">
-  <img width="32%" alt="留出片名位置的落版" src="https://cdn.jsdelivr.net/gh/T8mars/Comfyui-Nanolize-T8@v1.3.0/studio/media/product-S03-1.webp">
+  <a href="studio/media/aura.webm?raw=true"><img width="32%" alt="耳机发布片，镜头从转台全景推近" src="docs/showcase/aura.gif"></a>
+  <a href="studio/media/music.webm?raw=true"><img width="32%" alt="音乐短片，紫色光环随节拍转动" src="docs/showcase/music.gif"></a>
+  <a href="studio/media/walk.webm?raw=true"><img width="32%" alt="空间漫游，沿拱廊向展品推进" src="docs/showcase/walk.gif"></a>
 </p>
+
+**12 秒有声样片**　[耳机发布片](studio/media/aura.webm?raw=true) · [音乐短片](studio/media/music.webm?raw=true) · [空间漫游](studio/media/walk.webm?raw=true)　｜　[查看分镜表和控制图](docs/showcase/README.md)
 
 **31 个原生节点 · 16 套工作流 · 两种独立入口**
 
@@ -37,6 +39,20 @@ comfy node install --mode cache --no-deps nanolize-t8@1.3.0
 
 从模板菜单打开示例，或将 `example_workflows` 中的 JSON 拖进画布。[API 示例](examples/api) 供 `/prompt` 调用。渲染工具需自行安装并加入 PATH，或[填写绝对路径](docs/Paths.md)。可选的 [Qwen3 GGUF](https://huggingface.co/t8star/Nanolize-Comfy) 放到 `ComfyUI/models/nanolize/`。
 
+**[工作流 16 · 离线交付](example_workflows/16_Match_and_Handoff.json)**　将第二镜缩到 48 帧，把第一镜的灯光复用到后两镜，再导出精简工程和 SRT 字幕。
+
+[![ComfyUI 画布，镜头时长、灯光复用、工程与字幕交付节点的连线](docs/showcase/comfy-handoff.png)](docs/showcase/comfy-handoff.png)
+
+**同一帧的五种输出**　从左到右为彩色画面、深度、法线、主体遮罩和运动矢量。[对照原图与工作流](docs/showcase/README.md#tidal)
+
+<p align="center">
+  <img width="19%" alt="潮汐环彩色画面" src="docs/showcase/tidal-rgb.png">
+  <img width="19%" alt="深度图" src="docs/showcase/tidal-depth.png">
+  <img width="19%" alt="表面法线" src="docs/showcase/tidal-normal.png">
+  <img width="19%" alt="主体遮罩" src="docs/showcase/tidal-mask.png">
+  <img width="19%" alt="运动矢量" src="docs/showcase/tidal-motion.png">
+</p>
+
 ## 独立工作台
 
 **[下载 Studio v1.3.2 · Windows x64](https://github.com/T8mars/Comfyui-Nanolize-T8/releases/download/studio-v1.3.2/Nanolize-Studio-T8-v1.3.2-Windows-x64.zip)**　[版本说明及校验文件](https://github.com/T8mars/Comfyui-Nanolize-T8/releases/tag/studio-v1.3.2)
@@ -47,6 +63,10 @@ ZIP 不含 Python 运行时或模型。完整解压到可写目录，双击 `Nan
 - 仅「智能编导 → 本地 GGUF」需要模型。手动下载 [Qwen3-1.7B-Q8_0.gguf · 1.83 GB](https://huggingface.co/t8star/Nanolize-Comfy/resolve/main/Qwen3-1.7B-Q8_0.gguf?download=true)，放在解压目录的 `models/` 下，或点「设置 → 模型与素材 → 选择 GGUF 文件 → 保存并刷新」。[模型说明与校验值](https://huggingface.co/t8star/Nanolize-Comfy)
 - 在右下角 **更新与链接** 手动检查或开启自动更新。开启后每天首次启动检查并下载，下一次启动更新 `app/`，保留项目、模型和运行环境。
 - 如需升级启动器，请退出工作台并备份，将新版 ZIP 内层目录的内容合并到原安装目录。缺少运行组件或工具时，退出后运行 `修复环境.cmd`。
+
+![Nanolize Studio 的耳机发布片工程，左侧为分镜，中间预演，右侧调相机，底部为音画时间线](docs/showcase/studio-timeline.png)
+
+*界面截图来自 Studio 1.3.0。新版已把图中的「拍分镜」拆成「拍本镜」和「拍全部」。*
 
 ### 从源码运行
 
