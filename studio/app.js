@@ -1058,7 +1058,9 @@ function init(){
   });
   desk.event.connect(jobEvent);desk.dropped.connect(raw=>dropFiles(JSON.parse(raw)).catch(fail));
   try{
-   boot=await rpc('boot');cfg=boot.config;activate(boot);$('#splash').remove();document.body.dataset.ready='yes';
+   boot=await rpc('boot');
+   document.body.classList.toggle('softwareUI',boot.softwareUI===true);
+   cfg=boot.config;activate(boot);$('#splash').remove();document.body.dataset.ready='yes';
    if(boot.updates?.auto&&boot.updates.portable&&!boot.updates.pending)setTimeout(()=>studioUpdate('auto'),5000);
    if(cfg.warning)toast(cfg.warning,true);
    if(boot.recoverable?.length)toast('发现 '+boot.recoverable.length+' 个无法直接打开的项目，请到左上角项目列表恢复历史副本。',true);

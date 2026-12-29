@@ -214,6 +214,9 @@ dialog[open]{display:flex;flex-direction:column;max-height:91vh}
 /* The portable Qt compositor re-rasterizes a full-window backdrop blur
    on every caret blink, focus or menu change. Keep the scrim a flat tint. */
 dialog::backdrop{background:#24243769}
+/* In Qt's software mode an opaque backdrop avoids blending the entire
+   editor into each dialog frame. Leave the normal compositor unchanged. */
+body.softwareUI dialog::backdrop{background:#ede9f3}
 .modalHead{padding:11px 15px 11px 22px;flex:none;background:linear-gradient(110deg,#fff0f5,#f5f6ff);border-bottom:1px solid #f1e4ee}
 .modalHead strong{display:flex;align-items:center;gap:10px;font-size:17px}
 .modalHead strong svg{width:20px;height:20px;color:var(--berry)}

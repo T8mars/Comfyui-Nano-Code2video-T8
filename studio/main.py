@@ -201,6 +201,8 @@ class Desk(QObject):
                 raise Cancelled('已停止本地等待')
         try:
             r=self.svc.operate(op,d,check,lambda ev:self.push(dict(id=rid,event=ev)))
+            if op=='boot' and os.environ.get('QT_QUICK_BACKEND')=='software':
+                r['softwareUI']=True
             if op=='asset' and 'image' in r:
                 self.win.guard.allowed.add(Path(r['image']).resolve())
             self.reply(rid,r)
