@@ -19,15 +19,40 @@ function bindField(k,title,type='number',args='',scope='shot'){
 }
 const sf=(k,t,y='number',args='')=>bindField(k,t,y,args,'scene');
 const pf=(k,t,y='number',args='')=>bindField(k,t,y,args,'p');
-const pairTable=arr=>`<div class="pairtable"><span>相机参数</span><span>起点</span><span>终点</span>${arr.map(([k,t,u,end])=>`<span>${t} <span class="unit">${u||''}</span></span>`+bindField(k,'')+bindField(end||'end_'+k,'')).join('')}</div>`;
+function cameraInput(k,label,unit,ending){
+ const s=cur(),field=ending?'end_'+k:k;
+ const rail=s.move==='path'&&['az','elevation','distance','target'].includes(k);
+ const reason=rail?'轨道':s.keys.some(x=>Object.hasOwn(x,k))?'关键帧':
+  ending&&(s.frames===1||s.frames===s.hold+1||s.move==='still')?'同起点':'';
+ const name=label+(ending?'终点':'起点')+' '+(unit||'');
+ if(reason)return `<input disabled data-field="${field}" aria-label="${name}" title="${name} · ${reason}" class="fromTrack" value="${reason}">`;
+ return bindField(field,'','number',`aria-label="${name}"`);
+}
+const pairTable=arr=>`<div class="pairtable"><span>相机参数</span><span>起点</span><span>终点</span>${arr.map(([k,t,u])=>
+ `<span>${t} <span class="unit">${u||''}</span></span>`+cameraInput(k,t,u,false)+cameraInput(k,t,u,true)).join('')}</div>`;
+function motionSummary(s){
+ if(s.frames===1)return '单帧镜头';
+ if(s.hold===s.frames-1)return '全程停顿';
+ if(s.move==='path')return '轨道 · '+s.rail.length+' 点';
+ if(s.keys.length)return s.keys.length+' 个关键帧';
+ if(s.move==='still')return '固定机位';
+ const fields={dolly:'distance',pull:'distance',zoom:'lens',orbit:'az'};
+ let k=fields[s.move];
+ if(!k||s[k]===s['end_'+k])k=Object.keys(keyNames).find(v=>s[v]!==s['end_'+v]);
+ if(!k)return '起终点相同';
+ return fmt(s[k],3)+' → '+fmt(s['end_'+k],3)+' '+keyNames[k].split(' ').at(-1);
+}
 function detail(name,content){return `<details><summary>${esc(name)}</summary>${flex(content)}</details>`}
 function cameraPanel(){
  const s=cur();
  return `<div class="row space"><b>运镜方式</b>${small('visualKey',s.keys.length?'关键帧 · '+s.keys.length:'定关键帧 K')}${small('keys','轨道与 JSON')}</div>
  <div class="moves">${['dolly','pull','orbit','zoom','still'].map(k=>action('move',MOVES[k],k,s.move===k?'active':'','切换会重建运镜并清空自定义轨道',k)).join('')}</div>`+
+ row('<span id="motionBrief" class="grow cut" title="'+esc(motionSummary(s))+'">'+esc(motionSummary(s))+'</span>'+small('motion','运镜检查'),'motionStrip')+
  (s.frames===1?muted('当前镜头只有一帧。增加镜头长度后可查看运镜变化。'):
   s.hold===s.frames-1?notice('尾部停顿占满镜头，所有帧使用同一机位。请减少停顿帧数。'):'')+
- ((s.move==='path'||s.keys.length)?row(tag(s.move==='path'?'轨道路径':'关键帧优先','lilac')+muted('编辑路径点可改变镜头轨迹')):'')+
+ (s.move==='path'?muted('机位由轨道和目标点控制，点「轨道与 JSON」编辑。'):'')+
+ (s.keys.length?muted('标为「关键帧」的参数由关键帧控制。定位到目标帧后按 K 编辑。'):'')+
+ (s.move==='still'&&s.frames>s.hold+1&&!isLocked('camera')?row(muted('未设键的终点跟随起点。')+small('freeCamera','编辑终点'),'space'):'')+
  pairTable([['az','方位','°'],['elevation','俯仰','°'],['distance','距离','m'],['lens','焦距','mm'],['target','目标高','m']])+
  group([bindField('ease','速度曲线','select',EASE),bindField('hold','尾部停顿 / 帧','number','min="0"')])+
  detail('构图偏移、翻滚与景深',group([bindField('shift','水平偏移'),bindField('shift_y','垂直偏移')])+
@@ -35,6 +60,107 @@ function cameraPanel(){
  btn('lockShot',isLocked('camera')?'解除相机锁定':'锁定相机',isLocked('camera')?'lock':'unlock','light','camera');
 }
 const keyNames={az:'方位 °',elevation:'俯仰 °',distance:'距离 m',lens:'焦距 mm',target:'目标高 m',roll:'翻滚 °',focus:'焦点偏移 m'};
+function motionPlan(rows){
+ const points=rows.flatMap(r=>[r.position,r.target]);
+ const bounds=k=>{
+  const a=points.map(v=>v[k]),low=Math.min(...a),high=Math.max(...a);
+  return [(low+high)/2,high-low];
+ };
+ const [cx,w]=bounds(0),[cy,h]=bounds(1),scale=Math.min(252/Math.max(w,.01),128/Math.max(h,.01));
+ const xy=v=>[150+(v[0]-cx)*scale,84-(v[1]-cy)*scale];
+ const path=(field,cls)=>`<polyline class="${cls}" points="${rows.map(r=>xy(r[field]).join(',')).join(' ')}"/>`;
+ $('#motionMap').innerHTML=path('target','aimPath')+path('position','camPath')+
+  '<line id="sight"/><circle id="aimMark" r="4"/><circle id="camMark" r="5.5"/>';
+ return r=>{
+  const [x,y]=xy(r.position),[a,b]=xy(r.target);
+  for(const [id,cx,cy] of [['camMark',x,y],['aimMark',a,b]]){
+   $('#'+id).setAttribute('cx',cx);$('#'+id).setAttribute('cy',cy);
+  }
+  for(const [name,v] of Object.entries({x1:x,y1:y,x2:a,y2:b}))$('#sight').setAttribute(name,v);
+ };
+}
+function motionPlot(rows,key,last){
+ const values=rows.map(r=>r[key]),low=Math.min(...values),high=Math.max(...values);
+ const x=f=>last?20+260*f/last:150;
+ const y=v=>high-low<1e-8?84:135-103*(v-low)/(high-low);
+ const d=rows.map(r=>x(r.frame)+','+y(r[key])).join(' ');
+ $('#motionCurve').innerHTML=`<polyline class="camPath" points="${d}"/>
+  <text x="15" y="18">${high-low<1e-8?'恒定 ':''}${fmt(high,3)}</text><text x="15" y="158">${high-low<1e-8?'':fmt(low,3)}</text>
+  <line id="curveLine" y1="24" y2="144"/><circle id="curveMark" r="5"/>`;
+ return r=>{
+  for(const k of ['x1','x2'])$('#curveLine').setAttribute(k,x(r.frame));
+  $('#curveMark').setAttribute('cx',x(r.frame));$('#curveMark').setAttribute('cy',y(r[key]));
+ };
+}
+async function openMotion(){
+ const active=beginPanelRead(),id=sid;
+ await saveChain;
+ if(!active()||sid!==id)return;
+ if(saveFault)return actions.saveIssue();
+ const shot=cur(),at=local(),revision=p.revision;
+ const rows=await call('motion_preview',{sid:id,frame:at});
+ if(!active()||sid!==id||shot!==cur()||revision!==p.revision||at!==local())return;
+ const last=shot.frames-1,middle=Math.floor(shot.frames/2);
+ const changed=key=>rows.some(r=>Math.abs(r[key]-rows[0][key])>1e-8);
+ const moves=field=>rows.some(r=>r[field].some((v,i)=>Math.abs(v-rows[0][field][i])>1e-8));
+ const tracks={distance:'距离 / m',lens:'焦距 / mm',roll:'翻滚 / °',focus:'焦点偏移 / m'};
+ if(shot.move!=='path')Object.assign(tracks,{az:'方位 / °',elevation:'俯仰 / °'});
+ const primary={orbit:'az',zoom:'lens',pull:'distance',dolly:'distance'}[shot.move];
+ const key=primary&&changed(primary)?primary:Object.keys(tracks).find(changed)||'distance';
+ const notes=[];
+ if(shot.replacement)notes.push('动态影片使用替换视频，以下为原 3D 场景的运镜。');
+ if(!last)notes.push('本镜只有一帧。');
+ else if(!moves('position')&&!moves('target')&&!changed('lens')&&!changed('roll'))
+  notes.push('采样机位、朝向和焦距没有变化。'+(changed('focus')?'焦点偏移有变化。':'可调整运镜或关键帧。'));
+ if(shot.hold)notes.push('从第 '+(last-shot.hold)+' 帧起固定，尾部停顿 '+shot.hold+' 帧。');
+ const collision=rows.find(r=>r.distance<.01);
+ if(collision)notes.push('第 '+collision.frame+' 帧机位与目标重合，请调整轨道再拍摄。');
+ const pills=boardPositions(shot).map(i=>btn('motionAt',last?['首帧','中帧','尾帧'][i]:'单帧','','light compact',String([0,middle,last][i]))).join('');
+ const chart=(code,label)=>`<svg id="${code}" viewBox="0 0 300 168" role="img" aria-label="${label}"></svg>`;
+ modal(id+' · 运镜检查','camera',flex(
+  row(tag(MOVES[shot.move],'rose')+tag(EASE[shot.ease])+muted(shot.frames+' 帧 · '+p.fps+' fps · '+rows.length+' 个采样点')+'<span class="grow"></span>'+tag('v'+revision))+
+  (notes.length?notice(notes.join(' ')):'')+
+  '<div class="pair motionCharts"><section>'+row('<b class="grow">俯视轨迹</b><span class="cameraDot">机位</span><span class="aimDot">目标</span>')+chart('motionMap','相机和目标的俯视轨迹')+'</section>'+
+  '<section>'+row('<b class="grow" id="motionValue"></b><select aria-label="运镜参数" id="motionTrack">'+opt(tracks,key)+'</select>')+chart('motionCurve','参数随镜头帧的变化')+'</section></div>'+
+  row('<b id="motionNumber"></b><div class="grow">'+input('motionSlider',rows.findIndex(r=>r.frame===at),'range','aria-label="选择采样帧" min="0" max="'+(rows.length-1)+'" step="1"')+'</div>'+pills,'motionSeek')+
+  '<div class="motionStats" id="motionStats" role="status"></div>'+
+  muted('这里按工程参数计算机位。静态分镜取首、中、尾帧，点「定位到此帧」可回到时间线编辑。')),
+  btn('close','返回')+btn('motionSeek','定位到此帧','timeline')+btn('boards','拍本镜','grid','primary'),720,'motion');
+ const map=motionPlan(rows),slider=$('#motionSlider');
+ let plot=motionPlot(rows,key,last);
+ function show(){
+  const r=rows[Number(slider.value)];
+  map(r);plot(r);
+  const k=val('motionTrack');
+  $('#motionValue').textContent=fmt(r[k],3)+' '+tracks[k].split(' ').at(-1);
+  $('#motionNumber').textContent='第 '+r.frame+' 帧';
+  slider.setAttribute('aria-valuetext','第 '+r.frame+' 帧');
+  $$('#modalBody [data-act=motionAt]').forEach(b=>b.classList.toggle('active',Number(b.dataset.v)===r.frame));
+  $('#motionStats').innerHTML=[['距离',r.distance,'m'],['焦距',r.lens,'mm'],['机位高度',r.position[2],'m'],['目标高度',r.target[2],'m']]
+   .map(([name,v,unit])=>'<div><small>'+name+'</small><b>'+fmt(v,3)+' '+unit+'</b></div>').join('');
+ }
+ slider.disabled=!last;slider.oninput=show;
+ $('#motionCurve').onclick=e=>{
+  const rect=e.currentTarget.getBoundingClientRect();
+  const frame=clamp(((e.clientX-rect.left)/rect.width*300-20)/260,0,1)*last;
+  slider.value=rows.reduce((best,r,i)=>Math.abs(r.frame-frame)<Math.abs(rows[best].frame-frame)?i:best,0);
+  show();
+ };
+ $('#motionTrack').onchange=()=>{plot=motionPlot(rows,val('motionTrack'),last);show()};
+ modalContext.motion={id,revision,rows,show};show();
+}
+Object.assign(actions,{
+ motionAt:f=>{
+  const m=modalContext.motion;
+  $('#motionSlider').value=m.rows.findIndex(row=>row.frame===Number(f));m.show()
+ },
+ motionSeek:()=>{
+  const m=modalContext.motion;
+  if(sid!==m.id||p.revision!==m.revision)throw Error('镜头已改变，请重新检查');
+  const f=m.rows[num('motionSlider')].frame;
+  closeModal();scrub(start()+f);followFrame(true);
+ }
+});
 async function keyPanel(at){
  pauseAtFrame();
  const active=beginPanelRead(),id=sid;
@@ -121,6 +247,7 @@ function cutPanel(){
  btn('pickMedia','导入替换素材','import');
 }
 function drawInspector(){
+ if(holdPaint())return;
  const el=$('#inspector'),pos=el.scrollTop,opened=$$('#inspector details[open] summary').map(e=>e.textContent);
  const owner=[p.id,sid,inspectorTab].join('|');
  if(owner===el.dataset.owner&&document.activeElement.matches('#inspector input[type=number],#inspector input[type=text],#inspector textarea')){
@@ -135,9 +262,19 @@ function drawInspector(){
  $$('#inspector details').forEach(el=>el.open=opened.includes(el.querySelector('summary').textContent));
  el.scrollTop=pos;
 }
+function fieldSlot(el){
+ return [el.dataset.scope==='shot'?sid:'',el.dataset.scope,el.dataset.field].join('|');
+}
+function fieldMessage(el,message){
+ const name=el.getAttribute('aria-label')||el.closest('label')?.querySelector('span')?.textContent;
+ if(!name)return message;
+ const k=el.dataset.field;
+ return name+' · '+(message.startsWith(k+' ')?message.slice(k.length+1):message);
+}
 function handleField(el){
  const {scope,field:k}=el.dataset,v=el.type==='checkbox'?el.checked:el.type==='number'?el.valueAsNumber:el.value;
- if(k==='frames')return edit((q,s)=>call('retimeDraft',{data:q,sid:s.id,frames:v,method:'stretch'}),{inline:true});
+ const opts={inline:true,slot:fieldSlot(el),field:el};
+ if(k==='frames')return edit((q,s)=>call('retimeDraft',{data:q,sid:s.id,frames:v,method:'stretch'}),opts);
  return edit((q,s)=>{
   const obj=scope==='scene'?q.scene:scope==='p'?q:s;
   if(k==='replacement'&&v!==s.replacement){
@@ -151,7 +288,7 @@ function handleField(el){
    if(k==='glb_floor_percent'&&!v)delete obj.glb_floor_percent;
    if(['accent','backdrop','floor'].includes(k))obj.palette='custom';
   }
- },{inline:true});
+ },opts);
 }
 function toggle(list,v){if(list.includes(v))list.splice(list.indexOf(v),1);else list.push(v)}
 function saveTake(q,s,name){
@@ -228,7 +365,13 @@ async function shiftOrder(id,delta){
  }
 }
 function projectForm(create,kind='product'){
- const src=create?boot.presets[kind]:p;
+ const src={...(create?boot.presets[kind]:p)};
+ if(create&&currentModal==='new'){
+  const previous=boot.presets[modalContext.preset];
+  for(const [key,field] of Object.entries({name:'projectName',width:'projectWidth',height:'projectHeight',fps:'projectFps'})){
+   if(val(field)!==String(previous[key]))src[key]=val(field);
+  }
+ }
  modalContext.preset=kind;
  const chooser=create?`<div class="tileGrid">${Object.entries(PRESETS).map(([k,v])=>`<div data-act="new" data-v="${k}" class="tile ${kind===k?'current':''}">
   <img src="media/${k}-S01-1.webp">${row('<b>'+esc(v)+'</b>'+tag(boot.presets[k].shots.length+' 镜头'),'space')}</div>`).join('')}</div>`:'';
@@ -320,6 +463,12 @@ Object.assign(actions,{
   return apply();
  },
  palette:k=>edit(q=>{const [accent,backdrop,floor]=boot.palette[k];Object.assign(q.scene,{palette:k,accent,backdrop,floor})}),
+ freeCamera:()=>edit((q,s)=>{
+  if(s.move!=='still'||s.locks.includes('camera'))throw Error('请确认当前机位和锁定状态');
+  for(const k of Object.keys(keyNames))if(!s.keys.some(point=>Object.hasOwn(point,k)))s['end_'+k]=s[k];
+  s.move='custom';
+ },{msg:'已切到自定义运镜，可修改终点参数'}),
+ motion:openMotion,
  titleClear:()=>edit((q,s)=>{s.title=s.subtitle=''}),
  visualKey:()=>keyPanel(local()),
  jumpKey:v=>{const [id,f]=v.split('|');pauseAtFrame();setShot(id,{position:Number(f),scroll:true});return keyPanel(Number(f))},
@@ -536,6 +685,12 @@ function comments(){
  modalContext.noteRows=p.comments;
  modal('时间码批注','comment',flex(row(tag(sid,'rose')+tag('第 '+local()+' 帧')+tag(tc(frame)))+row(input('noteText','','text','placeholder="在当前画面记一条修改意见"')+btn('noteAdd','添加','plus','pink'))+
  (p.comments.length?p.comments.map((x,i)=>row(small('gotoNote',x.shot+' · '+tc(start(x.shot)+x.f),i)+`<span class="grow selectable">${esc(x.text)}</span>`+square('delNote','trash','删除',i),'item')).join(''):empty('按 M 可在当前帧添加批注。'))),btn('close','完成'),570,'comment');
+ $('#noteText').onkeydown=e=>{
+  if(e.key==='Enter'&&!e.isComposing&&!e.repeat){
+   e.preventDefault();$('#modalBody [data-act=noteAdd]').click()
+  }
+ };
+ $('#noteText').placeholder='输入批注，按 Enter 添加';
  $('#noteText').focus();
 }
 Object.assign(actions,{
@@ -633,7 +788,14 @@ Object.assign(actions,{
   const rows=modalContext.noteRows;
   return commitPanel(()=>edit(q=>{checkRow(q.comments,rows,i);q.comments.splice(i,1)}),comments)
  },
- gotoNote:i=>{checkRow(p.comments,modalContext.noteRows,i);const x=p.comments[i];closeModal();setShot(x.shot,{position:x.f,scroll:true})},
+ gotoNote:(i,source)=>{
+  // Only the modal has a snapshot. Timeline markers follow the current revision.
+  if(!source?.closest('#markers'))checkRow(p.comments,modalContext.noteRows,i);
+  const x=p.comments[i];
+  if(!x||!which(x.shot))throw Error('批注所在镜头已移除');
+  if(dialog.open)closeModal();
+  setShot(x.shot,{position:x.f,scroll:true});
+ },
  audio:audioPanel,beat:()=>{
   const at=frame;
   return edit(q=>{toggle(q.beats,at);q.beats.sort((a,b)=>a-b)})
@@ -647,41 +809,70 @@ Object.assign(actions,{
 });
 
 const RATIOS=['original','16:9','9:16','1:1','4:5','4:3'];
-function exportPanel(preview=false){
+async function exportPanel(preview=false,section=null){
+ const active=beginPanelRead(),id=sid;
+ commitInput();
+ await saveChain;
+ if(!active()||sid!==id)return;
+ if(saveFault)return actions.saveIssue();
  const scope=(view==='shot'||view==='compare')&&preview?'shot':'full';
  modal(preview?'自定义预演':'渲染与导出','export',flex(
   group([field('交付内容',select('outMode',{movie:'MP4 影片 + 逐镜素材',boards:'分镜表 + 首中尾帧',frame:'当前帧 · '+sid+' / '+local(),scene:'可编辑场景 · Blender'},'movie')),
    field('范围',select('outScope',{full:'全片 · '+total()+' 帧',shot:'当前镜头 · '+sid,section:'当前镜头的一段'},scope))])+
-  `<div id="outSection" hidden>${group([field('起始帧',input('outFirst',0,'number')),field('结束帧 · 不包含',input('outLast',cur().frames,'number'))])}</div>`+
-  group([field('质量',select('outQuality',QUALITIES,preview?'draft':'final')),field('采样覆盖 · 0 跟随质量',input('outSamples',0,'number','min="0" max="1024"'))])+
+  `<div id="outSection" hidden>${group([field('起始帧',input('outFirst',0,'number','min="0" required')),field('结束帧 · 不包含',input('outLast',cur().frames,'number','min="1" required'))])}</div>`+
+  group([field('质量',select('outQuality',QUALITIES,preview?'draft':'final')),field('采样覆盖 · 0 跟随质量',input('outSamples',0,'number','min="0" max="1024" required'))])+
   group([field('渲染器',select('outEngine',ENGINES,cfg.values.engine||'cycles')),field('Cycles 设备',select('outDevice',DEVICES,cfg.values.device||'AUTO'))])+
   '<b>输出画幅</b>'+row(RATIOS.map((r,i)=>check('ratio'+i,i?r:'原始 · '+p.width+' × '+p.height,!i)).join(''),'wrap')+
+  '<div class="callout" id="outSummary" role="status"></div>'+
   field('分层通道 · 纯几何，不含布景',select('outLayers',{none:'不输出',key:'首中尾 · 深度 / 法线 / 遮罩 / 运动矢量',all:'每帧分层 · 占用较多磁盘'},'none'))+
   row(check('outKeep','保留 RGB 序列')+check('outGLB','额外导出主体 GLB',false),'wrap')+
   muted('按画幅顺序执行。每次创建独立成果目录，包含可编辑 .blend 和本次项目快照。替换视频只参与动态影片，控制图来自原 3D 场景。')+
   `<div class="callout">${row('<b>仅交付项目</b><span class="grow"></span>'+small('handoff','精简工程 / 字幕 / 完整备份'))}查看会随包带走的素材，或单独导出 SRT 落版字幕。工程包不包含模型权重。</div>`
  ),btn('outputs','成果库','folder')+btn('handoff','交付文件','layers')+btn('close','取消')+btn('outRun','加入渲染队列','clap','primary'),680,'export');
+ $$('#modalBody input,#modalBody select').forEach(el=>el.addEventListener('input',outVisibility));
+ if(section){
+  $('#outScope').value='section';$('#outFirst').value=section[0];$('#outLast').value=section[1];
+ }
  outVisibility();
 }
 function outVisibility(){
  const mode=val('outMode'),scope=$('#outScope');
  scope.querySelector('[value="section"]').disabled=mode!=='movie';
- if(mode==='frame'||mode!=='movie'&&scope.value==='section')scope.value='shot';
+ if(mode==='frame'||mode!=='movie'&&scope.value==='section'){
+  if(scope.value!=='shot')scope.dataset.restore=scope.value;
+  scope.value='shot';
+ }else if(scope.dataset.restore&&scope.value==='shot'&&(mode==='movie'||scope.dataset.restore==='full')){
+  scope.value=scope.dataset.restore;delete scope.dataset.restore;
+ }else if(scope.value==='full')delete scope.dataset.restore;
  $('#outSection').hidden=mode!=='movie'||scope.value!=='section';
  scope.disabled=mode==='frame';
  $('#outLayers').disabled=mode==='scene';$('#outKeep').disabled=mode!=='movie';
  $('#outDevice').disabled=val('outEngine')==='eevee';
+ const note=$('#outSummary'),button=$('[data-act=outRun]');
+ try{
+  const opts=collectJob(),shots=opts.ids?[cur()]:p.shots;
+  const range=opts.section;
+  const subject=range?sid+' 第 '+range[0]+'–'+(range[1]-1)+' 帧':mode==='frame'?sid+' 第 '+opts.frame+' 帧':opts.ids?sid:'全片 '+shots.length+' 镜';
+  const frames=range?range[1]-range[0]:shots.reduce((n,x)=>n+x.frames,0);
+  const amount=mode==='movie'?frames+' 帧 · '+seconds(frames):mode==='scene'?shots.length+' 个场景':mode==='frame'?'1 帧':shots.reduce((n,x)=>n+Math.min(x.frames,3),0)+' 张分镜';
+  note.textContent=subject+'　·　'+opts.ratios.length+' 个画幅，每个画幅 '+amount;
+  note.className='callout';button.disabled=false;
+ }catch(e){
+  note.textContent=e.message;note.className='notice';button.disabled=true;
+ }
 }
 function collectJob(){
  const mode=val('outMode'),scope=val('outScope');
+ const samples=$('#outSamples').valueAsNumber;
+ if(!Number.isInteger(samples)||samples<0||samples>1024)throw Error('采样数请填 0 到 1024 的整数，填 0 跟随质量。');
  const opts={mode,quality:val('outQuality'),samples:num('outSamples'),engine:val('outEngine'),device:val('outDevice'),
  ids:mode==='frame'||scope!=='full'?[sid]:null,ratios:RATIOS.filter((r,i)=>checked('ratio'+i)),
  controls:mode==='scene'?false:({key:true,all:'all',none:false})[val('outLayers')],glb:checked('outGLB'),keep_frames:mode==='movie'&&checked('outKeep')};
  if(!opts.ratios.length)throw Error('至少选择一种画幅');
  if(mode==='frame')opts.frame=local();
  if(mode==='movie'&&scope==='section'){
-  opts.section=[num('outFirst'),num('outLast')];
-  if(!opts.section.every(Number.isInteger)||opts.section[0]<0||opts.section[0]>=opts.section[1]||opts.section[1]>cur().frames)throw Error('帧区间应位于镜头内');
+  opts.section=[$('#outFirst').valueAsNumber,$('#outLast').valueAsNumber];
+  if(!opts.section.every(Number.isInteger)||opts.section[0]<0||opts.section[0]>=opts.section[1]||opts.section[1]>cur().frames)throw Error('请填写完整整数区间。起始帧从 0 开始，结束帧须大于起始帧且不超过 '+cur().frames+'。');
  }
  return opts;
 }

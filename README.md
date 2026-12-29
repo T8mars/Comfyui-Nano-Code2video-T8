@@ -55,19 +55,25 @@ comfy node install --mode cache --no-deps nanolize-t8@1.3.0
 
 ## 独立工作台
 
-**[下载 Studio v1.3.3 · Windows x64](https://github.com/T8mars/Comfyui-Nanolize-T8/releases/download/studio-v1.3.3/Nanolize-Studio-T8-v1.3.3-Windows-x64.zip)**　[版本说明及校验文件](https://github.com/T8mars/Comfyui-Nanolize-T8/releases/tag/studio-v1.3.3)
+**[下载 Studio v1.3.4 · Windows x64](https://github.com/T8mars/Comfyui-Nanolize-T8/releases/download/studio-v1.3.4/Nanolize-Studio-T8-v1.3.4-Windows-x64.zip)**　[版本说明及校验文件](https://github.com/T8mars/Comfyui-Nanolize-T8/releases/tag/studio-v1.3.4)
 
 ZIP 不含 Python 运行时或模型。完整解压到可写目录，双击 `Nanolize Studio.exe`，确认后自动下载并校验私有 Python、界面组件、Blender、FFmpeg 和 llama.cpp，约 800 MB，建议预留 5 GB。装好后基础功能可离线使用。
 
+- 先在 **相机 → 运镜检查** 拖动滑块，比较首、中、尾帧的机位和焦距。点 **定位到此帧** 可回到时间线。检查参数无需渲染。
 - 选中镜头，切换运镜后点 **拍本镜** 或 **拍全部**。同一起点的运镜首帧相同，默认显示中帧。点尾帧比较终点，选「单镜 → 动态预演」查看连续运动。
-- 底栏 **任务** 可分画幅查看成果。等待保存时也能取消拍摄，镜头修改仍会保存。点「续渲」会核对并沿用已完成的画幅。
+- 底栏 **任务** 可分画幅查看成果。等待保存时也能取消拍摄，镜头修改仍会保存。「续渲」会检查已完成的画幅，遇到文件缺失或改动会另建输出。
 - 仅「智能编导 → 本地 GGUF」需要模型。手动下载 [Qwen3-1.7B-Q8_0.gguf · 1.83 GB](https://huggingface.co/t8star/Nanolize-Comfy/resolve/main/Qwen3-1.7B-Q8_0.gguf?download=true)，放在解压目录的 `models/` 下，或点「设置 → 模型与素材 → 选择 GGUF 文件 → 保存并刷新」。[模型说明与校验值](https://huggingface.co/t8star/Nanolize-Comfy)
 - 在右下角 **更新与链接** 手动检查或开启自动更新。开启后每天首次启动检查并下载，下一次启动更新 `app/`，保留项目、模型和运行环境。
 - 如需升级启动器，请退出工作台并备份，将新版 ZIP 内层目录的内容合并到原安装目录。缺少运行组件或工具时，退出后运行 `修复环境.cmd`。
 
 ![Nanolize Studio 的耳机发布片工程，左侧为分镜，中间预演，右侧调相机，底部为音画时间线](docs/showcase/studio-timeline.png)
 
-*界面截图来自 Studio 1.3.0。新版已把图中的「拍分镜」拆成「拍本镜」和「拍全部」。*
+<details>
+<summary>查看运镜检查示例</summary>
+
+![环绕镜头的俯视轨迹与方位曲线，中帧为第 48 帧](docs/showcase/studio-motion.png)
+
+</details>
 
 ### 从源码运行
 

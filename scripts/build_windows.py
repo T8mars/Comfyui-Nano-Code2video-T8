@@ -65,6 +65,7 @@ def build(output):
         launcher(exe)
         files = entries(exe)
         assert {"app/studio/updates.py", "app/studio/startup.py", "app/studio/dispatch.py", "app/studio/jobs.py",
+                "app/studio/motion.py",
                 "app/studio/media/aura.webm",
                 "app/nano_film/production.py", "app/studio/index.html"} <= files.keys()
         manifest = []

@@ -198,12 +198,16 @@ Object.assign(actions,{
   const model=pin_model||configDraft.local_gguf&&configDraft.local_gguf!==cfg.values.local_gguf;
   cfg=await busy(model?'正在计算 GGUF 内容指纹并保存设置…':'正在保存设置…',id=>rpc('settings',{values:configDraft,credentials,snapshot:cfg.snapshot,pin_model},id),!!model);credentials={};
   closeModal();audioSignature='';
-  const current=ref();
+  const current=ref(),owner=workspaceGeneration,epoch=modalEpoch,target=settingsReturn;
+  settingsReturn='';
   const checked=await task('inspect','已保存设置，正在重新检查素材…',{},false);
-  if(p.id!==current.project||p.revision!==current.revision)return;
+  if(workspaceGeneration!==owner||p.id!==current.project||p.revision!==current.revision)return;
   missing=checked.missing;unknown=checked.unknown;
-  await refreshReports();
-  returnSettings();
+  if(!await readReports()||workspaceGeneration!==owner||p.id!==current.project||p.revision!==current.revision)return;
+  if(epoch!==modalEpoch||dialog.open){updateStatus();return}
+  if(!typingField&&!saving&&A.paused)drawAll();
+  else updateStatus();
+  settingsReturn=target;returnSettings();
   toast(configPage==='models'?'已保存 · 发现 '+indexedModels.length+' 个模型文件':'已保存本机设置');
  },
 });
@@ -333,9 +337,18 @@ Object.assign(actions,{
 
 const CLOUD_STATES={quoted:'已询价',submitting:'提交中 · 请核实',uncertain:'待核实',pending:'处理中',complete:'已生成',failed:'失败',rejected:'未受理'};
 const CLOUD_KINDS={video:'视频候选',image:'风格参考图','3d':'GLB 模型'};
-let cloudDraft={},cloudHistory=[],lastRequest='';
+let cloudDraft={},cloudHistory=[],lastRequest='',cloudOrigin='';
+const cloudContext=()=>JSON.stringify([workspaceGeneration,p.id,sid]);
+const imageOnly=model=>model.endsWith('image-to-3d')||model.endsWith('multiview-to-3d');
+function referenceType(model=''){
+ if(model.endsWith('-i2v'))return 'frames';
+ if(model.endsWith('-multi'))return 'clip';
+ if(model.startsWith('seedream-'))return 'seedream';
+ if(model.includes('-nb-'))return 'nb';
+ return model;
+}
 function cloudForm(){
- return {...cloudDraft,prompt:val('cloudPrompt'),sid,seconds:$('#cloudSeconds')?num('cloudSeconds'):4,
+ return {...cloudDraft,prompt:val('cloudPrompt'),sid,seconds:$('#cloudSeconds')?(val('cloudSeconds')===''?'':num('cloudSeconds')):4,
   resolution:$('#cloudSize')?.value||'',ratio:$('#cloudRatio')?.value||''};
 }
 function quotePrice(q){
@@ -351,36 +364,102 @@ function cloudPanel(){
   '<div id="parameters" class="flexcol"></div>'+
   field('发送的描述',area('cloudPrompt',cloudDraft.prompt??cur().note,'maxlength="5000"'))+
   '<div id="externalFiles" class="flexcol"></div>'+
-  notice('询价将发送以上描述，并上传列表内的素材生成临时公网链接（约 24 小时）。请先确认分享范围。询价后需单独确认生成。')+
-  check('allowUpload','同意本次发送上述提示词和列出的文件，用于本次询价和后续确认的请求')),
+  '<div id="sendNotice" class="notice"></div>'),
+  '<div class="grow cloudApproval">'+check('allowUpload','同意按清单外发并询价')+'<div id="cloudCheck" role="status"></div></div>'+
   btn('attach','续查已有任务','history')+btn('close','关闭')+btn('estimate','只询价','cloud','primary'),720,'cloud');
  updateModel();
 }
 function updateModel(){
  const model=val('cloudModel'),kind=val('cloudKind'),kling=model.startsWith('kling-');
+ const compatible=cloudDraft.kind===kind;
+ const previous=compatible?{seconds:$('#cloudSeconds')?.value,size:$('#cloudSize')?.value,ratio:$('#cloudRatio')?.value}:{};
+ const keepFiles=compatible&&referenceType(cloudDraft.model)===referenceType(model);
+ const cleared=!keepFiles&&cloudDraft.files?.length;
  let sizes=[''];
  if(kind==='video')sizes=kling?['480p','1080p']:model.includes('flash')?['480p','720p','1080p']:['720p','1080p','4k'];
  if(kind==='image'&&model!=='z-image-t2i')sizes=model==='seedream-v5-flash-i2i'?['1K','1.5K','2K']:model.startsWith('seedream-')?['1K','2K']:['1K','2K','4K'];
  const maxSeconds=kling?45:30;
  let h=kind==='video'?field('时长 / 秒',input('cloudSeconds',Math.max(4,Math.min(maxSeconds,Math.round(cur().frames/p.fps))),'number','min="4" max="'+maxSeconds+'"')):'';
  if(sizes[0])h+=field('分辨率',select('cloudSize',Object.fromEntries(sizes.map(m=>[m,m])),sizes.includes('720p')?'720p':sizes[0]));
- if(model.endsWith('t2v')||model.includes('-nb-'))h+=field('比例',select('cloudRatio',{'16:9':'16:9','9:16':'9:16','1:1':'1:1','4:3':'4:3','3:4':'3:4'},'16:9'));
+ if(model.endsWith('t2v')||model.includes('-nb-')){
+  const ratios=['16:9','9:16','1:1','4:3','3:4'];
+  const match=ratios.find(v=>{const [w,h]=v.split(':');return p.width*h===p.height*w});
+  h+=field('比例',select('cloudRatio',Object.fromEntries(ratios.map(v=>[v,v])),match||'16:9'));
+ }
  $('#parameters').innerHTML=h?`<div class="triple">${h}</div>`:'';
+ const changes=[];
+ if($('#cloudSeconds')&&previous.seconds!==undefined){
+  $('#cloudSeconds').value=previous.seconds;
+  if(num('cloudSeconds')>maxSeconds)changes.push('此模型最长 '+maxSeconds+' 秒，请调整时长');
+ }
+ if($('#cloudSize')&&previous.size){
+  if(sizes.includes(previous.size))$('#cloudSize').value=previous.size;
+  else changes.push('该模型不支持 '+previous.size+'，已改为 '+val('cloudSize'));
+ }
+ if($('#cloudRatio')&&previous.ratio)$('#cloudRatio').value=previous.ratio;
+ if(cleared)changes.push('新模型需要的素材类型不同，已移除外发清单中的 '+cleared+' 项，请重新选择');
+ if(changes.length)$('#parameters').insertAdjacentHTML('beforeend',muted(changes.join('。')));
+ const images=imageOnly(model),textOnly=/t2i$|t2v$|text-to-3d$/.test(model);
+ $('#cloudPrompt').disabled=images;
+ $('#cloudPrompt').closest('label').hidden=images;
+ $('#sendNotice').textContent=(images?'本模型只发送参考图，不发送文字描述。':textOnly?'本模型只发送当前文字描述和参数。':'本次发送上方描述和清单中的素材。')+
+  (textOnly?'':'上传素材会生成临时公网链接（约 24 小时）。')+'询价后需单独确认生成。';
  cloudDraft.kind=kind;cloudDraft.model=model;
- cloudDraft.files=[];cloudDraft.request=uid();
+ if(!keepFiles||!cloudDraft.files)cloudDraft.files=[];
+ cloudDraft.request=uid();
  $('#allowUpload').checked=false;renderFiles();
+}
+function cloudProblem(){
+ // Local feedback only. The Python service validates the payload and actual
+ // files again before upload, including format, dimensions and byte limits.
+ const m=cloudDraft.model,n=cloudDraft.files.length,text=val('cloudPrompt').trim();
+ const clock=$('#cloudSeconds');
+ if(clock&&(!clock.value||!clock.checkValidity()))return '请填 4 到 '+clock.max+' 之间的整数秒';
+ if(m.endsWith('-i2v')&&(n<1||n>2))return '需要 1 张首帧，尾帧可选';
+ if(m.endsWith('-multi')&&n!==1)return '请选择 1 段预演视频';
+ if(m.includes('multiview')&&(n<2||n>4))return '请按视角顺序选择 2–4 张图片';
+ if(m.endsWith('image-to-3d')){
+  const max=m.startsWith('hunyuan3d-')?8:1;
+  if(n<1||n>max)return max===1?'请选择 1 张图片':'请选择 1–8 张图片';
+ }
+ if(m.startsWith('seedream-')){
+  if(n<1||n>10)return '请选择 1–10 张参考图';
+  if(Array.from(text).length<5)return 'Seedream 需要至少 5 个字的描述';
+ }
+ if(m.includes('-nb-')&&n>14)return '参考图最多 14 张';
+ if(m.endsWith('text-to-3d')&&Array.from(text).length>1024)return '文生 3D 的描述最多 1024 个字';
+ if(!text&&!imageOnly(m)&&!(m.endsWith('-i2v')&&!m.startsWith('kling-')))return '请填写要发送的描述';
+ return '';
+}
+function syncEstimate(){
+ const status=$('#cloudCheck'),button=$('[data-act=estimate]');
+ if(!status||!button)return;
+ const reason=cloudProblem();
+ status.textContent=reason||'生成前需要再次确认费用';
+ status.classList.toggle('bad',!!reason);
+ button.disabled=!!reason||!checked('allowUpload');
+ button.title=reason||(button.disabled?'请先核对并勾选本次外发授权':'按清单询价，不提交生成');
 }
 function renderFiles(){
  const m=cloudDraft.model;
  const noFiles=m.endsWith('t2i')||m.endsWith('t2v')||m.endsWith('text-to-3d'),multi=m.endsWith('-multi');
  const purpose=multi?'仅 1 段预演视频':m.endsWith('-i2v')?'第 1 张是首帧，第 2 张是尾帧（可选）':m.includes('multiview')?'2–4 张参考图，依次为正、左、后、右':m.startsWith('hunyuan3d-')?'1–8 张参考图，依次为正、左、右、后、上、下、左前、右前。每张最多 10 MB':m.endsWith('image-to-3d')?'单张参考图':'按顺序添加参考图';
  const views=m.includes('multiview')||m.startsWith('hunyuan3d-')&&m.endsWith('image-to-3d');
- const buttons=(multi?small('useClip','本地预演'):small('useFrames',m.endsWith('-image-to-3d')?'参考画面':'首尾帧'))+
+ const buttons=(multi?small('useClip','本地预演'):small('useFrames',m.endsWith('-image-to-3d')?'参考画面':cur().frames===1?'用当前帧':'首尾帧'))+
   (views?small('useViews','本项目四向图'):'');
+ const slots=m.endsWith('-i2v')?['首帧','尾帧']:m.includes('multiview')?['正','左','后','右']:views?['正','左','右','后','上','下','左前','右前']:[];
  $('#externalFiles').innerHTML=noFiles?muted('该模型只发送文字，无参考文件。'):
  row('<b>外发清单 · '+cloudDraft.files.length+'</b><span class="grow"></span>'+buttons+small('external','选择本地文件'))+
- muted(purpose)+cloudDraft.files.map((x,i)=>row(tag(i+1,'rose')+`<span class="grow selectable">${esc(x.name)}</span>`+square('removeExternal','x','移除',i),'item')).join('');
- $('#allowUpload').checked=false;
+ muted(purpose)+cloudDraft.files.map((x,i)=>row(tag(slots[i]||i+1,'rose')+`<span class="grow selectable">${esc(x.name)}</span>`+
+  (i?square('refUp','up','前移参考文件',i):'')+(i+1<cloudDraft.files.length?square('refDown','down','后移参考文件',i):'')+
+  square('removeExternal','x','移除',i),'item')).join('');
+ $('#allowUpload').checked=false;syncEstimate();
+}
+function shiftReference(index,step){
+ const files=cloudDraft.files,i=Number(index),j=i+step;
+ if(!files[i]||!files[j])return;
+ [files[i],files[j]]=[files[j],files[i]];
+ renderFiles();
 }
 function summaryTask(r,button=true){
  const status=r.state==='complete'&&!r.output?'已生成 · 待下载':r.state==='pending'&&r.progress>0?'处理中 '+r.progress+'%':CLOUD_STATES[r.state]||r.state;
@@ -412,7 +491,7 @@ function taskDialog(r,afterQuote=false,budget){
  if(isQuote&&afterQuote){
   const d=cloudDraft,parts=[CLOUD_KINDS[d.kind],d.kind==='video'?d.seconds+' 秒':'',d.resolution,d.ratio].filter(Boolean);
   body+=muted(parts.join(' · ')+' · 外发文件 '+r.files+' 项 · 询价一小时内有效')+
-    (d.prompt?'<div class="selectable item" style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(d.prompt)+'</div>':'')+
+    (d.prompt&&!imageOnly(d.model)?'<div class="selectable item" style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(d.prompt)+'</div>':'')+
     d.files.map((x,i)=>muted((i+1)+' · '+x.name)).join('')+budgetLine(budget);
   buttons+=btn('reviseCloud','返回修改','edit');
  }
@@ -453,7 +532,13 @@ Object.assign(changeActions,{
  cloudModel:updateModel
 });
 Object.assign(actions,{
- cloud:()=>{cloudDraft={};cloudPanel()},
+ cloud:async()=>{
+  const active=beginPanelRead(),id=sid;
+  commitInput();await saveChain;
+  if(!active()||sid!==id)return;
+  if(saveFault)return actions.saveIssue();
+  cloudOrigin=cloudContext();cloudDraft={};cloudPanel()
+ },
  useViews:()=>{
   const order=cloudDraft.model.startsWith('hunyuan3d-')?['Front','Left','Right','Back']:['Front','Left','Back','Right'];
   const r=reports.find(r=>r.revision===p.revision&&r.state==='done'&&r.mode==='boards'&&
@@ -468,8 +553,8 @@ Object.assign(actions,{
  useFrames:()=>{
   const singleFrame=cloudDraft.model.endsWith('-image-to-3d');
   const pick=i=>poster(sid,i,'stills',!singleFrame,null,true);
-  const items=singleFrame?[pick(1)]:[pick(0),pick(2)];
-  if(items.some(x=>!x?.handle||x.handle.demo)||!singleFrame&&(items[0].path===items[1].path||items[0].handle.job!==items[1].handle.job))
+  const items=singleFrame?[pick(1)]:cur().frames===1?[pick(0)]:[pick(0),pick(2)];
+  if(items.some(x=>!x?.handle||x.handle.demo)||items.length===2&&(items[0].path===items[1].path||items[0].handle.job!==items[1].handle.job))
    throw Error('请先为 '+sid+' 拍摄当前修订 v'+p.revision+' 的分镜图。使用旧画面时请手动选择本地文件。');
   cloudDraft.files=items.map(x=>({name:x.name+' · '+x.path,...x.handle}));renderFiles()
  },
@@ -478,13 +563,20 @@ Object.assign(actions,{
   if(!x?.from||x.from.revision!==p.revision||!x.info.clip)throw Error('请在单镜选片中选中当前修订的预演，或手动选择本地视频');
   cloudDraft.files=[{job:x.from.job,sid,tag:'clip',name:x.name+' · '+x.info.clip}];renderFiles();
  },
- external:async()=>{for(const f of await pick('reference'))cloudDraft.files.push({...f,name:f.path});renderFiles()},
+ external:async()=>{
+  const active=beginPanelRead(),request=cloudDraft.request,files=await pick('reference');
+  if(!active()||request!==cloudDraft.request||!files.length)return;
+  for(const f of files)cloudDraft.files.push({...f,name:f.path});
+  renderFiles()
+ },
+ refUp:i=>shiftReference(i,-1),refDown:i=>shiftReference(i,1),
  removeExternal:i=>{cloudDraft.files.splice(i,1);renderFiles()},
  estimate:async()=>{
   if(!checked('allowUpload'))throw Error('请核对本次外发清单并授权');
+  const problem=cloudProblem();if(problem)throw Error(problem);
   const active=beginPanelRead(),draft=copy(cloudForm());
-  const payload={...draft,approved:true,ratio:draft.ratio||'16:9'};
-  $('#allowUpload').checked=false;
+  const payload={...draft,prompt:imageOnly(draft.model)?'':draft.prompt,approved:true,ratio:draft.ratio||'16:9'};
+  $('#allowUpload').checked=false;syncEstimate();
   const rec=await task('cloud_estimate','正在上传已选文件并询价…',payload,false);
   // A successful quote consumes its request id, even if its panel is dismissed.
   const next=uid();
@@ -498,10 +590,11 @@ Object.assign(actions,{
   taskDialog(rec,true,bill.budget);
  },
  reviseCloud:()=>{
+  if(cloudOrigin!==cloudContext())throw Error('项目或镜头已切换，请重新选择素材');
   const d=copy(cloudDraft);
   cloudPanel();
   for(const [id,k] of [['cloudSeconds','seconds'],['cloudSize','resolution'],['cloudRatio','ratio']]){
-   if($('#'+id)&&d[k])$('#'+id).value=d[k]
+  if($('#'+id)&&d[k]!=null)$('#'+id).value=d[k]
   }
   cloudDraft.files=d.files;renderFiles()
  },
@@ -518,12 +611,14 @@ Object.assign(actions,{
   const active=beginPanelRead();
   const bill=await call('cloud_ledger');
   if(!active())return;
+  if(currentModal==='cloud')cloudDraft=cloudForm();
+  const back=cloudOrigin===cloudContext()&&cloudDraft.kind?btn('reviseCloud','返回草稿','edit'):'';
   cloudHistory=bill.records;
   const line=(title,b)=>row('<b>'+title+'</b>'+tag('¥ '+b.cny,'rose')+muted(b.count+' 笔已结算 · '+b.pending+' 笔待核对'+(b.other?' · 其他币种 '+b.other+' 笔':'')+(b.conflicts?' · 回执冲突 '+b.conflicts+' 笔':'')),'item');
   const header=line('当前工程',bill.project)+line('本机资料库',bill.all)+budgetLine(bill.budget)+
     muted('仅汇总此资料库的图片、视频和模型任务。同一远端任务只计一次。其他币种、冲突回执和待核对金额不计入合计。完整账单请在平台核对。')+
     (bill.skipped?notice('有 '+bill.skipped+' 份记录无法读取，已保留原件。'):'');
-  modal('本机云任务记录','cloud',flex(header+(cloudHistory.map(x=>summaryTask(x)).join('')||empty('暂无历史任务。'))),btn('folder','结果目录','folder','light','@cloud')+btn('attach','续查任务','history')+btn('cloud','新候选','plus','primary'),760,'cloudHistory')
+  modal('本机云任务记录','cloud',flex(header+(cloudHistory.map(x=>summaryTask(x)).join('')||empty('暂无历史任务。'))),back+btn('folder','结果目录','folder','light','@cloud')+btn('attach','续查任务','history')+btn('cloud','新候选','plus','primary'),760,'cloudHistory')
  },
  cloudDetails:id=>taskDialog(cloudHistory.find(x=>x.request===id)),
  queryCloud:async request=>taskDialog(await task('cloud_query','正在核对远端状态并下载…',{request})),

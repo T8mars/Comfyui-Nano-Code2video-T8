@@ -181,11 +181,15 @@ def ratios(studio, monkeypatch):
             files.append(str(path))
         blend = base / "test.blend"
         blend.write_bytes(b"mock")
+        # Renderer's cache may contain an older GLB even without glb=True.
+        cached = base / "subject.glb"
+        cached.write_bytes(b"cached model")
         return {
             "id": sid,
             "indices": indices,
             "rgb": files,
             "blend": str(blend),
+            "glb": str(cached),
             "passes": [],
             "rendered": len(indices),
             "reused": 0,
@@ -219,8 +223,19 @@ def test_retry_keeps_finished_ratios_across_multiple_interruptions(ratios):
     assert len([r for r in svc.reports(final["project"]) if r["state"] == "done"]) == 3
 
 
+def test_retry_omits_unrequested_cached_glb(ratios):
+    svc, parent, _, _ = ratios
+    for cached in svc.home.root.glob("render*/subject.glb"):
+        cached.unlink()
+    retry = svc.enqueue({"retry": parent["id"]})
+    assert svc.produce(retry, lambda _: None)["batch"]["retained"] == 1
+
+
 @pytest.mark.parametrize(
-    "missing", ["board", "image", "source", "wrong_source", "params", "state", "zero", "blend"]
+    "missing", [
+        "board", "image", "source", "wrong_source", "params", "state", "zero", "blend",
+        "short_image", "damaged_board", "wrong_bytes", "swapped", "edited_blend",
+    ]
 )
 def test_retry_rebuilds_missing_or_wrong_exports(ratios, missing):
     svc, parent, dimensions, _ = ratios
@@ -243,6 +258,21 @@ def test_retry_rebuilds_missing_or_wrong_exports(ratios, missing):
         Path(report["board"]).unlink()
     elif missing == "zero":
         Path(shot["stills"][0]["path"]).write_bytes(b"")
+    elif missing == "short_image":
+        file = Path(shot["stills"][0]["path"])
+        file.write_bytes(file.read_bytes()[:35])
+    elif missing == "damaged_board":
+        file = Path(report["board"])
+        file.write_bytes(file.read_bytes()[:-20])
+    elif missing == "wrong_bytes":
+        file = Path(shot["stills"][0]["path"])
+        rgb = bytearray(file.read_bytes())
+        rgb[len(rgb) // 2] ^= 1
+        file.write_bytes(rgb)
+    elif missing == "swapped":
+        Path(shot["stills"][0]["path"]).write_bytes(Path(shot["stills"][1]["path"]).read_bytes())
+    elif missing == "edited_blend":
+        Path(shot["blend"]).write_bytes(b"manual edit")
     elif missing == "blend":
         Path(shot["blend"]).unlink()
     else:
@@ -251,6 +281,24 @@ def test_retry_rebuilds_missing_or_wrong_exports(ratios, missing):
     svc.produce(retry, lambda _: None)
     assert dimensions[0] == dimensions[2]
     assert len(dimensions) == 5 and parent["results"][0] not in retry["results"]
+    if missing == "edited_blend":
+        assert Path(shot["blend"]).read_bytes() == b"manual edit"
+
+
+@pytest.mark.parametrize("damage", ["none", "image", "board"])
+def test_old_retry_without_file_stamps(ratios, damage):
+    svc, parent, dimensions, _ = ratios
+    parent.pop("stamps", None)
+    write_json(svc.job_file(parent["id"]), parent)
+    root = svc.home.directory("exports") / parent["project"] / parent["results"][0]
+    report = read_json(root / "render.local.json")
+    if damage != "none":
+        file = Path(report["board"] if damage == "board" else report["shots"][0]["stills"][0]["path"])
+        file.write_bytes(file.read_bytes()[:-20])
+    retry = svc.enqueue({"retry": parent["id"]})
+    result = svc.produce(retry, lambda _: None)
+    assert result["batch"]["retained"] == (1 if damage == "none" else 0)
+    assert len(dimensions) == (4 if damage == "none" else 5)
 
 
 def test_retry_parent_write_failure_does_not_offer_two_retries(studio, monkeypatch):

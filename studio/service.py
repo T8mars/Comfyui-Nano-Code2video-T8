@@ -8,8 +8,8 @@ import json
 from pathlib import Path
 import threading
 
-from . import VERSION, updates
-from .jobs import check_record, check_report, previous_results, reusable_result
+from . import VERSION, motion, updates
+from .jobs import check_record, check_report, output_stamp, previous_results, reusable_result
 from nano_film import audio, media, director
 from nano_film.common import (
     Home,
@@ -738,6 +738,8 @@ class Studio:
             return conform_fps(p, d["fps"], d["timing"])
         if action == "camera_at":
             return camera_values(shot(p, d["sid"]), d["frame"])
+        if action == "motion_preview":
+            return motion.preview(shot(p, d["sid"]), d["frame"], check)
         if action == "camera_key":
             camera_key(shot(p, d["sid"]), d["frame"], d["values"])
             return validate(p)
@@ -867,6 +869,8 @@ class Studio:
             if parent:
                 job["resumed_from"] = parent["id"]
                 job["previous"] = previous_results(parent)
+                if isinstance(parent.get("stamps"), dict):
+                    job["stamps"] = dict(parent["stamps"])
             write_json(path, job)
             if parent:
                 try:
@@ -917,9 +921,16 @@ class Studio:
                 check()
                 progress(dict(stage="ratio", ratio=ratio, index=index + 1, num_ratios=len(ratios)))
                 project = resize(p, ratio)
-                result = reusable_result(home, project, opts, job.get("previous", {}).get(ratio), check)
+                expected = job.get("stamps", {}).get(ratio)
+                result = reusable_result(
+                    home, project, opts, job.get("previous", {}).get(ratio), check, expected
+                )
                 if result is None:
                     result = render_movie(home, project, **opts, web=True, progress=progress, check=check)
+                    if len(ratios) > 1:
+                        job.setdefault("stamps", {})[ratio] = output_stamp(
+                            result, check, glb=opts.get("glb")
+                        )
                     for name in ("rendered", "reused"):
                         batch[name] += result.get(name, 0)
                 else:

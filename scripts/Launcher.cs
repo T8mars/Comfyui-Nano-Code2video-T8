@@ -13,8 +13,8 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Nanolize Studio")]
 [assembly: AssemblyCompany("T8star-Aix")]
-[assembly: AssemblyVersion("1.3.3.0")]
-[assembly: AssemblyFileVersion("1.3.3.0")]
+[assembly: AssemblyVersion("1.3.4.0")]
+[assembly: AssemblyFileVersion("1.3.4.0")]
 
 internal static class Launcher
 {
@@ -102,8 +102,14 @@ internal static class Launcher
             + ";" + Environment.SystemDirectory + ";" + Environment.GetFolderPath(Environment.SpecialFolder.Windows);
         // Let Qt choose its compositor unless the first frame failed or diagnostics requested it.
         // These flags only affect the editor, not Blender's render device.
+        if (software) {
+            info.EnvironmentVariables["QT_QUICK_BACKEND"] = "software";
+            info.EnvironmentVariables["QT_OPENGL"] = "software";
+        }
         info.EnvironmentVariables["QTWEBENGINE_CHROMIUM_FLAGS"] =
-            (software ? "--disable-gpu " : "") + "--autoplay-policy=no-user-gesture-required";
+            (software ? "--disable-gpu --disable-gpu-compositing --disable-gpu-early-init " +
+                        "--disable-gpu-rasterization --disable-webgl --disable-accelerated-video-decode " +
+                        "--disable-accelerated-video-encode " : "") + "--autoplay-policy=no-user-gesture-required";
         return info;
     }
 

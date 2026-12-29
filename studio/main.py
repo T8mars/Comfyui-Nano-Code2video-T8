@@ -223,7 +223,9 @@ class Window(QMainWindow):
         self.svc=svc or Studio()
         self.setWindowTitle('Nanolize Studio  ·  T8star-Aix')
         self.setWindowIcon(QIcon(str(HERE/'mark.svg')))
-        self.setMinimumSize(930,615)
+        # The logical work area can be smaller than the layout at high DPI.
+        # Let the window fit first, then zoom only below the normal viewport.
+        self.setMinimumSize(744,492)
         available=QApplication.primaryScreen().availableGeometry()
         self.resize(min(1600,int(available.width()*.94)),min(1000,int(available.height()*.91)))
         self.profile=QWebEngineProfile(self)
@@ -250,6 +252,11 @@ class Window(QMainWindow):
         self.view.load(QUrl.fromLocalFile(str(HERE/'index.html')))
 
     def eventFilter(self,obj,ev):
+        if obj is self.view and ev.type()==QEvent.Type.Resize:
+            size=ev.size()
+            zoom=max(0.25,min(1.0,size.width()/930,size.height()/615))
+            if abs(self.page.zoomFactor()-zoom)>0.0001:
+                self.page.setZoomFactor(zoom)
         if ev.type() in (QEvent.Type.DragEnter,QEvent.Type.Drop,QEvent.Type.DragMove) and ev.mimeData().hasUrls():
             files=[u.toLocalFile() for u in ev.mimeData().urls() if u.isLocalFile() and not u.host()]
             if files:
@@ -280,6 +287,14 @@ def main():
         import tempfile
         from nano_film.common import Home
         from nano_film.media import probe
+        from .startup import ReadyWindow
+
+        class DiagnosticStudio(Studio):
+            def boot(self):
+                data=super().boot()
+                data["updates"]["auto"]=False
+                return data
+
         app=QApplication([sys.argv[0]])
         with tempfile.TemporaryDirectory(prefix='Nanolize-') as temp:
             home=Home(temp)
@@ -290,18 +305,26 @@ def main():
             if not source or home.tool('ffprobe',False):
                 info=probe(home,HERE/'media'/'aura.webm')
                 require(info['width']>0 and info['audio'],'内置样片读取失败')
-            win=Window(Studio(home))
+            win=Window(DiagnosticStudio(home))
             win.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
             win.show()
             timer=QTimer(win)
             def ok(v):
-                if v:
+                if v and timer.isActive() and ReadyWindow.painted(win.view):
                     timer.stop()
                     win.desk.close()
                     win.page.deleteLater()
                     QTimer.singleShot(150,lambda:app.exit(0))
-            timer.timeout.connect(lambda:win.page.runJavaScript(
-                'document.body?.dataset.ready==="yes" && document.querySelector("#a").videoWidth===960',ok))
+            # A successful JS callback can precede the first nonblank frame.
+            # Exercise the same controls a user needs to close the editor.
+            probe_js=ReadyWindow.probe+""" === "ready" && (() => {
+                const a = document.querySelector('#a');
+                const button = document.querySelector('#terminate');
+                const r = button.getBoundingClientRect();
+                return a.videoWidth === 960 && a.readyState >= 2 &&
+                    button.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2));
+            })()"""
+            timer.timeout.connect(lambda:win.page.runJavaScript(probe_js,ok))
             timer.start(350)
             QTimer.singleShot(150000,lambda:app.exit(2))
             return app.exec()

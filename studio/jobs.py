@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from hashlib import sha256
 from pathlib import Path
 
 from nano_film.common import Cancelled, inside, key, read_json
@@ -103,7 +104,73 @@ def previous_results(parent):
     }
 
 
-def reusable_result(home, project, opts, ident, check):
+def _output_files(doc, glb):
+    if doc["mode"] == "movie":
+        yield doc["video"]
+        for name in ("timeline.json", "quality.json"):
+            yield Path(doc["folder"]) / name
+    elif doc["mode"] in ("boards", "frame"):
+        yield doc["board"]
+    for item in doc["shots"]:
+        yield item["blend"]
+        if glb:
+            yield item["glb"]
+        if doc["mode"] == "movie":
+            yield item["clip"]
+        for image in item["stills"]:
+            yield image["path"]
+        for layer in item["passes"]:
+            for k in ("depth", "normal", "mask", "motion", "raw"):
+                yield layer[k]
+
+
+def _legacy_image(path):
+    # Older job records have no stamp. Pillow verifies PNG chunks, but JPEG
+    # verification alone accepts a truncated scan with no end marker.
+    from PIL import Image
+
+    try:
+        with Image.open(path) as image:
+            fmt = image.format
+            image.verify()
+        if fmt == "JPEG":
+            with path.open("rb") as data:
+                data.seek(-2, 2)
+                require(data.read() == b"\xff\xd9", "分镜表不完整")
+    except (SyntaxError, EOFError, Image.DecompressionBombError) as exc:
+        raise ValueError("导出图片损坏") from exc
+
+
+def output_stamp(doc, check, *, glb=False, root=None, legacy=False):
+    """One small record per ratio. Do not reread gigabytes of movie frames."""
+    folder = Path(doc["folder"])
+    stamp = sha256()
+    budget = 32 << 20
+    for value in _output_files(doc, glb):
+        check()
+        rel = Path(value).relative_to(folder)
+        # New results come directly from the producer. Recovered paths are
+        # untrusted and must resolve inside their original export directory.
+        path = inside(root, rel) if root is not None else Path(value)
+        stat = path.stat()
+        require(path.is_file() and stat.st_size > 0, "导出文件缺失")
+        if legacy and path.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
+            _legacy_image(path)
+        stamp.update(rel.as_posix().encode("utf-8") + b"\0")
+        stamp.update(f"{stat.st_size}:".encode())
+        if stat.st_size <= min(budget, 4 << 20):
+            with path.open("rb") as data:
+                payload = data.read(stat.st_size + 1)
+            require(len(payload) == stat.st_size, "导出文件正在改变")
+            stamp.update(sha256(payload).digest())
+            budget -= stat.st_size
+        else:
+            stamp.update(str(stat.st_mtime_ns).encode())
+        stamp.update(b"\0")
+    return stamp.hexdigest()
+
+
+def reusable_result(home, project, opts, ident, check, expected=None):
     """Return the full manifest only for this exact revision, framing and output set."""
     if not ident:
         return None
@@ -126,17 +193,9 @@ def reusable_result(home, project, opts, ident, check):
         if params != doc["params"] or len(selection["shots"]) != len(doc["shots"]):
             return None
 
-        def present(value):
-            check()
-            path = inside(root, Path(value).relative_to(doc["folder"]))
-            require(path.is_file() and path.stat().st_size > 0, "导出文件缺失")
-
         if mode == "movie":
-            present(doc["video"])
             for filename in ("timeline.json", "quality.json"):
-                read_json(root / filename)
-        elif mode in ("boards", "frame"):
-            present(doc["board"])
+                read_json(inside(root, filename))
         for shot, item in zip(selection["shots"], doc["shots"]):
             start, end = opts.get("section") or (0, shot["frames"])
             if (
@@ -145,11 +204,8 @@ def reusable_result(home, project, opts, ident, check):
                 or item["length"] != shot["frames"]
             ):
                 return None
-            present(item["blend"])
-            if opts.get("glb"):
-                present(item["glb"])
-            if mode == "movie":
-                present(item["clip"])
+            if opts.get("glb") and not item.get("glb"):
+                return None
             frames = (
                 list(range(start, end))
                 if mode == "movie"
@@ -176,11 +232,9 @@ def reusable_result(home, project, opts, ident, check):
                 entry["index"] for entry in item["passes"]
             ] != layers:
                 return None
-            for image in item["stills"]:
-                present(image["path"])
-            for layer in item["passes"]:
-                for k in ("depth", "normal", "mask", "motion", "raw"):
-                    present(layer[k])
+        stamp = output_stamp(doc, check, glb=opts.get("glb"), root=root, legacy=expected is None)
+        if expected is not None and stamp != expected:
+            return None
         return doc
     except Cancelled:
         raise

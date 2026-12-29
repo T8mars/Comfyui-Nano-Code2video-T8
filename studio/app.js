@@ -109,6 +109,9 @@ const isLocked=k=>cur().locks.includes(k);
 const preset=()=>({headphones:'product',sculpture:'music',gallery:'walk',primitives:'blank'}[p.scene.preset]||'blank');
 const stamp=(q=p)=>JSON.stringify([q.id,q.audio,q.audio_offset,total(q),q.fps]);
 function toast(msg,bad=false){
+ // Keep notices short-lived and leave the timeline beneath them clickable.
+ if(!bad)$$('#toasts .toast:not(.error)').forEach(el=>el.remove());
+ else $$('#toasts .toast.error').filter(el=>el.textContent===String(msg)).forEach(el=>el.remove());
  const node=document.createElement('div');node.className='toast'+(bad?' error':'');node.textContent=String(msg);
  $('#toasts').append(node);node.onclick=()=>node.remove();setTimeout(()=>node.remove(),bad?8500:3300);
 }
@@ -131,6 +134,7 @@ function overlayTarget(){
  for(const id of ['#busy','#toasts'])target.append($(id));
 }
 function modal(title,icon,html,buttons='',width=600,id=''){
+ if(currentModal==='motion')delete modalContext.motion;
  modalEpoch++;dialog.removeAttribute('aria-busy');
  $$('#modalBody video,#modalBody audio').forEach(m=>m.pause());
  if(currentModal==='settings'&&id!=='settings')credentials={};
@@ -142,6 +146,7 @@ function modal(title,icon,html,buttons='',width=600,id=''){
  if(!dialog.open)dialog.showModal();overlayTarget();
 }
 function closeModal(){
+ if(currentModal==='motion')delete modalContext.motion;
  modalEpoch++;dialog.removeAttribute('aria-busy');
  $$('#modalBody video,#modalBody audio').forEach(m=>m.pause());
  if(currentModal==='settings'){
@@ -192,13 +197,28 @@ function saved(text='已保存',error=false){
 function markPending(){
  return rpc('dirty',{value:!!(typingField||saving||saveFault?.draft)});
 }
+function rejectedField(id,slot,message){
+ // Keep failed validation in the same order as disk writes. A previous slow
+ // save must not turn an invalid edit into an apparently successful render.
+ if(p.id!==id||saveFault?.draft)return;
+ clearRejected();
+ saveFault={project:id,revision:p.revision,slot,message};
+ saved();
+}
+function clearRejected(){
+ if(!saveFault?.slot)return;
+ const msg=saveFault.message;
+ $$('#toasts .toast.error').filter(el=>el.textContent===msg||el.textContent===msg+' 已保留原值。').forEach(el=>el.remove());
+ saveFault=null;
+}
 function submitField(el){
  if(typingField===el)typingField=null;
  if(!el.isConnected||el.disabled){markPending();return}
  if(!el.checkValidity()){
-  const value=el.validationMessage||'请填写有效的数值';
+  const id=p.id,slot=fieldSlot(el),message=fieldMessage(el,el.validationMessage||'请填写有效的数值');
   el.value=el.defaultValue;
-  saved();markPending();fail(Error(value+' 已保留原值。'));return;
+  markPending();fail(Error(message+' 已保留原值。'));
+  return serial(()=>rejectedField(id,slot,message));
  }
  return handleField(el);
 }
@@ -221,7 +241,7 @@ function accept(q,{rememberUndo=true,selectID='',seek=false,reset=false}={}){
  // A manual choice of an earlier render belongs to that edit only.
  if(p&&(p.id!==q.id||p.revision!==q.revision))selectedRender='';
  p=q;
- if(reset||saveFault?.project===q.id&&saveFault.revision!==q.revision)saveFault=null;
+ if(reset||saveFault?.project===q.id&&saveFault.revision!==q.revision){clearRejected();saveFault=null}
  if(selectID)sid=selectID;
  if(!which(sid))sid=p.shots[0].id;
  frame=start()+clamp(seek?0:offset,0,cur().frames-1);
@@ -244,7 +264,10 @@ function edit(fn,opts={}){
    const q=copy(base),s=q.shots.find(x=>x.id===chosen);
    if(opts.inline&&!s)throw Error('草稿中没有这个镜头，请先处理顶部未保存的修改');
    changed=await fn(q,s)||q;
-   if(JSON.stringify(changed)===JSON.stringify(base))return;
+   if(JSON.stringify(changed)===JSON.stringify(base)){
+    if(opts.slot&&saveFault?.slot===opts.slot)clearRejected();
+    return;
+   }
    if(fault){
     const draft=await call('validateDraft',{data:changed});
     if(fault!==saveFault||p.id!==id)throw Error('草稿已切换，修改未提交');
@@ -255,7 +278,7 @@ function edit(fn,opts={}){
    }
    const result=await rpc('save',{data:changed});
    if(p.id!==id)return;
-   saveFault=null;
+   clearRejected();saveFault=null;
    if(opts.analysis)applyWave(opts.analysis,stamp(result));
    accept(result,opts);
    if(opts.msg)toast(opts.msg);
@@ -264,6 +287,9 @@ function edit(fn,opts={}){
     const message=e.message||String(e);
     const draft=changed&&e.retryable?changed:null;
     saveFault={project:id,revision:p.revision,message,draft};
+   }else if(opts.slot){
+    e.message=fieldMessage(opts.field,e.message||String(e));
+    rejectedField(id,opts.slot,e.message);
    }
    drawAll();throw e
   }finally{saving--;saved(saving?'保存中':'已保存');if(!saving)markPending()}
@@ -299,7 +325,28 @@ async function readReports(){
 async function refreshReports(){
  if(await readReports())drawAll()
 }
+// A blur can finish saving between pointerdown and click. Replacing the pressed
+// control would make Chromium drop that click. Keep it alive through release.
+let pressedControl=null,paintPending=false;
+function holdPaint(){
+ if(!pressedControl?.node.isConnected)return false;
+ paintPending=true;
+ return true;
+}
+function releaseControl(e){
+ const press=pressedControl;
+ if(!press||e?.pointerId!=null&&e.pointerId!==press.pointer)return;
+ if(e?.type==='pointerup'){
+  // No click follows a release outside the original target.
+  setTimeout(()=>{if(pressedControl===press)releaseControl()},0);
+  return;
+ }
+ pressedControl=null;
+ if(paintPending)setTimeout(()=>{if(paintPending&&!pressedControl)drawAll()},0);
+}
 function drawAll(){
+ if(holdPaint())return;
+ paintPending=false;
  $('#name').textContent=p.name;$('#name').title=p.name+' · v'+p.revision;
  $('#ratio').textContent=p.width+' × '+p.height;
  $('#tlInfo').textContent=total()+' 帧  ·  '+p.fps+' fps  ·  '+seconds(total());
@@ -370,6 +417,15 @@ function pinIndex(choices,key,fallback){
  const value=pins[sid]?.[key];
  const index=typeof value==='number'?value:choices.findIndex(x=>clipKey(x)===value);
  return index>=0&&index<choices.length?index:fallback;
+}
+function changePreview(side,index){
+ const choice=resolveChoice(viewerChoices,index),other=side==='a'?'b':'a';
+ if(view==='compare'&&pins[sid]?.[other]===clipKey(choice)){
+  // Selecting the opposite clip swaps sides, keeping both versions visible.
+  const prev=viewerChoices[pinIndex(viewerChoices,side,side==='a'?0:1)];
+  if(prev)pinChoice(other,prev);
+ }
+ pinChoice(side,choice);drawViewer();
 }
 function resolveChoice(list,i){
  const x=list?.[Number(i)];
@@ -498,7 +554,8 @@ function drawViewer(){
  alt.hidden=true;alt.innerHTML='';$('#stageB').hidden=true;$('#players').classList.remove('blend');
  if(compare){
    const ai=pinIndex(choices,'a',0);
-   const bi=pinIndex(choices,'b',ai===0?1:0);
+   const wanted=pinIndex(choices,'b',ai===0?1:0);
+   const bi=wanted===ai?(ai===0?1:0):wanted;
    source=choices[ai];
    if(choices.length>=2){
     pinChoice('a',source);pinChoice('b',choices[bi]);
@@ -751,7 +808,17 @@ async function render(options){
   await barrier;
   if(intent.stopping)return;
   if(owner!==workspaceGeneration)throw Error('已经切换工程，请重新选择任务');
-  if(saveFault)throw Error('请先点击顶部「未保存」检查最近一次修改');
+  if(saveFault){
+   if(!dialog.open&&source===modalEpoch)return actions.saveIssue();
+   throw Error('修改未保存，未加入队列。请先点击顶部「未保存」检查最近一次修改');
+  }
+  // The just-committed edit may have shortened the requested shot. Preserve
+  // the captured target even if the user has since selected another shot.
+  if(options.mode==='frame'){
+   const target=which(options.ids[0]);
+   if(!target)throw Error('原镜头已移除，请重新选择');
+   options.frame=clamp(options.frame,0,target.frames-1);
+  }
   const signature=JSON.stringify([ref(),options]);
   if(localJobs().some(x=>x.signature===signature&&!x.stopping)){toast('同一任务已在队列中');return}
   const origin=sid===shot&&view===mode&&frame===at&&source===modalEpoch?previewPosition():null;
@@ -820,6 +887,18 @@ function reorder(id,target){
 function bind(){
  $$('[data-icon]').forEach(el=>el.outerHTML=ic(el.dataset.icon));
  bindPlayer();
+ document.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  const node=e.target.closest('[data-act],summary,label.check');
+  if(node?.closest('#left,#right,#viewTabs,#alternates,#markers')){
+   pressedControl={node,pointer:e.pointerId};
+  }
+ },true);
+ document.addEventListener('pointerup',releaseControl,true);
+ document.addEventListener('click',releaseControl,true);
+ document.addEventListener('pointercancel',releaseControl,true);
+ document.addEventListener('dragend',releaseControl,true);
+ window.addEventListener('blur',releaseControl);
  document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');
   if(!b||b.disabled)return;
@@ -829,7 +908,7 @@ function bind(){
    if(e.target.type==='checkbox')syncReviewFile(b,e.target);
    return;
   }
-  if(['comment','gotoNote','beat','frame','boards','boardsAll','prev','next','export','options','takes','director','cloud','visualKey','jumpKey','match','range','jump','choose'].includes(name))pauseAtFrame();
+  if(['comment','gotoNote','beat','frame','boards','boardsAll','prev','next','export','options','takes','director','cloud','visualKey','jumpKey','match','range','jump','choose','motion'].includes(name))pauseAtFrame();
   Promise.resolve().then(()=>fn(b.dataset.v||'',b)).catch(fail);
  });
  document.addEventListener('change',e=>{
@@ -858,6 +937,7 @@ function bind(){
   }
   if(e.target.matches('#brief,#directorModel')&&$('#allowChat'))$('#allowChat').checked=false;
   if(e.target.matches('#cloudPrompt,#parameters input,#parameters select')&&$('#allowUpload'))$('#allowUpload').checked=false;
+  if(e.target.matches('#cloudPrompt,#parameters input,#parameters select,#allowUpload'))syncEstimate();
   if(e.target.matches('#cap,#floating')&&$('#paid'))$('#paid').checked=false;
   if(e.target.matches('#cap,#floating,#paid'))syncPaid();
   if(e.target.id==='opacity'){
@@ -906,9 +986,14 @@ Object.assign(actions,{
   if(!saveFault)return;
   const f=saveFault;
   modal('修改未保存','help',flex(notice(f.message)+muted(f.draft?'本机草稿保留了 '+(f.count||1)+' 次修改。可以重试或另存为独立副本，原工程保持最新修订。':'本次输入未生效，当前显示的是上一次成功保存的内容。')),
-    btn('close','返回')+(f.draft?btn('discardDraft','放弃修改并刷新')+btn('retryDraft','重试')+btn('forkDraft','另存为副本','copy','primary'):btn('dismissFault','知道了','check','primary')),530)
+    (f.draft?btn('close','返回')+btn('discardDraft','放弃修改并刷新')+btn('retryDraft','重试')+btn('forkDraft','另存为副本','copy','primary'):btn('fixField','返回修改')+btn('dismissFault','保留原值','check','primary')),530)
  },
- dismissFault:()=>{if(!saveFault?.draft){saveFault=null;saved();closeModal()}},
+ fixField:()=>{
+  const slot=saveFault?.slot;closeModal();
+  const input=$$('#inspector [data-field]:enabled').find(el=>fieldSlot(el)===slot);
+  if(input){input.focus();input.select?.()}
+ },
+ dismissFault:()=>{if(!saveFault?.draft){clearRejected();saved();closeModal()}},
  discardDraft:()=>confirmAction('放弃这次未保存的修改','将从本机重新载入已保存的修订。',async()=>{
    const r=await call('open');saveFault=null;rpc('dirty',{value:false});activate(r)
  },'放弃并刷新'),
@@ -960,8 +1045,8 @@ Object.assign(actions,{
 });
 Object.assign(changeActions,{
  boardLayer:v=>{boardLayer=v;drawViewer()},
- compareA:v=>{pinChoice('a',resolveChoice(viewerChoices,v));drawViewer()},
- compareB:v=>{pinChoice('b',resolveChoice(viewerChoices,v));drawViewer()}
+ compareA:v=>changePreview('a',v),
+ compareB:v=>changePreview('b',v)
 });
 function init(){
  bind();

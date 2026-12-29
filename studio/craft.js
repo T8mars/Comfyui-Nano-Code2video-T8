@@ -182,10 +182,7 @@ Object.assign(actions,{
  clearSpan:()=>{cancelSpanLoop();span=null;updateSpan();closeModal()},
  spanWatch:()=>{acceptSpan();playSpan()},
  spanRender:()=>{acceptSpan();return render({mode:'movie',quality:'draft',ids:[sid],section:[span.first,span.end]})},
- spanExport:()=>{
-  acceptSpan();exportPanel(false);
-  $('#outScope').value='section';$('#outFirst').value=span.first;$('#outLast').value=span.end;outVisibility();
- },
+ spanExport:()=>{acceptSpan();return exportPanel(false,[span.first,span.end])},
 });
 
 const matchLabels={camera:'相机与关键帧',light:'灯光',object:'主体动作',titles:'落版文字与位置'};
