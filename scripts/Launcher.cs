@@ -11,15 +11,15 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("Nanolize Studio")]
+[assembly: AssemblyTitle("Nano-Code2video Studio")]
 [assembly: AssemblyCompany("T8star-Aix")]
-[assembly: AssemblyVersion("1.3.4.0")]
-[assembly: AssemblyFileVersion("1.3.4.0")]
+[assembly: AssemblyVersion("1.3.5.0")]
+[assembly: AssemblyFileVersion("1.3.5.0")]
 
 internal static class Launcher
 {
     internal static readonly string Root = AppDomain.CurrentDomain.BaseDirectory;
-    internal const string Title = "Nanolize Studio";
+    internal const string Title = "Nano-Code2video Studio";
     private static bool Complete(string directory, params string[] files)
     {
         foreach (string name in files) {
@@ -62,9 +62,30 @@ internal static class Launcher
             "tools/llama/llama-completion.exe", "tools/llama/llama.dll", "tools/llama/ggml.dll",
             "tools/llama/ggml-base.dll");
     }
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern uint GetFinalPathNameByHandle(
+        Microsoft.Win32.SafeHandles.SafeFileHandle file, StringBuilder path, uint length, uint flags);
+
     private static string InstanceName()
     {
         string path = Path.GetFullPath(Root).TrimEnd('\\').ToUpperInvariant();
+        // An old install path may be a directory junction after a rename. Both
+        // entry points must activate and stop the same instance and library.
+        try {
+            using (var file = File.Open(Assembly.GetExecutingAssembly().Location, FileMode.Open,
+                                         FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) {
+                var final = new StringBuilder(32768);
+                uint count = GetFinalPathNameByHandle(file.SafeFileHandle, final, (uint)final.Capacity, 0);
+                if (count > 0 && count < final.Capacity) {
+                    string p = final.ToString();
+                    if (p.StartsWith(@"\\?\UNC\", StringComparison.OrdinalIgnoreCase)) p = @"\\" + p.Substring(8);
+                    else if (p.StartsWith(@"\\?\", StringComparison.Ordinal)) p = p.Substring(4);
+                    path = Path.GetDirectoryName(p).TrimEnd('\\').ToUpperInvariant();
+                }
+            }
+        } catch (IOException) { }
+          catch (UnauthorizedAccessException) { }
+        // Preserve the mutex namespace shared with pre-rename launchers.
         using (var hash = SHA256.Create())
             return @"Local\T8.Nanolize." + BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(path))).Replace("-", "");
     }
@@ -194,7 +215,7 @@ internal static class Launcher
                             Title, MessageBoxButtons.YesNo, MessageBoxIcon.Information) != DialogResult.Yes) return 0;
                         AllocConsole();
                         try {
-                            Console.Title = "Nanolize Studio  /  Installing Python 3.12.10 ...";
+                            Console.Title = "Nano-Code2video Studio  /  Installing Python 3.12.10 ...";
                             Install();
                         } finally { FreeConsole(); }
                     }
@@ -254,15 +275,15 @@ internal sealed class Startup : Form
         MaximizeBox = false;
         StartPosition = FormStartPosition.CenterScreen;
         ClientSize = new Size(478, 238);
-        var brand = new Label { Text = "Nanolize Studio", Font = new Font("Segoe UI", 18F, FontStyle.Bold),
+        var brand = new Label { Text = Launcher.Title, Font = new Font("Segoe UI", 16F, FontStyle.Bold),
             ForeColor = Color.FromArgb(43, 49, 76), TextAlign = ContentAlignment.MiddleLeft };
         var badge = new PictureBox { Image = new Icon(Icon, 48, 48).ToBitmap(), SizeMode = PictureBoxSizeMode.Zoom };
-        var version = new Label { Text = "T8STAR-AIX    /    STUDIO", Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+        var version = new Label { Text = "T8STAR-AIX", Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
             TextAlign = ContentAlignment.MiddleRight, ForeColor = Color.FromArgb(198, 54, 104) };
         var banner = new Panel { BackColor = Color.FromArgb(255, 243, 248) };
         banner.SetBounds(0,0,478,76);
         banner.Controls.AddRange(new Control[] { badge, brand, version });
-        badge.SetBounds(24,16,44,44); brand.SetBounds(79,13,220,50); version.SetBounds(294,22,160,32);
+        badge.SetBounds(24,16,44,44); brand.SetBounds(79,13,284,50); version.SetBounds(365,22,89,32);
         status.Font = new Font(Font, FontStyle.Bold);
         status.TextAlign = ContentAlignment.MiddleLeft;
         status.SetBounds(24,88,357,25);
@@ -348,7 +369,7 @@ internal sealed class Startup : Form
             if (String.IsNullOrEmpty(home)) home = Path.Combine(Launcher.Root, "Library");
             string dir = Path.Combine(home, "logs");
             if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
-            File.WriteAllText(Path.Combine(dir, "studio-start.log"), "Nanolize Studio\r\n" + trace.ToString());
+            File.WriteAllText(Path.Combine(dir, "studio-start.log"), "Nano-Code2video Studio\r\n" + trace.ToString());
         }
         catch (Exception) { /* A diagnostics location must never block startup. */ }
     }

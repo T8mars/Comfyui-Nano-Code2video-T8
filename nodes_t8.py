@@ -56,23 +56,23 @@ from .nano_film.cloud import Cloud, MODELS, Chat
 PROJECT = io.Custom("NANOFILM_PROJECT")
 PROPOSAL = io.Custom("NANOFILM_PROPOSAL")
 QUOTE = io.Custom("NANOFILM_QUOTE")
-CATEGORY = "T8/Nanolize"
+CATEGORY = "T8/Nano-Code2video"
 FOLDER = Path(__file__).resolve().parent
 
 
 def local():
     roots = []
-    for cat in ("nanolize", "llm", "gguf", "text_encoders"):
+    for cat in ("nano-code2video", "nanolize", "llm", "gguf", "text_encoders"):
         if cat in folder_paths.folder_names_and_paths:
             roots.extend(folder_paths.get_folder_paths(cat))
-    roots.extend([Path(folder_paths.models_dir) / "nanolize", Path(folder_paths.models_dir) / "llm"])
+    roots.extend(Path(folder_paths.models_dir) / name for name in ("nano-code2video", "nanolize", "llm"))
     h = Home(
         os.environ.get("NANOFILM_NODE_HOME") or FOLDER / "Library",
         base=FOLDER,
         extra_assets=[folder_paths.get_input_directory()],
         extra_models=roots,
     )
-    h.config.setdefault("exports", str(Path(folder_paths.get_output_directory()).resolve() / "Nanolize"))
+    h.config.setdefault("exports", str(Path(folder_paths.get_output_directory()).resolve() / "Nano-Code2video"))
     return h
 
 
@@ -113,7 +113,7 @@ def strout(label):
 def node(name, title, inputs, outputs, about="", end=False):
     return io.Schema(
         node_id="T8Nano" + name,
-        display_name="Nanolize · " + title,
+        display_name="Nano-Code2video · " + title,
         category=CATEGORY,
         inputs=inputs,
         outputs=outputs,

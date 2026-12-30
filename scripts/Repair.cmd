@@ -2,7 +2,7 @@
 setlocal DisableDelayedExpansion
 pushd "%~dp0" || goto error
 chcp 65001 >nul
-echo Nanolize Studio / Runtime repair
+echo Nano-Code2video Studio / Runtime repair
 if exist ".\docs\repair.txt" type ".\docs\repair.txt"
 echo Close Studio first. Repair may download missing components.
 echo Projects and models stay in place. Old folders are backed up in .setup.
@@ -12,13 +12,13 @@ if errorlevel 2 goto done
 if errorlevel 1 goto repair
 goto done
 :repair
-if not exist ".\Nanolize Studio.exe" goto error
+if not exist ".\Nano-Code2video Studio.exe" goto error
 echo Checking the installation. This may take several minutes.
-start "" /wait ".\Nanolize Studio.exe" --install-only
+start "" /wait ".\Nano-Code2video Studio.exe" --install-only
 if errorlevel 3 goto error
 if errorlevel 2 goto running
 if errorlevel 1 goto error
-echo Runtime ready. Double-click Nanolize Studio.exe to start.
+echo Runtime ready. Double-click Nano-Code2video Studio.exe to start.
 pause
 :done
 popd

@@ -30,7 +30,7 @@ def launcher(path):
 
 def entries(exe):
     files = {
-        "Nanolize Studio.exe": exe,
+        "Nano-Code2video Studio.exe": exe,
         "README.md": SCRIPTS / "README.windows.md",
         "启动工作台.cmd": SCRIPTS / "Launch.cmd",
         "一键启动.bat": SCRIPTS / "Launch.cmd",
@@ -47,11 +47,13 @@ def entries(exe):
     for name in ("agent.py", "start.py"):
         files["app/" + name] = ROOT / name
     tracked = subprocess.check_output(["git", "ls-files", "-z", "--", "nano_film", "studio", "example_workflows",
-                                      "examples/api"], cwd=ROOT).decode("utf8").split("\0")
+                                      "examples/api", "docs/showcase"], cwd=ROOT).decode("utf8").split("\0")
     for path in filter(None, tracked):
         if re.fullmatch(r"(?:nano_film|studio)/[\w.-]+\.(?:py|js|css|html|svg)|studio/media/[\w.-]+\.(?:webp|webm|json|jpg)", path):
             files["app/" + path] = ROOT / path
         elif re.fullmatch(r"(?:example_workflows|examples/api)/[\w.-]+\.json", path):
+            files[path] = ROOT / path
+        elif re.fullmatch(r"docs/showcase/[\w.-]+\.(?:gif|png|mp4|srt|nfilm)", path):
             files[path] = ROOT / path
     return files
 
@@ -61,7 +63,7 @@ def build(output):
     name = package(VERSION)
     archive = output / (name + ".zip")
     with tempfile.TemporaryDirectory(dir=output) as stage:
-        exe = Path(stage) / "Nanolize Studio.exe"
+        exe = Path(stage) / "Nano-Code2video Studio.exe"
         launcher(exe)
         files = entries(exe)
         assert {"app/studio/updates.py", "app/studio/startup.py", "app/studio/dispatch.py", "app/studio/jobs.py",
@@ -75,12 +77,12 @@ def build(output):
                     raise ValueError(rel)
                 data = src.read_bytes()
                 if rel == "docs/handbook.html":
-                    data = data.replace(b'href="../studio/media/', b'href="../app/studio/media/')
+                    data = data.replace(b'"../studio/media/', b'"../app/studio/media/')
                 ext = Path(rel).suffix.lower()
                 if ext in (".cmd", ".bat"):
                     data = data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
-                if ext not in (".webp", ".webm", ".exe", ".nfilm", ".jpg"):
-                    if re.search(rb"(?i)\bsk-[a-z0-9_-]{16,}|[a-z]:[/\\](?:nanolize|users|codex-record)[/\\]|x-amz-signature=.{10,}", data):
+                if ext not in (".webp", ".webm", ".exe", ".nfilm", ".jpg", ".png", ".gif", ".mp4"):
+                    if re.search(rb"(?i)\bsk-[a-z0-9_-]{16,}|[a-z]:[/\\](?:nanolize|nano-code2video(?:-t8)?|users|codex-record)[/\\]|x-amz-signature=.{10,}", data):
                         raise ValueError("Sensitive file: " + rel)
                 manifest.append(hashlib.sha256(data).hexdigest() + "  " + rel + "\n")
                 z.writestr(name + "/" + rel, data)

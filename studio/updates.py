@@ -15,9 +15,11 @@ import zipfile
 
 from . import VERSION
 
-REPO = "T8mars/Comfyui-Nanolize-T8"
+REPO = "T8mars/Comfyui-Nano-Code2video-T8"
 RELEASES = f"https://github.com/{REPO}/releases"
-API = f"https://api.github.com/repos/{REPO}/releases?per_page=30"
+# The release feed follows the repository's identity even if its name changes.
+REPO_ID = 1512768470
+API = f"https://api.github.com/repositories/{REPO_ID}/releases?per_page=30"
 LINKS = {
     "B站": "https://space.bilibili.com/385085361",
     "YouTube": "https://www.youtube.com/@T8star-Aix/",
@@ -26,7 +28,7 @@ LINKS = {
     "在线 AI 应用": "https://www.runninghub.ai/zh-cn/user-center/1907375370302308353/userPost?inviteCode=rh-v1121",
     "ComfyUI 整合包": "https://pan.quark.cn/s/264edb7e36bd",
     "Hugging Face": "https://huggingface.co/t8star",
-    "模型下载": "https://huggingface.co/t8star/Nanolize-Comfy",
+    "模型下载": "https://huggingface.co/t8star/Nano-Code2video-Comfy",
     "GitHub Releases": RELEASES,
 }
 MAX_BYTES = 96 * 1024 * 1024
@@ -40,8 +42,8 @@ def version_key(value):
 
 
 def package(version):
-    version_key(version)
-    return f"Nanolize-Studio-T8-v{version}-Windows-x64"
+    product = "Nanolize" if version_key(version) <= (1, 3, 4) else "Nano-Code2video"
+    return f"{product}-Studio-T8-v{version}-Windows-x64"
 
 
 def _read(path):
@@ -76,7 +78,9 @@ def _preferences(path):
 
 def status(base):
     folder = base / ".updates"
-    portable = (base / "app/studio/updates.py").is_file() and (base / "Nanolize Studio.exe").is_file()
+    portable = (base / "app/studio/updates.py").is_file() and any(
+        (base / name).is_file() for name in ("Nano-Code2video Studio.exe", "Nanolize Studio.exe")
+    )
     prefs = _preferences(folder / "settings.json") if portable else {}
     pending = _read(folder / "pending.json").get("version") if portable else None
     return dict(version=VERSION, portable=portable, auto=prefs.get("auto") is True,
@@ -86,7 +90,7 @@ def status(base):
 
 
 def _open(url):
-    request = urllib.request.Request(url, headers={"User-Agent": "Nanolize-Studio/" + VERSION})
+    request = urllib.request.Request(url, headers={"User-Agent": "Nano-Code2video-Studio/" + VERSION})
     response = urllib.request.urlopen(request, timeout=12)
     if not re.match(r"https://(?:api\.github\.com|github\.com|release-assets\.githubusercontent\.com|objects\.githubusercontent\.com)/", response.url):
         response.close()
@@ -101,14 +105,24 @@ def latest():
         raise ValueError("GitHub 版本列表不可用")
     choices = {}
     for release in releases:
+        if not isinstance(release, dict) or not isinstance(release.get("assets"), list):
+            continue
         tag = release.get("tag_name", "")
-        if release.get("draft") or release.get("prerelease") or not re.fullmatch(r"studio-v[0-9]+\.[0-9]+\.[0-9]+", tag):
+        if (release.get("draft") or release.get("prerelease") or not isinstance(tag, str)
+                or not re.fullmatch(r"studio-v[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}", tag)):
             continue
         v = tag.removeprefix("studio-v")
         filename = package(v) + ".zip"
-        url = RELEASES + "/download/" + tag + "/" + filename
-        for asset in release.get("assets", []):
-            if asset.get("name") == filename and asset.get("browser_download_url") == url:
+        # Only trust canonical release pages returned by the pinned feed. Check the
+        # download against that exact owner, repository, tag and archive name.
+        page = release.get("html_url", RELEASES + "/tag/" + tag)
+        if not isinstance(page, str) or not re.fullmatch(
+            r"https://github\.com/T8mars/[A-Za-z0-9][A-Za-z0-9._-]*/releases/tag/" + re.escape(tag), page
+        ):
+            continue
+        url = page.removesuffix("/tag/" + tag) + "/download/" + tag + "/" + filename
+        for asset in release["assets"]:
+            if isinstance(asset, dict) and asset.get("name") == filename and asset.get("browser_download_url") == url:
                 choices[v] = dict(version=v, url=url, sha=asset.get("digest") or "", size=asset.get("size"))
     if not choices:
         raise ValueError("暂未找到 Studio Windows 正式版")

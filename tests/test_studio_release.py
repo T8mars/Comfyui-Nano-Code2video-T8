@@ -15,6 +15,39 @@ from nano_film.production import validate_request
 from nano_film.render import preview_indices, render_key
 
 
+def test_renamed_installation_and_repository(installation):
+    base, calls, release = installation
+    assert u.API == "https://api.github.com/repositories/1512768470/releases?per_page=30"
+    assert u.RELEASES == "https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases"
+    assert u.LINKS["模型下载"] == "https://huggingface.co/t8star/Nano-Code2video-Comfy"
+    assert u.package("1.3.4") == "Nanolize-Studio-T8-v1.3.4-Windows-x64"
+    assert u.package("1.3.5") == "Nano-Code2video-Studio-T8-v1.3.5-Windows-x64"
+    (base / "Nano-Code2video Studio.exe").rename(base / "Nanolize Studio.exe")
+    assert u.status(base)["portable"]
+    new = "https://github.com/T8mars/Another-Name/releases"
+    release["html_url"] = f"{new}/tag/studio-v9.0.1"
+    asset = release["assets"][0]
+    asset["browser_download_url"] = f"{new}/download/studio-v9.0.1/" + asset["name"]
+    assert u.latest()["url"] == asset["browser_download_url"]
+    assert calls == [u.API]
+
+
+@pytest.mark.parametrize("bad", [
+    "https://github.com/another-owner/Another-Name/releases/tag/studio-v9.0.1",
+    "https://github.com/T8mars/Another-Name/releases/tag/studio-v9.0.2",
+    "https://github.com/T8mars/../releases/tag/studio-v9.0.1",
+    "https://example.org/T8mars/Another-Name/releases/tag/studio-v9.0.1",
+    "https://github.com/T8mars/Another-Name/releases/tag/studio-v9.0.1?extra",
+])
+def test_reject_conflicting_release_pages(installation, bad):
+    base, calls, release = installation
+    release["html_url"] = bad
+    with pytest.raises(ValueError):
+        u.request(base, "download")
+    assert calls == [u.API]
+    assert not (base / ".updates/pending.json").exists()
+
+
 def test_shot_only_and_all_five_moves(tmp_path):
     desk = Studio(Home(tmp_path / "library", tmp_path / "app-root"))
     p = desk.boot()["project"]
@@ -53,7 +86,7 @@ def installation(tmp_path, monkeypatch):
     base = tmp_path / "中文 安装"
     (base / "app/studio").mkdir(parents=True)
     (base / "app/studio/updates.py").write_text("previous")
-    (base / "Nanolize Studio.exe").touch()
+    (base / "Nano-Code2video Studio.exe").touch()
     for directory in ("Library", "tools", "models", "runtime"):
         (base / directory).mkdir()
         (base / directory / "test.txt").write_text("preserve")

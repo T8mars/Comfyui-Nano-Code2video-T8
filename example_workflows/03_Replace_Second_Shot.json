@@ -5,14 +5,14 @@
     {
       "id": 1,
       "type": "T8NanoProject",
-      "title": "Nanolize · 新建 / 读取工程",
+      "title": "Nano-Code2video · 新建 / 读取工程",
       "pos": [
         0,
-        60
+        431
       ],
       "size": [
-        346,
-        510
+        308,
+        339
       ],
       "flags": {},
       "order": 0,
@@ -44,11 +44,11 @@
       "properties": {
         "Node name for S&R": "T8NanoProject",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.0"
+        "ver": "1.3.1"
       },
       "widgets_values": [
         "product",
-        "Nanolize · product",
+        "Nano-Code2video · product",
         24,
         1280,
         720,
@@ -61,14 +61,14 @@
     {
       "id": 2,
       "type": "T8NanoCamera",
-      "title": "Nanolize · 镜头与运镜",
+      "title": "Nano-Code2video · 镜头与运镜",
       "pos": [
-        410,
-        50
+        380,
+        0
       ],
       "size": [
-        346,
-        542
+        315,
+        364
       ],
       "flags": {},
       "order": 1,
@@ -99,13 +99,13 @@
       "properties": {
         "Node name for S&R": "T8NanoCamera",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.0"
+        "ver": "1.3.1"
       },
       "widgets_values": [
         "S02",
         "orbit",
-        -45.0,
-        0.0,
+        -45,
+        0,
         0,
         8,
         "keep",
@@ -117,14 +117,14 @@
     {
       "id": 3,
       "type": "T8NanoRender",
-      "title": "Nanolize · 本地渲染",
+      "title": "Nano-Code2video · 本地渲染",
       "pos": [
-        830,
-        50
+        758,
+        0
       ],
       "size": [
-        346,
-        506
+        321,
+        395
       ],
       "flags": {},
       "order": 2,
@@ -161,7 +161,7 @@
       "properties": {
         "Node name for S&R": "T8NanoRender",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.0"
+        "ver": "1.3.1"
       },
       "widgets_values": [
         "S02",
@@ -180,14 +180,14 @@
     {
       "id": 4,
       "type": "T8NanoReplace",
-      "title": "Nanolize · 回填替换片段",
+      "title": "Nano-Code2video · 回填替换片段",
       "pos": [
-        1250,
-        50
+        1157,
+        431
       ],
       "size": [
-        346,
-        346
+        314,
+        285
       ],
       "flags": {},
       "order": 3,
@@ -223,13 +223,13 @@
       "properties": {
         "Node name for S&R": "T8NanoReplace",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.0"
+        "ver": "1.3.1"
       },
       "widgets_values": [
         "S02",
         "stretch",
-        0.0,
-        0.0
+        0,
+        0
       ],
       "color": "#57334a",
       "bgcolor": "#302634"
@@ -237,14 +237,14 @@
     {
       "id": 5,
       "type": "T8NanoEdit",
-      "title": "Nanolize · 选片与合成",
+      "title": "Nano-Code2video · 选片与合成",
       "pos": [
-        1660,
-        50
+        1530,
+        203
       ],
       "size": [
-        346,
-        602
+        310,
+        425
       ],
       "flags": {},
       "order": 4,
@@ -313,7 +313,7 @@
       "properties": {
         "Node name for S&R": "T8NanoEdit",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.0"
+        "ver": "1.3.1"
       },
       "widgets_values": [
         "",
@@ -331,12 +331,12 @@
       "type": "SaveVideo",
       "title": "Save Video",
       "pos": [
-        2080,
-        50
+        1910,
+        0
       ],
       "size": [
-        425,
-        365
+        505,
+        410
       ],
       "flags": {},
       "order": 5,
@@ -360,7 +360,7 @@
         "Node name for S&R": "SaveVideo"
       },
       "widgets_values": [
-        "Nanolize/replaced",
+        "Nano-Code2video/replaced",
         "auto",
         "auto"
       ],
@@ -422,10 +422,10 @@
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.5313092979127134,
+      "scale": 0.46449,
       "offset": [
-        130,
-        164
+        135,
+        162
       ]
     }
   },

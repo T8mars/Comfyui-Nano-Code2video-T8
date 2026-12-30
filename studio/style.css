@@ -64,6 +64,8 @@ header.row{padding:0 17px;background:linear-gradient(120deg,rgba(251,114,153,.12
 .brand{display:flex;align-items:center;gap:11px;margin-right:17px;color:var(--ink);line-height:1.12;white-space:nowrap}
 .brand small{display:block;font-size:10px;font-weight:800;letter-spacing:2.3px;color:var(--berry);margin-bottom:4px}
 .brand strong{letter-spacing:-.65px;font-size:21px}.brand strong span{color:var(--berry);font-weight:550}.brand img{width:41px;height:41px}
+header .brand small{letter-spacing:1.45px}
+@media(max-width:1010px){header .brand small{letter-spacing:1px}header .brand strong{font-size:16px}header .brand{margin-right:3px;gap:6px}}
 header .projectName{background:#ffffffc2;border:1px solid #efe5ed;max-width:clamp(160px,20vw,310px);gap:10px;padding:0 12px}
 .projectName b{font-size:14px;overflow:hidden;text-overflow:ellipsis}.projectName svg:first-child{color:#d25984}
 header .btn.primary{height:38px;font-size:14px;min-width:100px;margin-left:6px}#saved{color:var(--sub);font-size:12px}

@@ -62,7 +62,7 @@ class Page(QWebEnginePage):
 
 FILTERS={
     'media':'可用素材 ('+' '.join('*.'+e for v in ASSET_KINDS.values() for e in v)+')',
-    'exchange':'Nanolize 项目 (*.nfilm *.json)',
+    'exchange':'Nano-Code2video 项目 (*.nfilm *.json)',
     'tool':'应用程序 (*.exe)',
     'gguf':'本地文本模型 (*.gguf)',
     'font':'字体 (*.ttf *.ttc *.otf)',
@@ -223,7 +223,7 @@ class Window(QMainWindow):
     def __init__(self,svc=None):
         super().__init__()
         self.svc=svc or Studio()
-        self.setWindowTitle('Nanolize Studio  ·  T8star-Aix')
+        self.setWindowTitle('Nano-Code2video Studio  ·  T8star-Aix')
         self.setWindowIcon(QIcon(str(HERE/'mark.svg')))
         # The logical work area can be smaller than the layout at high DPI.
         # Let the window fit first, then zoom only below the normal viewport.
@@ -298,7 +298,7 @@ def main():
                 return data
 
         app=QApplication([sys.argv[0]])
-        with tempfile.TemporaryDirectory(prefix='Nanolize-') as temp:
+        with tempfile.TemporaryDirectory(prefix='Nano-Code2video-') as temp:
             home=Home(temp)
             source=(home.base/'start.py').is_file() and (home.base/'nodes_t8.py').is_file()
             if not source:
@@ -331,7 +331,7 @@ def main():
             QTimer.singleShot(150000,lambda:app.exit(2))
             return app.exec()
     app=QApplication(sys.argv)
-    app.setApplicationName('Nanolize Studio')
+    app.setApplicationName('Nano-Code2video Studio')
     app.setOrganizationName('T8star-Aix')
     startup_stage("library")
     svc=Studio()

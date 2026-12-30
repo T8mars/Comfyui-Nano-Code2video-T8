@@ -1,83 +1,90 @@
-# Nanolize T8
+# Nano-Code2video T8
 
-**简体中文** · [English](README.en.md)　｜　[Comfy Registry](https://registry.comfy.org/nodes/nanolize-t8) · [模型下载](https://huggingface.co/t8star/Nanolize-Comfy) · [示例工作流](example_workflows)
+**简体中文** · [English](README.en.md)　｜　[下载 Studio](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.5/Nano-Code2video-Studio-T8-v1.3.5-Windows-x64.zip) · [ComfyUI 工作流](example_workflows) · [作品与教程](docs/showcase/README.md) · [模型](https://huggingface.co/t8star/Nano-Code2video-Comfy)
 
-用可编辑的 3D 分镜制作短片。先在分镜板上比较机位和布光，再替换单个镜头或按音乐重排剪辑，最后导出 MP4、Blender 工程、控制图与字幕。
+用 3D 分镜制作短片。调整机位和灯光，按音乐安排剪辑，再把选中的镜头换进成片。可导出 MP4、Blender 工程、控制图和 SRT 字幕。
 
-<p align="center">
-  <a href="studio/media/aura.webm?raw=true"><img width="32%" alt="耳机发布片，镜头从转台全景推近" src="docs/showcase/aura.gif"></a>
-  <a href="studio/media/music.webm?raw=true"><img width="32%" alt="音乐短片，紫色光环随节拍转动" src="docs/showcase/music.gif"></a>
-  <a href="studio/media/walk.webm?raw=true"><img width="32%" alt="空间漫游，沿拱廊向展品推进" src="docs/showcase/walk.gif"></a>
-</p>
+## 同一个镜头，两种运镜
 
-**12 秒有声样片**　[耳机发布片](studio/media/aura.webm?raw=true) · [音乐短片](studio/media/music.webm?raw=true) · [空间漫游](studio/media/walk.webm?raw=true)　｜　[查看分镜表和控制图](docs/showcase/README.md)
+[![AURA 第二镜左右对照，左侧向右环绕 75 度，右侧向左环绕 45 度并在结尾停住](docs/showcase/orbit-ab.gif)](https://raw.githubusercontent.com/T8mars/Comfyui-Nano-Code2video-T8/main/docs/showcase/aura-b.mp4)
 
-**31 个原生节点 · 16 套工作流 · 两种独立入口**
+**左 A** 向右环绕 75°。**右 B** 向左环绕 45°，末尾停 8 帧。只改了第 4 至 8 秒，首尾两镜和配乐相同。
 
-ComfyUI 和桌面工作台 Studio 各自运行，可以共享同一份 GGUF，也能用 `.nfilm` 交换工程。基础剪辑无需模型或 API 密钥。
+**12 秒有声 MP4**　[A · 原版](https://raw.githubusercontent.com/T8mars/Comfyui-Nano-Code2video-T8/main/docs/showcase/aura-a.mp4) · [B · 替换第二镜](https://raw.githubusercontent.com/T8mars/Comfyui-Nano-Code2video-T8/main/docs/showcase/aura-b.mp4) · [下载练习工程](https://raw.githubusercontent.com/T8mars/Comfyui-Nano-Code2video-T8/main/sample/AURA.nfilm) · [工作流 03](https://raw.githubusercontent.com/T8mars/Comfyui-Nano-Code2video-T8/main/example_workflows/03_Replace_Second_Shot.json)
 
-## ComfyUI
-
-> **1.3.0 审核中**　[Registry 扫描报告](https://api.comfy.org/nodes/nanolize-t8/versions?include_status_reason=true)标记为 `Flagged`。6 项 `info` 提示涉及读取环境变量及启动本地渲染、编码和编导进程。如果 Manager 限制安装，请保留安全设置并等待官方复核。
-
-在 Manager 搜索 **Nanolize T8**，确认发布者为 `t8star`。`nightly` 跟随 GitHub 主分支。要固定安装 **1.3.0**，可在已配置 Manager 和 Comfy CLI 的宿主中运行下方命令。
-
-```bash
-comfy node install --mode cache --no-deps nanolize-t8@1.3.0
-```
-
-也可将 [Registry 1.3.0 ZIP](https://cdn.comfy.org/t8star/nanolize-t8/1.3.0/node.zip) 解压到 `ComfyUI/custom_nodes/nanolize-t8/`，确保这一层直接包含 `__init__.py`。同一宿主只装一份。[Git 安装说明](docs/Paths.md)
-
-重启后搜索 `Nanolize`。使用 Python 3.11+ 和支持 V3 节点、原生 VIDEO 的 ComfyUI，已在 0.48.0 验证。沿用宿主的 PyTorch、NumPy 和 Pillow。
-
-| 想做什么 | 从这里开始 | 额外依赖 |
+| 选择入口 | 第一次试用 | 获取方式 |
 | --- | --- | --- |
-| 先跑通一次离线交付 | [16 · 跨镜复用灯光，导出工程与 SRT](example_workflows/16_Match_and_Handoff.json) | 无 |
-| 制作 12 秒耳机短片 | [01 · 渲染并保存视频](example_workflows/01_Product_Film.json) | Blender、FFmpeg、ffprobe |
-| 提取首尾帧、深度和法线 | [02 · 控制图](example_workflows/02_First_Last_Controls.json) | Blender |
-| 用文字规划第二镜 | [09 · 本地编导与试拍](example_workflows/09_Local_GGUF_Director.json) | GGUF、llama-completion、Blender |
+| **Studio 独立工作台** | 打开练习工程，切换第二镜的两个版本 | [Windows x64 · 1.3.5](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.5/Nano-Code2video-Studio-T8-v1.3.5-Windows-x64.zip) · [校验文件](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/tag/studio-v1.3.5) |
+| **ComfyUI 原生节点** | 用工作流 16 导出工程和字幕，无需 Blender | [31 个节点](https://registry.comfy.org/nodes/nanolize-t8) · [16 套工作流](example_workflows) |
 
-从模板菜单打开示例，或将 `example_workflows` 中的 JSON 拖进画布。[API 示例](examples/api) 供 `/prompt` 调用。渲染工具需自行安装并加入 PATH，或[填写绝对路径](docs/Paths.md)。可选的 [Qwen3 GGUF](https://huggingface.co/t8star/Nanolize-Comfy) 放到 `ComfyUI/models/nanolize/`。
+两端可独立运行，用 `.nfilm` 交换工程。基础功能无需模型或 API 密钥。
 
-**[工作流 16 · 离线交付](example_workflows/16_Match_and_Handoff.json)**　将第二镜缩到 48 帧，把第一镜的灯光复用到后两镜，再导出精简工程和 SRT 字幕。
+> **原 Nanolize 用户**　Studio 1.3.4 及更早版本需要手动升级一次。退出并备份后，将新版 ZIP 内层目录的内容合并到原安装目录，保留 `Library`、`runtime`、`tools` 和 `models`，改用 `Nano-Code2video Studio.exe` 启动。节点 ID、旧工作流和模型文件沿用原来的即可。[迁移说明](docs/Paths.md)
 
-[![ComfyUI 画布，镜头时长、灯光复用、工程与字幕交付节点的连线](docs/showcase/comfy-handoff.png)](docs/showcase/comfy-handoff.png)
+## Studio 工作台
 
-**同一帧的五种输出**　从左到右为彩色画面、深度、法线、主体遮罩和运动矢量。[对照原图与工作流](docs/showcase/README.md#tidal)
+[![Studio 练习工程中的 A、B 两版机位，底部显示时间线与配乐波形](docs/showcase/studio-compare.png)](docs/showcase/README.md)
+
+1. [下载并解压](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.5/Nano-Code2video-Studio-T8-v1.3.5-Windows-x64.zip)到可写目录，双击 `Nano-Code2video Studio.exe`。公开 ZIP 不含 Python 和模型。首次确认后启动器下载并校验私有 Python、界面组件、Blender、FFmpeg 和 llama.cpp，约 800 MB，建议预留 5 GB。
+2. 进入 **＋ → 练习工程**，选 S02。在 **相机 → 运镜检查** 拖动滑块看轨迹。起点相同的运镜，首帧看起来一样，可切到中帧和尾帧比较。
+3. 点 **拍本镜** 只拍 S02。用 **单镜 → 动态预演** 检查连续运动。底栏可终止任务，右下角 **更新与链接** 可开启自动更新。
+
+[查看工作台全景、运镜动图与样片](docs/showcase/README.md) · [Studio 手册](docs/Studio.md) · [Agent 与 MCP](docs/Agents.md)
+
+## ComfyUI 节点
+
+[![工作流 01，从产品模板到本地渲染，输出连接到保存视频节点](docs/showcase/comfy-product.png)](https://raw.githubusercontent.com/T8mars/Comfyui-Nano-Code2video-T8/main/docs/showcase/comfy-product.png)
+
+在 Manager 查找 **Nano-Code2video T8**，发布者 `t8star`。为兼容旧工作流，[Registry](https://registry.comfy.org/nodes/nanolize-t8) 标识保留 `nanolize-t8`。若 Manager 限制安装，请保留安全设置并[查看版本审核状态](https://api.comfy.org/nodes/nanolize-t8/versions?include_status_reason=true)。已有安装无需再装一份。
+
+重启后搜索 `T8/Nano-Code2video`。使用 Python 3.11+ 和支持 V3、原生 VIDEO 的 ComfyUI，已在 0.48.0 验证。[安装与工具路径](docs/Paths.md) · [节点手册](docs/ComfyUI.md) · [API 示例](examples/api)
+
+**下载下表中的 PNG 原图或 JSON，拖进 ComfyUI 画布。** PNG 内嵌了工作流，截图或转存压缩后可能丢失节点数据。
+
+| 工作流 | 练习内容 | 拖入画布 | 额外工具 |
+| --- | --- | --- | --- |
+| 01 | 耳机短片 · 渲染并保存视频 | [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Nano-Code2video-T8/main/docs/showcase/comfy-product.png) · [JSON](https://raw.githubusercontent.com/T8mars/Comfyui-Nano-Code2video-T8/main/example_workflows/01_Product_Film.json) | Blender · FFmpeg · ffprobe |
+| 02 | 首尾帧、深度、法线与遮罩 | [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Nano-Code2video-T8/main/docs/showcase/comfy-controls.png) · [JSON](https://raw.githubusercontent.com/T8mars/Comfyui-Nano-Code2video-T8/main/example_workflows/02_First_Last_Controls.json) | Blender |
+| 03 | 只换第二镜，再合成全片 | [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Nano-Code2video-T8/main/docs/showcase/comfy-replace.png) · [JSON](https://raw.githubusercontent.com/T8mars/Comfyui-Nano-Code2video-T8/main/example_workflows/03_Replace_Second_Shot.json) | Blender · FFmpeg · ffprobe |
+| 14 | 运动矢量与速度遮罩 | [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Nano-Code2video-T8/main/docs/showcase/comfy-motion.png) · [JSON](https://raw.githubusercontent.com/T8mars/Comfyui-Nano-Code2video-T8/main/example_workflows/14_Motion_Vectors.json) | Blender |
+| 15 | 同一主体的四个视角 | [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Nano-Code2video-T8/main/docs/showcase/comfy-views.png) · [JSON](https://raw.githubusercontent.com/T8mars/Comfyui-Nano-Code2video-T8/main/example_workflows/15_Four_Views.json) | Blender |
+| 16 | 跨镜匹配灯光并导出工程与字幕 | [PNG](https://raw.githubusercontent.com/T8mars/Comfyui-Nano-Code2video-T8/main/docs/showcase/comfy-handoff.png) · [JSON](https://raw.githubusercontent.com/T8mars/Comfyui-Nano-Code2video-T8/main/example_workflows/16_Match_and_Handoff.json) | 无 |
+
+[查看全部连线与效果图](docs/showcase/README.md) · [工作流 16 的工程](https://raw.githubusercontent.com/T8mars/Comfyui-Nano-Code2video-T8/main/docs/showcase/handoff.nfilm) · [字幕](https://raw.githubusercontent.com/T8mars/Comfyui-Nano-Code2video-T8/main/docs/showcase/handoff.srt) · [更多工作流](example_workflows)
+
+## 样片与控制图
 
 <p align="center">
-  <img width="19%" alt="潮汐环彩色画面" src="docs/showcase/tidal-rgb.png">
-  <img width="19%" alt="深度图" src="docs/showcase/tidal-depth.png">
-  <img width="19%" alt="表面法线" src="docs/showcase/tidal-normal.png">
-  <img width="19%" alt="主体遮罩" src="docs/showcase/tidal-mask.png">
-  <img width="19%" alt="运动矢量" src="docs/showcase/tidal-motion.png">
+  <a href="https://raw.githubusercontent.com/T8mars/Comfyui-Nano-Code2video-T8/main/studio/media/aura.webm"><img width="32%" alt="耳机发布片，镜头从转台全景推近" src="docs/showcase/aura.gif"></a>
+  <a href="https://raw.githubusercontent.com/T8mars/Comfyui-Nano-Code2video-T8/main/studio/media/music.webm"><img width="32%" alt="音乐短片，紫色光环随节拍转动" src="docs/showcase/music.gif"></a>
+  <a href="https://raw.githubusercontent.com/T8mars/Comfyui-Nano-Code2video-T8/main/studio/media/walk.webm"><img width="32%" alt="空间漫游，沿拱廊向展品推进" src="docs/showcase/walk.gif"></a>
 </p>
 
-## 独立工作台
+**12 秒有声 WebM**　[耳机发布片](https://raw.githubusercontent.com/T8mars/Comfyui-Nano-Code2video-T8/main/studio/media/aura.webm) · [音乐短片](https://raw.githubusercontent.com/T8mars/Comfyui-Nano-Code2video-T8/main/studio/media/music.webm) · [空间漫游](https://raw.githubusercontent.com/T8mars/Comfyui-Nano-Code2video-T8/main/studio/media/walk.webm) · [逐镜分镜表](docs/showcase/README.md)
 
-**[下载 Studio v1.3.4 · Windows x64](https://github.com/T8mars/Comfyui-Nanolize-T8/releases/download/studio-v1.3.4/Nanolize-Studio-T8-v1.3.4-Windows-x64.zip)**　[版本说明及校验文件](https://github.com/T8mars/Comfyui-Nanolize-T8/releases/tag/studio-v1.3.4)
+<p align="center">
+  <a href="docs/showcase/README.md#tidal"><img width="19%" alt="潮汐环彩色画面" src="docs/showcase/tidal-rgb.png"></a>
+  <a href="docs/showcase/README.md#tidal"><img width="19%" alt="深度图" src="docs/showcase/tidal-depth.png"></a>
+  <a href="docs/showcase/README.md#tidal"><img width="19%" alt="表面法线" src="docs/showcase/tidal-normal.png"></a>
+  <a href="docs/showcase/README.md#tidal"><img width="19%" alt="主体遮罩" src="docs/showcase/tidal-mask.png"></a>
+  <a href="docs/showcase/README.md#tidal"><img width="19%" alt="运动矢量" src="docs/showcase/tidal-motion.png"></a>
+</p>
 
-ZIP 不含 Python 运行时或模型。完整解压到可写目录，双击 `Nanolize Studio.exe`，确认后自动下载并校验私有 Python、界面组件、Blender、FFmpeg 和 llama.cpp，约 800 MB，建议预留 5 GB。装好后基础功能可离线使用。
+[《潮汐环》同一帧的五种输出](docs/showcase/README.md#tidal)　彩色画面、深度、法线、主体遮罩、运动矢量。
 
-- 先在 **相机 → 运镜检查** 拖动滑块，比较首、中、尾帧的机位和焦距。点 **定位到此帧** 可回到时间线。检查参数无需渲染。
-- 选中镜头，切换运镜后点 **拍本镜** 或 **拍全部**。同一起点的运镜首帧相同，默认显示中帧。点尾帧比较终点，选「单镜 → 动态预演」查看连续运动。
-- 底栏 **任务** 可分画幅查看成果。等待保存时也能取消拍摄，镜头修改仍会保存。「续渲」会检查已完成的画幅，遇到文件缺失或改动会另建输出。
-- 仅「智能编导 → 本地 GGUF」需要模型。手动下载 [Qwen3-1.7B-Q8_0.gguf · 1.83 GB](https://huggingface.co/t8star/Nanolize-Comfy/resolve/main/Qwen3-1.7B-Q8_0.gguf?download=true)，放在解压目录的 `models/` 下，或点「设置 → 模型与素材 → 选择 GGUF 文件 → 保存并刷新」。[模型说明与校验值](https://huggingface.co/t8star/Nanolize-Comfy)
-- 在右下角 **更新与链接** 手动检查或开启自动更新。开启后每天首次启动检查并下载，下一次启动更新 `app/`，保留项目、模型和运行环境。
-- 如需升级启动器，请退出工作台并备份，将新版 ZIP 内层目录的内容合并到原安装目录。缺少运行组件或工具时，退出后运行 `修复环境.cmd`。
+## 可选编导模型
 
-![Nanolize Studio 的耳机发布片工程，左侧为分镜，中间预演，右侧调相机，底部为音画时间线](docs/showcase/studio-timeline.png)
+仅使用本地智能编导时需要 [Qwen3-1.7B-Q8_0.gguf · 1.83 GB](https://huggingface.co/t8star/Nano-Code2video-Comfy/resolve/main/Qwen3-1.7B-Q8_0.gguf?download=true) 和 `llama-completion`。[模型说明与校验值](https://huggingface.co/t8star/Nano-Code2video-Comfy)
+
+- **ComfyUI** 将模型放在 `ComfyUI/models/nano-code2video/`。节点 1.3.1 也会读取原来的 `models/nanolize/`。[示例 09](example_workflows/09_Local_GGUF_Director.json) 还会用 Blender 试拍。
+- **Studio** 放在安装目录的 `models/` 内，或从 **设置 → 模型与素材 → 选择 GGUF 文件 → 保存并刷新** 指向同一份权重。
+
+**云端生成默认关闭。** 询价可能上传素材，提交生成可能产生费用。[启用前请核对授权和预算](docs/Cloud.md)。请勿将密钥写入工程、工作流或仓库。
 
 <details>
-<summary>查看运镜检查示例</summary>
+<summary>从源码启动 Studio · Python 3.12 / Windows PowerShell</summary>
 
-![环绕镜头的俯视轨迹与方位曲线，中帧为第 48 帧](docs/showcase/studio-motion.png)
-
-</details>
-
-### 从源码运行
-
-在单独的源码目录和 Python 3.12 虚拟环境中运行。Windows 示例使用 PowerShell。
+在独立的源码目录中运行以下命令，在设置中指定工具路径。
 
 ```powershell
 py -3.12 -m venv .venv
@@ -85,11 +92,9 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe start.py
 ```
 
-打开「＋ → 练习工程」可比较第二镜的两个版本。在设置中选择外部工具和模型路径。Registry 安装包仅含节点端，工作台源码和练习工程在本仓库。
+Registry 安装包只包含节点端。Studio 源码与练习工程在本仓库。
 
-[节点手册](docs/ComfyUI.md) · [工作台](docs/Studio.md) · [Agent 与 MCP](docs/Agents.md) · [第三方组件](THIRD_PARTY.md)
-
-**云端生成默认关闭。** 云端工作流可能上传素材并产生费用，[启用前请核对授权与预算](docs/Cloud.md)。请勿把密钥保存到工作流或提交到仓库。
+</details>
 
 ## 许可
 

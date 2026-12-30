@@ -3,7 +3,7 @@
     "class_type": "T8NanoProject",
     "inputs": {
       "template_name": "product",
-      "name": "Nanolize · product",
+      "name": "Nano-Code2video · product",
       "fps": 24,
       "width": 1280,
       "height": 720,
@@ -85,7 +85,7 @@
         "6",
         0
       ],
-      "filename_prefix": "Nanolize/optional_cloud",
+      "filename_prefix": "Nano-Code2video/optional_cloud",
       "format": "auto",
       "format.codec": "auto"
     }

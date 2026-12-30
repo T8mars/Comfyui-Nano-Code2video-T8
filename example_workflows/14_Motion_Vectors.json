@@ -5,14 +5,14 @@
     {
       "id": 1,
       "type": "T8NanoProject",
-      "title": "Nanolize · 新建 / 读取工程",
+      "title": "Nano-Code2video · 新建 / 读取工程",
       "pos": [
         0,
-        60
+        0
       ],
       "size": [
-        346,
-        510
+        318,
+        389
       ],
       "flags": {},
       "order": 0,
@@ -43,11 +43,11 @@
       "properties": {
         "Node name for S&R": "T8NanoProject",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.0"
+        "ver": "1.3.1"
       },
       "widgets_values": [
         "product",
-        "Nanolize · product",
+        "Nano-Code2video · product",
         24,
         1280,
         720,
@@ -60,14 +60,14 @@
     {
       "id": 2,
       "type": "T8NanoMotion",
-      "title": "Nanolize · 运动矢量与速度遮罩",
+      "title": "Nano-Code2video · 运动矢量与速度遮罩",
       "pos": [
-        420,
-        60
+        390,
+        0
       ],
       "size": [
-        346,
-        506
+        326,
+        420
       ],
       "flags": {},
       "order": 1,
@@ -122,12 +122,12 @@
       "properties": {
         "Node name for S&R": "T8NanoMotion",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.0"
+        "ver": "1.3.1"
       },
       "widgets_values": [
         "S02",
         48,
-        5.0,
+        5,
         "draft",
         "cycles",
         "AUTO",
@@ -141,12 +141,12 @@
       "type": "PreviewImage",
       "title": "渲染画面",
       "pos": [
-        865,
-        40
+        820,
+        0
       ],
       "size": [
-        425,
-        365
+        416,
+        274
       ],
       "flags": {},
       "order": 2,
@@ -178,12 +178,12 @@
       "type": "PreviewImage",
       "title": "朝向下一帧 · 方向示意",
       "pos": [
-        1340,
-        40
+        1300,
+        0
       ],
       "size": [
-        425,
-        365
+        416,
+        274
       ],
       "flags": {},
       "order": 3,
@@ -215,12 +215,12 @@
       "type": "MaskToImage",
       "title": "Convert Mask to Image",
       "pos": [
-        420,
-        635
+        390,
+        520
       ],
       "size": [
-        346,
-        190
+        325,
+        109
       ],
       "flags": {},
       "order": 4,
@@ -254,12 +254,12 @@
       "type": "PreviewImage",
       "title": "速度遮罩 · 每帧 5 像素为白",
       "pos": [
-        865,
-        485
+        820,
+        370
       ],
       "size": [
-        425,
-        365
+        416,
+        278
       ],
       "flags": {},
       "order": 5,
@@ -291,14 +291,16 @@
       "type": "PreviewAny",
       "title": "浮点位移文件 · previous / next",
       "pos": [
-        1340,
-        485
+        1300,
+        370
       ],
       "size": [
-        346,
-        365
+        416,
+        278
       ],
-      "flags": {},
+      "flags": {
+        "collapsed": true
+      },
       "order": 6,
       "mode": 0,
       "inputs": [
@@ -378,10 +380,10 @@
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.7387862796833773,
+      "scale": 0.63484,
       "offset": [
-        130,
-        164
+        135,
+        162
       ]
     }
   },

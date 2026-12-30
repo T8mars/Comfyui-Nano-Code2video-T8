@@ -5,7 +5,7 @@
     {
       "id": 1,
       "type": "T8NanoProject",
-      "title": "Nanolize · 新建 / 读取工程",
+      "title": "Nano-Code2video · 新建 / 读取工程",
       "pos": [
         0,
         60
@@ -43,11 +43,11 @@
       "properties": {
         "Node name for S&R": "T8NanoProject",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.0"
+        "ver": "1.3.1"
       },
       "widgets_values": [
         "music",
-        "Nanolize · music",
+        "Nano-Code2video · music",
         24,
         1280,
         720,
@@ -60,7 +60,7 @@
     {
       "id": 2,
       "type": "T8NanoBeats",
-      "title": "Nanolize · 分析音乐与卡点",
+      "title": "Nano-Code2video · 分析音乐与卡点",
       "pos": [
         430,
         70
@@ -109,7 +109,7 @@
       "properties": {
         "Node name for S&R": "T8NanoBeats",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.0"
+        "ver": "1.3.1"
       },
       "widgets_values": [
         4,
@@ -121,7 +121,7 @@
     {
       "id": 3,
       "type": "T8NanoBoard",
-      "title": "Nanolize · 预演分镜板",
+      "title": "Nano-Code2video · 预演分镜板",
       "pos": [
         840,
         70
@@ -159,7 +159,7 @@
       "properties": {
         "Node name for S&R": "T8NanoBoard",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.0"
+        "ver": "1.3.1"
       },
       "widgets_values": [
         "",

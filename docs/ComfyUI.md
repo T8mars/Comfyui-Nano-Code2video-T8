@@ -2,19 +2,19 @@
 
 ## 安装
 
-Registry 安装时搜索 `Nanolize T8`，核对发布者 `t8star`。可以按[首页](../README.md)固定安装 1.3.0，或用 [Git 克隆](Paths.md)。重启后节点位于 `T8/Nanolize`。工作流模板在 `example_workflows`，可从模板菜单打开或直接把 JSON 拖入画布。`examples/api` 供客户端提交到宿主 `/prompt` 的 `prompt` 字段。
+Registry 安装时搜索 `Nano-Code2video T8`，核对发布者 `t8star`。[Registry ID](https://registry.comfy.org/nodes/nanolize-t8) 保留 `nanolize-t8`，旧工作流可直接使用。首次安装与已有 Git 仓库升级请看[安装与路径](Paths.md)。若 Manager 限制安装，请保留安全设置并[查看审核状态](https://api.comfy.org/nodes/nanolize-t8/versions?include_status_reason=true)。只保留一份插件。重启后节点位于 `T8/Nano-Code2video`。工作流模板在 `example_workflows`，可从模板菜单打开或直接把 JSON 拖入画布。[示例页](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/blob/main/docs/showcase/README.md)还有 6 张含工作流数据的 PNG，下载原图后同样可以拖入画布。`examples/api` 供客户端提交到宿主 `/prompt` 的 `prompt` 字段。
 
 节点使用 [V3 接口](https://docs.comfy.org/custom-nodes/v3_migration)，需有 `comfy_api.latest`、原生 VIDEO 支持及 Python 3.11 以上。实测宿主 0.48.0。使用宿主已有的 Torch、NumPy、Pillow，不要求替换宿主 Python、CUDA 或 Torch。旧宿主提示找不到 `comfy_api.latest` 或 `InputImpl` 时，请用支持该接口的宿主。
 
 - 先用 `16_Match_and_Handoff.json` 试运行。它会输出一份精简工程和 SRT 字幕，无需渲染器或模型。
-- 本地 3D 渲染使用 Blender 4.5 LTS，合成、音乐分析与编码使用 FFmpeg 和 ffprobe。可选的本地编导使用 llama-completion 和 [Qwen3 GGUF](https://huggingface.co/t8star/Nanolize-Comfy)。
+- 本地 3D 渲染使用 Blender 4.5 LTS，合成、音乐分析与编码使用 FFmpeg 和 ffprobe。可选的本地编导使用 llama-completion 和 [Qwen3 GGUF](https://huggingface.co/t8star/Nano-Code2video-Comfy)。
 - 推荐使用启动 ComfyUI 时的 PATH。也可以在本机资料库的 `settings.local.json` 中填写程序绝对路径，参考[配置示例](Paths.md)。移动工具后请更新配置并重启。
-- 把自有素材放进宿主 `input` 或节点额外素材目录。下拉项的数字前缀表示根目录序号。模型也可放在宿主 `models/nanolize`、`models/llm`，或通过 [额外模型路径](https://docs.comfy.org/basic-concepts/models) 已注册的 `nanolize`、`llm`、`gguf`、`text_encoders` 目录读取。共享模型只需两端选同一文件夹。重名时在本机配置中指定完整路径。
-- 缓存、任务和项目默认在节点自己的 `Library`。进程启动前可通过 `NANOFILM_NODE_HOME` 指向另一个专用目录。成果默认在宿主 `output/Nanolize`，也可通过设置修改。宿主「保存视频」会另存一份到其设定位置。
+- 把自有素材放进宿主 `input` 或节点额外素材目录。下拉项的数字前缀表示根目录序号。模型也可放在宿主 `models/nano-code2video`、`models/llm`、旧的 `models/nanolize`，或通过 [额外模型路径](https://docs.comfy.org/basic-concepts/models) 已注册的 `nano-code2video`、`nanolize`、`llm`、`gguf`、`text_encoders` 目录读取。共享模型只需两端选同一文件夹。重名时在本机配置中指定完整路径。
+- 缓存、任务和项目默认在节点自己的 `Library`。进程启动前可通过 `NANOFILM_NODE_HOME` 指向另一个专用目录。成果默认在宿主 `output/Nano-Code2video`，也可通过设置修改。宿主「保存视频」会另存一份到其设定位置。
 
 ## 从示例开始
 
-可下载 [AURA.nfilm 练习工程](https://github.com/T8mars/Comfyui-Nanolize-T8/raw/main/sample/AURA.nfilm)。复制到宿主 input 并刷新后，连接「导入工程包 → 检查工程与时间码」，预期得到 S01、S02、S03 共 288 帧和 3 个无缺失素材。也可连接「导入工程包 → 本地渲染 → 保存视频」直接渲染成片。
+可下载 [AURA.nfilm 练习工程](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/raw/main/sample/AURA.nfilm)。复制到宿主 input 并刷新后，连接「导入工程包 → 检查工程与时间码」，预期得到 S01、S02、S03 共 288 帧和 3 个无缺失素材。也可连接「导入工程包 → 本地渲染 → 保存视频」直接渲染成片。
 
 | 文件开头 | 做什么 | 建议试改 |
 | --- | --- | --- |

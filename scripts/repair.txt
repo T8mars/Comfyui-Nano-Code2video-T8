@@ -1,4 +1,4 @@
 请先退出工作台。按 Y 检查运行环境并联网补齐缺失的组件，按 N 取消。
 不会下载模型或改动项目。原有残缺目录会保留在 .setup 下。
-看到 Runtime ready 后，双击 Nanolize Studio.exe 启动。
+看到 Runtime ready 后，双击 Nano-Code2video Studio.exe 启动。
 若提示仍在运行，请关闭工作台和安装程序后重试。失败时请查看 .setup\install.log。

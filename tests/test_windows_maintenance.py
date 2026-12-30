@@ -26,7 +26,7 @@ def portable(tmp_path):
     root = tmp_path / "Studio 安装"
     (root / "app/studio").mkdir(parents=True)
     (root / "app/studio/updates.py").write_text("previous")
-    (root / "Nanolize Studio.exe").touch()
+    (root / "Nano-Code2video Studio.exe").touch()
     (root / ".updates").mkdir()
     return root
 

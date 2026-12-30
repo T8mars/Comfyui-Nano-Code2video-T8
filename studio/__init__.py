@@ -1,9 +1,9 @@
-"""Desktop application for Nanolize T8."""
+"""Desktop application for Nano-Code2video T8."""
 
 import os
 import sys
 
-VERSION = "1.3.4"
+VERSION = "1.3.5"
 
 
 def startup_stage(stage):

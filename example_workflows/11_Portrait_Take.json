@@ -5,7 +5,7 @@
     {
       "id": 1,
       "type": "T8NanoProject",
-      "title": "Nanolize · 新建 / 读取工程",
+      "title": "Nano-Code2video · 新建 / 读取工程",
       "pos": [
         0,
         60
@@ -43,11 +43,11 @@
       "properties": {
         "Node name for S&R": "T8NanoProject",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.0"
+        "ver": "1.3.1"
       },
       "widgets_values": [
         "product",
-        "Nanolize · product",
+        "Nano-Code2video · product",
         24,
         1280,
         720,
@@ -60,7 +60,7 @@
     {
       "id": 2,
       "type": "T8NanoLocks",
-      "title": "Nanolize · 锁定与解锁",
+      "title": "Nano-Code2video · 锁定与解锁",
       "pos": [
         430,
         80
@@ -99,7 +99,7 @@
       "properties": {
         "Node name for S&R": "T8NanoLocks",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.0"
+        "ver": "1.3.1"
       },
       "widgets_values": [
         "S02",
@@ -112,7 +112,7 @@
     {
       "id": 3,
       "type": "T8NanoCamera",
-      "title": "Nanolize · 镜头与运镜",
+      "title": "Nano-Code2video · 镜头与运镜",
       "pos": [
         860,
         70
@@ -150,7 +150,7 @@
       "properties": {
         "Node name for S&R": "T8NanoCamera",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.0"
+        "ver": "1.3.1"
       },
       "widgets_values": [
         "S02",
@@ -168,7 +168,7 @@
     {
       "id": 4,
       "type": "T8NanoTake",
-      "title": "Nanolize · 选用候选镜头",
+      "title": "Nano-Code2video · 选用候选镜头",
       "pos": [
         1280,
         70
@@ -211,7 +211,7 @@
       "properties": {
         "Node name for S&R": "T8NanoTake",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.0"
+        "ver": "1.3.1"
       },
       "widgets_values": [
         "S02",
@@ -223,7 +223,7 @@
     {
       "id": 5,
       "type": "T8NanoReframe",
-      "title": "Nanolize · 调整画幅",
+      "title": "Nano-Code2video · 调整画幅",
       "pos": [
         1700,
         70
@@ -262,7 +262,7 @@
       "properties": {
         "Node name for S&R": "T8NanoReframe",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.0"
+        "ver": "1.3.1"
       },
       "widgets_values": [
         "9:16"
@@ -273,7 +273,7 @@
     {
       "id": 6,
       "type": "T8NanoBoard",
-      "title": "Nanolize · 预演分镜板",
+      "title": "Nano-Code2video · 预演分镜板",
       "pos": [
         2120,
         70
@@ -311,7 +311,7 @@
       "properties": {
         "Node name for S&R": "T8NanoBoard",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.0"
+        "ver": "1.3.1"
       },
       "widgets_values": [
         "",
@@ -363,7 +363,7 @@
     {
       "id": 8,
       "type": "T8NanoInspect",
-      "title": "Nanolize · 检查工程与时间码",
+      "title": "Nano-Code2video · 检查工程与时间码",
       "pos": [
         1700,
         435
@@ -413,7 +413,7 @@
       "properties": {
         "Node name for S&R": "T8NanoInspect",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.0"
+        "ver": "1.3.1"
       },
       "widgets_values": [],
       "color": "#57334a",

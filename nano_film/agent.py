@@ -428,7 +428,7 @@ def rpc(tools, msg):
         response["result"] = {
             "protocolVersion": ver if ver in supported else supported[-1],
             "capabilities": {"tools": {"listChanged": False}},
-            "serverInfo": {"name": "nanolize-t8", "version": __version__},
+            "serverInfo": {"name": "nano-code2video-t8", "version": __version__},
             "instructions": "本地分镜工具。先读取工程和版本，propose 后向用户展示 diff。确认后才可应用。",
         }
     elif method == "ping":
@@ -451,7 +451,7 @@ def rpc(tools, msg):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Nanolize T8 · 本地镜头工具")
+    parser = argparse.ArgumentParser(description="Nano-Code2video T8 · 本地镜头工具")
     parser.add_argument("--home", help="本端工程资料库")
     parser.add_argument("--write", action="store_true", help="允许创建工程和确认后应用提议")
     parser.add_argument("--render", action="store_true", help="允许完整渲染")

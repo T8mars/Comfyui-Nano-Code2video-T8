@@ -5,7 +5,7 @@
     {
       "id": 1,
       "type": "T8NanoProject",
-      "title": "Nanolize · 新建 / 读取工程",
+      "title": "Nano-Code2video · 新建 / 读取工程",
       "pos": [
         0,
         60
@@ -44,11 +44,11 @@
       "properties": {
         "Node name for S&R": "T8NanoProject",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.0"
+        "ver": "1.3.1"
       },
       "widgets_values": [
         "product",
-        "Nanolize · product",
+        "Nano-Code2video · product",
         24,
         1280,
         720,
@@ -61,7 +61,7 @@
     {
       "id": 2,
       "type": "T8NanoLibrary",
-      "title": "Nanolize · 保存到节点工程库",
+      "title": "Nano-Code2video · 保存到节点工程库",
       "pos": [
         420,
         40
@@ -99,7 +99,7 @@
       "properties": {
         "Node name for S&R": "T8NanoLibrary",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.0"
+        "ver": "1.3.1"
       },
       "widgets_values": [
         "Agent 工作副本"
@@ -110,7 +110,7 @@
     {
       "id": 3,
       "type": "T8NanoExport",
-      "title": "Nanolize · 导出可编辑工程",
+      "title": "Nano-Code2video · 导出可编辑工程",
       "pos": [
         420,
         470
@@ -142,7 +142,7 @@
       "properties": {
         "Node name for S&R": "T8NanoExport",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.0"
+        "ver": "1.3.1"
       },
       "widgets_values": [
         "nfilm",

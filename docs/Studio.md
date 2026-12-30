@@ -2,9 +2,11 @@
 
 ## 第一次开机
 
-[下载 Studio Windows 版](https://github.com/T8mars/Comfyui-Nanolize-T8/releases/download/studio-v1.3.4/Nanolize-Studio-T8-v1.3.4-Windows-x64.zip)。GitHub ZIP 不含 Python 或模型。完整解压到可写目录后双击 `Nanolize Studio.exe`，确认联网安装私有运行环境及工具。建议预留 5 GB。仅「智能编导 → 本地 GGUF」需要单独[下载 Qwen3](https://huggingface.co/t8star/Nanolize-Comfy/resolve/main/Qwen3-1.7B-Q8_0.gguf?download=true)。安装后在「设置 → 模型与素材 → 选择 GGUF 文件」选中并保存。
+**旧版升级**　1.3.4 及更早版本需手动合并一次新版 ZIP。先退出并备份，保留原有资料库、模型和运行环境，之后用 `Nano-Code2video Studio.exe` 启动。[迁移步骤](Paths.md) · [图文演示与样片](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/blob/main/docs/showcase/README.md)
 
-Studio v1.3.4 在「相机 → 运镜检查」显示俯视轨迹和参数曲线。选首帧、中帧或尾帧，比对距离、焦距和机位，再点「定位到此帧」编辑或「拍本镜」试拍。检查参数不启动渲染，也不需要模型。
+[下载 Studio Windows 版](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.5/Nano-Code2video-Studio-T8-v1.3.5-Windows-x64.zip)。GitHub ZIP 不含 Python 或模型。完整解压到可写目录后双击 `Nano-Code2video Studio.exe`，确认联网安装私有运行环境及工具。建议预留 5 GB。仅「智能编导 → 本地 GGUF」需要单独[下载 Qwen3](https://huggingface.co/t8star/Nano-Code2video-Comfy/resolve/main/Qwen3-1.7B-Q8_0.gguf?download=true)。安装后在「设置 → 模型与素材 → 选择 GGUF 文件」选中并保存。
+
+Studio v1.3.5 在「相机 → 运镜检查」显示俯视轨迹和参数曲线。选首帧、中帧或尾帧，比对距离、焦距和机位，再点「定位到此帧」编辑或「拍本镜」试拍。检查参数不启动渲染，也不需要模型。
 
 不同运镜共用起点时，首帧可能相同。分镜板默认显示中帧，点尾帧比较终点。「拍本镜」只拍当前镜头，「拍全部」覆盖整个序列。固定机位、轨道或关键帧接管的参数会标出原因。长镜头的曲线按帧采样，包含当前帧、关键帧和停顿边界。
 
@@ -14,7 +16,7 @@ Studio v1.3.4 在「相机 → 运镜检查」显示俯视轨迹和参数曲线�
 
 右下角「更新与链接」可手动检查或开启自动更新。开启后每天首次启动检查并下载新版，下一次启动只替换 `app`，保留项目、模型和运行环境。需要升级启动器时，退出工作台并备份，再将新版 ZIP 内层目录的内容合并到原目录。界面组件或工具缺失时，退出后运行 `修复环境.cmd`。
 
-单独克隆 [GitHub 仓库](https://github.com/T8mars/Comfyui-Nanolize-T8)，按[首页](../README.md)创建 Python 3.12 环境并运行 `python start.py`。渲染工具与 GGUF 可在设置中指定。源码版默认把工作台数据放在 `StudioLibrary`，节点仍使用独立的 `Library`。
+单独克隆 [GitHub 仓库](https://github.com/T8mars/Comfyui-Nano-Code2video-T8)，按[首页](../README.md)创建 Python 3.12 环境并运行 `python start.py`。渲染工具与 GGUF 可在设置中指定。源码版默认把工作台数据放在 `StudioLibrary`，节点仍使用独立的 `Library`。
 
 主界面采用粉白配色。左侧管理镜头、素材和模板，中间查看画面，右侧改参数，底部拖动时间线。**预览区左上角显示画面来源**。内置样片是已渲染的参考。修改参数会自动存为新修订，重新拍摄后画面才包含改动。工作台会提示当前预览与项目的版本差异。
 

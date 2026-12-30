@@ -158,7 +158,7 @@ class HTTP:
 
     def call(self, path, payload=None, max_cost=None, blob=None, timeout=120):
         require(path.startswith("/") and not path.startswith("//"), "无效接口")
-        headers = {"Accept": "application/json", "User-Agent": "Nanolize-T8/" + __version__}
+        headers = {"Accept": "application/json", "User-Agent": "Nano-Code2video-T8/" + __version__}
         if self.token:
             headers["Authorization"] = "Bearer " + self.token
         data = None
@@ -242,7 +242,7 @@ def download(url, dest, check=None, cap=1 << 30):
             checked_url(url)
             try:
                 resp = opener.open(
-                    request.Request(url, headers={"User-Agent": "Nanolize-T8/" + __version__}), timeout=60
+                    request.Request(url, headers={"User-Agent": "Nano-Code2video-T8/" + __version__}), timeout=60
                 )
             except error.HTTPError as e:
                 if e.code in (301, 302, 303, 307, 308) and e.headers.get("Location"):

@@ -29,5 +29,5 @@ if __name__ == '__main__':
                          else "请完整解压到可写目录，使用 Diagnose.cmd 检查。")
             ctypes.windll.user32.MessageBoxW(None,
                 "启动失败。"+help_text+"\n"+str(exc)[:500],
-                "Nanolize Studio",16)
+                "Nano-Code2video Studio",16)
         sys.exit(1)

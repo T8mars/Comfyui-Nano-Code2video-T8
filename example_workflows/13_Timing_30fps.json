@@ -5,7 +5,7 @@
     {
       "id": 1,
       "type": "T8NanoProject",
-      "title": "Nanolize · 新建 / 读取工程",
+      "title": "Nano-Code2video · 新建 / 读取工程",
       "pos": [
         0,
         60
@@ -43,11 +43,11 @@
       "properties": {
         "Node name for S&R": "T8NanoProject",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.0"
+        "ver": "1.3.1"
       },
       "widgets_values": [
         "product",
-        "Nanolize · product",
+        "Nano-Code2video · product",
         24,
         1280,
         720,
@@ -99,7 +99,7 @@
       "properties": {
         "Node name for S&R": "T8NanoTiming",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.0"
+        "ver": "1.3.1"
       },
       "widgets_values": [
         30,
@@ -114,7 +114,7 @@
     {
       "id": 3,
       "type": "T8NanoInspect",
-      "title": "Nanolize · 检查工程与时间码",
+      "title": "Nano-Code2video · 检查工程与时间码",
       "pos": [
         835,
         40
@@ -164,7 +164,7 @@
       "properties": {
         "Node name for S&R": "T8NanoInspect",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.0"
+        "ver": "1.3.1"
       },
       "widgets_values": [],
       "color": "#57334a",
@@ -210,7 +210,7 @@
     {
       "id": 5,
       "type": "T8NanoRender",
-      "title": "Nanolize · 本地渲染",
+      "title": "Nano-Code2video · 本地渲染",
       "pos": [
         840,
         475
@@ -254,7 +254,7 @@
       "properties": {
         "Node name for S&R": "T8NanoRender",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.0"
+        "ver": "1.3.1"
       },
       "widgets_values": [
         "S02",
@@ -304,7 +304,7 @@
         "Node name for S&R": "SaveVideo"
       },
       "widgets_values": [
-        "Nanolize/timing",
+        "Nano-Code2video/timing",
         "auto",
         "auto"
       ],

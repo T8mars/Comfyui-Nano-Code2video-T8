@@ -5,14 +5,14 @@
     {
       "id": 1,
       "type": "T8NanoProject",
-      "title": "Nanolize · 新建 / 读取工程",
+      "title": "Nano-Code2video · 新建 / 读取工程",
       "pos": [
         0,
-        60
+        96
       ],
       "size": [
-        346,
-        510
+        319,
+        357
       ],
       "flags": {},
       "order": 0,
@@ -43,11 +43,11 @@
       "properties": {
         "Node name for S&R": "T8NanoProject",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.0"
+        "ver": "1.3.1"
       },
       "widgets_values": [
         "product",
-        "Nanolize · product",
+        "Nano-Code2video · product",
         24,
         1280,
         720,
@@ -62,12 +62,12 @@
       "type": "T8NanoTiming",
       "title": "把第二镜缩至 48 帧",
       "pos": [
-        400,
-        60
+        391,
+        96
       ],
       "size": [
-        346,
-        346
+        315,
+        306
       ],
       "flags": {},
       "order": 1,
@@ -98,7 +98,7 @@
       "properties": {
         "Node name for S&R": "T8NanoTiming",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.0"
+        "ver": "1.3.1"
       },
       "widgets_values": [
         0,
@@ -115,12 +115,12 @@
       "type": "T8NanoMatch",
       "title": "将第一镜的灯光带到第二、三镜",
       "pos": [
-        813,
-        60
+        780,
+        96
       ],
       "size": [
-        346,
-        442
+        328,
+        397
       ],
       "flags": {},
       "order": 2,
@@ -159,7 +159,7 @@
       "properties": {
         "Node name for S&R": "T8NanoMatch",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.0"
+        "ver": "1.3.1"
       },
       "widgets_values": [
         "S01",
@@ -178,12 +178,12 @@
       "type": "PreviewAny",
       "title": "核对两镜改动 · 关闭应用可先预览差异",
       "pos": [
-        1240,
-        50
+        1196,
+        0
       ],
       "size": [
-        346,
-        365
+        455,
+        283
       ],
       "flags": {},
       "order": 3,
@@ -215,12 +215,12 @@
       "type": "T8NanoInspect",
       "title": "全片时长 96 + 48 + 96 帧",
       "pos": [
-        1240,
-        495
+        1196,
+        393
       ],
       "size": [
-        346,
-        250
+        389,
+        198
       ],
       "flags": {},
       "order": 4,
@@ -264,7 +264,7 @@
       "properties": {
         "Node name for S&R": "T8NanoInspect",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.0"
+        "ver": "1.3.1"
       },
       "widgets_values": [],
       "color": "#57334a",
@@ -275,12 +275,12 @@
       "type": "T8NanoExport",
       "title": "交付 · 精简工程",
       "pos": [
-        1660,
-        365
+        1709,
+        273
       ],
       "size": [
-        346,
-        218
+        315,
+        170
       ],
       "flags": {},
       "order": 5,
@@ -303,7 +303,7 @@
       "properties": {
         "Node name for S&R": "T8NanoExport",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.0"
+        "ver": "1.3.1"
       },
       "widgets_values": [
         "active",
@@ -317,12 +317,12 @@
       "type": "T8NanoExport",
       "title": "交付 · SRT 落版字幕",
       "pos": [
-        1660,
-        675
+        1709,
+        536
       ],
       "size": [
-        346,
-        218
+        315,
+        170
       ],
       "flags": {},
       "order": 6,
@@ -345,7 +345,7 @@
       "properties": {
         "Node name for S&R": "T8NanoExport",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.0"
+        "ver": "1.3.1"
       },
       "widgets_values": [
         "srt",
@@ -409,10 +409,10 @@
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.6554307116104869,
+      "scale": 0.54652,
       "offset": [
-        130,
-        164
+        135,
+        162
       ]
     }
   },

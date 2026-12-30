@@ -28,14 +28,14 @@ def launch_config(home, write=False, render=False, project="", exe=None):
         return "'" + s.replace("'", "''") + "'"
 
     dsh = (
-        "- insert:\n  - id: mcp-nanolize\n    name: '@deepseek-ai/dsh-mcp-client'\n"
-        "    config:\n      serverName: nanolize\n      transport: stdio\n"
+        "- insert:\n  - id: mcp-nano-code2video\n    name: '@deepseek-ai/dsh-mcp-client'\n"
+        "    config:\n      serverName: nano-code2video\n      transport: stdio\n"
         "      command: " + dump(str(python)) + "\n      args: " + dump(args) + "\n"
     )
     return dict(
-        json=dump({"mcpServers": {"nanolize": entry}}, 2),
-        claude=dump({"mcpServers": {"nanolize": {"type": "stdio", **entry}}}, 2),
-        toml="[mcp_servers.nanolize]\ncommand = "
+        json=dump({"mcpServers": {"nano-code2video": entry}}, 2),
+        claude=dump({"mcpServers": {"nano-code2video": {"type": "stdio", **entry}}}, 2),
+        toml="[mcp_servers.nano-code2video]\ncommand = "
         + dump(str(python))
         + "\nargs = "
         + dump(args)

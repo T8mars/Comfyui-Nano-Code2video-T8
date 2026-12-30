@@ -10,7 +10,7 @@ function updatePanel(){
  const status=updateBusy?'正在连接 GitHub 并校验版本…':updateError||u.message||'尚未检查更新';
  const controls=u.pending?btn('studioUpdate','取消待安装更新','','light','cancel'):
   btn('studioUpdate','检查更新','history','light','check')+(u.available?btn('studioUpdate','下载 v'+u.available,'','primary','download'):'');
- return row('<h3 class="grow">Nanolize Studio　v'+esc(u.version)+'</h3>'+open('GitHub Releases'))+
+ return row('<h3 class="grow">Nano-Code2video Studio　v'+esc(u.version)+'</h3>'+open('GitHub Releases'))+
   (u.portable?flex(row('<b class="grow">自动更新</b>'+btn('studioUpdate',u.auto?'已开启 · 关闭':'已关闭 · 开启','',u.auto?'pink':'light',u.auto?'disable':'enable'))+
    muted('开启后每天首次启动时从 GitHub 检查并下载新版，核验 SHA-256，下次启动时安装。只替换 app 目录，保留项目、运行环境和模型。此处设置即时生效。')+
    row('<span class="grow" role="status">'+esc(u.pending?'v'+u.pending+' 已就绪，重启工作台安装':status)+'</span>'+(updateBusy?'':controls),'wrap')):muted('源码版请通过 Git 更新，自动更新适用于 Windows 发行包。'))+
@@ -633,7 +633,7 @@ Object.assign(actions,{
   const rec=await call('cloud_attach',{request:request||null,kind:val('remoteKind'),task:val('remoteID').trim()});
   if(active())taskDialog(rec)
  },
- help:()=>modal('Nanolize Studio · '+boot.version,'help',flex(
+ help:()=>modal('Nano-Code2video Studio · '+boot.version,'help',flex(
   '<h3>试一次只改第二镜</h3><p>选中 S02，点「环绕」再点「拍本镜」。点击中帧或尾帧查看机位变化，点「拍全部」检查整组镜头。要看连续运动，切换到「单镜」后点「动态预演」。</p>'+
   row(tag('空格  播放','rose')+tag('← → 逐帧')+tag('G 参考线')+tag('F 专注')+tag('K 相机关键帧')+tag('B 打点')+tag('M 批注')+tag('J 定位')+tag('↑ ↓ 切镜')+tag('I / O 选段')+tag('Shift + 空格 试看选段')+tag('− / + / 0 缩放与复位')+tag('Ctrl Z / Y 撤销与重做'),'wrap')+
   muted('可拖入自包含 GLB、参考图、音频或视频，拖动镜头卡改变顺序。首中尾帧用于检查构图，动态预演用于检查运动。')+

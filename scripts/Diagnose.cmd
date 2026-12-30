@@ -12,7 +12,7 @@ set "QTWEBENGINE_CHROMIUM_FLAGS=--disable-gpu --autoplay-policy=no-user-gesture-
 set "QTWEBENGINE_REMOTE_DEBUGGING="
 set "QTWEBENGINE_DISABLE_SANDBOX="
 set "QT_QPA_PLATFORM="
-echo Nanolize Studio / private Python and offline diagnostics
+echo Nano-Code2video Studio / private Python and offline diagnostics
 "%CD%\runtime\python.exe" -B -u -X utf8 -V
 echo Checking the editor, bundled video and render tools. GGUF is optional.
 "%CD%\runtime\python.exe" -I -B -u -X utf8 "%CD%\app\start.py" --self-test
@@ -21,7 +21,7 @@ if errorlevel 1 (
   pause
   exit /b 1
 ) else (
-  echo Self-test passed. Starting Nanolize Studio in compatibility mode.
-  start "" "%CD%\Nanolize Studio.exe" --software
+  echo Self-test passed. Starting Nano-Code2video Studio in compatibility mode.
+  start "" "%CD%\Nano-Code2video Studio.exe" --software
 )
 endlocal

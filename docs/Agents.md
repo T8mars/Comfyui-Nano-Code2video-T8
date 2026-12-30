@@ -4,11 +4,11 @@
 
 ## 选择接入位置
 
-工作台右上角打开「Agent」，默认限定当前工程。选择客户端并复制片段，合入该客户端已有配置。工作台只生成文本，不会修改客户端偏好或自动登录。移动安装位置、资料库或目标工程后需重新生成。两个安装都接入同一客户端时，请将其中一个服务器名 `nanolize` 改为独立名称。
+工作台右上角打开「Agent」，默认限定当前工程。选择客户端并复制片段，合入该客户端已有配置。工作台只生成文本，不会修改客户端偏好或自动登录。移动安装位置、资料库或目标工程后需重新生成。两个安装都接入同一客户端时，请将其中一个服务器名 `nano-code2video` 改为独立名称。
 
 | 客户端 | 使用哪个片段 | 如何验证 |
 | --- | --- | --- |
-| [Codex](https://developers.openai.com/codex/mcp/) | TOML，合入当前配置的 `config.toml`。避免重复同名表 | `codex mcp get nanolize`，再调用 capabilities |
+| [Codex](https://developers.openai.com/codex/mcp/) | TOML，合入当前配置的 `config.toml`。避免重复同名表 | `codex mcp get nano-code2video`，再调用 capabilities |
 | [Claude Code](https://code.claude.com/docs/en/mcp) | Claude Code JSON，合入受信任项目的 `.mcp.json` 中的 mcpServers | `claude mcp list` 检查连接并按客户端要求确认 |
 | [DeepSeek Harness / DSH](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/mcp/mcp-client/README.md) | 把 YAML 补丁保存为 `nano.yml` | `dsh --profile headless --patch nano.yml --dump-config` 检查客户端插件，再在自己的会话启用这份补丁 |
 | [Antigravity](https://antigravity.google/docs/mcp/) | 标准 MCP JSON，合入客户端管理的 MCP 配置。验收所用的 agy CLI 读取 `~/.gemini/config/mcp_config.json` | 在 MCP 设置查看启用状态，或使用 `agy mcp list`。交互对话需要客户端具备相应访问权限 |
