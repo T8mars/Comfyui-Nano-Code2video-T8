@@ -1,6 +1,6 @@
 [project]
 name = "nanolize-t8"
-version = "1.3.1"
+version = "1.3.2"
 license = { file = "LICENSE" }
 description = "Plan shots, render editable 3D storyboards in Blender, and export video, control passes and subtitles in ComfyUI."
 requires-python = ">=3.11"

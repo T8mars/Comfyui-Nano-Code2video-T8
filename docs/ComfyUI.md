@@ -9,12 +9,25 @@ Registry 安装时搜索 `Nano-Code2video T8`，核对发布者 `t8star`。[Regi
 - 先用 `16_Match_and_Handoff.json` 试运行。它会输出一份精简工程和 SRT 字幕，无需渲染器或模型。
 - 本地 3D 渲染使用 Blender 4.5 LTS，合成、音乐分析与编码使用 FFmpeg 和 ffprobe。可选的本地编导使用 llama-completion 和 [Qwen3 GGUF](https://huggingface.co/t8star/Nano-Code2video-Comfy)。
 - 推荐使用启动 ComfyUI 时的 PATH。也可以在本机资料库的 `settings.local.json` 中填写程序绝对路径，参考[配置示例](Paths.md)。移动工具后请更新配置并重启。
-- 把自有素材放进宿主 `input` 或节点额外素材目录。下拉项的数字前缀表示根目录序号。模型也可放在宿主 `models/nano-code2video`、`models/llm`、旧的 `models/nanolize`，或通过 [额外模型路径](https://docs.comfy.org/basic-concepts/models) 已注册的 `nano-code2video`、`nanolize`、`llm`、`gguf`、`text_encoders` 目录读取。共享模型只需两端选同一文件夹。重名时在本机配置中指定完整路径。
+- 本地已有文件仍可从宿主 `input` 或已配置的素材目录选择。下拉项的数字前缀表示根目录序号。可选的编导 GGUF 放在宿主 `models/nano-code2video`、`models/llm`、旧的 `models/nanolize`，或通过 [额外模型路径](https://docs.comfy.org/basic-concepts/models) 已注册的 `nano-code2video`、`nanolize`、`llm`、`gguf`、`text_encoders` 目录。共享模型只需两端选同一文件夹。重名时在本机配置中指定完整路径。
 - 缓存、任务和项目默认在节点自己的 `Library`。进程启动前可通过 `NANOFILM_NODE_HOME` 指向另一个专用目录。成果默认在宿主 `output/Nano-Code2video`，也可通过设置修改。宿主「保存视频」会另存一份到其设定位置。
 
-## 从示例开始
+## 从浏览器上传工程和素材
 
-可下载 [AURA.nfilm 练习工程](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/raw/main/sample/AURA.nfilm)。复制到宿主 input 并刷新后，连接「导入工程包 → 检查工程与时间码」，预期得到 S01、S02、S03 共 288 帧和 3 个无缺失素材。也可连接「导入工程包 → 本地渲染 → 保存视频」直接渲染成片。
+1. 用 1.3.2 或更新版本的节点打开示例 01。点第一个「新建 / 读取工程」节点底部的 **上传工程**，选择 [AURA.nfilm 练习工程](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/raw/main/sample/AURA.nfilm) 或自己的文件。上传到当前 ComfyUI 后，「工程文件」会自动选中服务器返回的文件名。
+2. 选中的工程优先于手填 JSON 和模板，保留文件中的镜头、画幅、帧率和配乐。连接自定义音乐可覆盖配乐。要恢复模板，选 `-` 并清空手填 JSON。`.nfilm` 包含素材，工程 JSON 只含清单。ComfyUI 工作流 JSON 请直接拖入画布。
+3. 只检查工程时，连接「导入工程包 → 检查工程与时间码」，同样点 **上传工程**。练习工程有 S01、S02、S03 共 288 帧，3 个素材齐全。连接「导出可编辑工程」运行后，点 **下载导出文件** 可取回保存在宿主输出目录内的文件。
+
+| 其他素材 | 如何上传 |
+| --- | --- |
+| GLB 模型、HDR / EXR 环境光 | 在「资产与布景」分别点 **上传 3D 模型**、**上传环境光**。请将依赖材质打包进单个 GLB 2.0 |
+| 贴图、参考图 | 用「加载图像」上传后，接「资产与布景」的贴图输入或「询价」的图像输入 |
+| 自定义配乐 | 用「加载音频」上传后，接工程、节拍分析或剪辑节点的 AUDIO 输入 |
+| 替换镜头 | 用「加载视频」上传后，接「回填替换片段」或剪辑节点的 VIDEO 输入，示例 03 演示替换第二镜 |
+
+上传使用当前 ComfyUI 的文件服务，无需打开服务器目录。工作流只保存文件引用。换实例或文件过期后请重新上传。云端需允许自定义前端扩展、对应的文件类型和大小，更新节点后请刷新页面。
+
+## 从示例开始
 
 | 文件开头 | 做什么 | 建议试改 |
 | --- | --- | --- |
@@ -24,7 +37,7 @@ Registry 安装时搜索 `Nano-Code2video T8`，核对发布者 `t8star`。[Regi
 | 04 Director Board | 本地规则给出运镜提议并拍分镜板 | 改角度和停顿数，对照关闭或开启应用后的结果 |
 | 05 Music Beats | 分析节拍和重排切点 | 给工程接一条 AUDIO，检查每镜拍数和尾镜长度 |
 | 06 Walk Blender | 导出漫游场景 | 打开独立 .blend 文件继续调灯和相机 |
-| 07 Project Exchange | 将副本存进节点项目库，另导出 .nfilm | 把导出包放回 input，用「导入工程包」开启新分支 |
+| 07 Project Exchange | 将副本存进节点项目库，另导出 .nfilm | 下载导出包，在「导入工程包」点「上传工程」开启新分支 |
 | 08 Optional Cloud Disabled | 首尾帧 → 询价 → 付费提交 → 查询 → 视频 | 默认关闭。演示连接顺序，未授权时预期会停止。请先看 [费用与授权](Cloud.md) |
 | 09 Local GGUF Director | 用本地 Qwen3 规划镜头 | 示例会应用提案并调用 Blender 试拍。只看建议时，把「编导提议」的文字输出接到预览，断开后续应用和拍摄分支 |
 | 10 Original Score | 导出原配乐 AUDIO | 接宿主音频预览或保存节点 |

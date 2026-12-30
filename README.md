@@ -39,6 +39,8 @@
 
 重启后搜索 `T8/Nano-Code2video`。使用 Python 3.11+ 和支持 V3、原生 VIDEO 的 ComfyUI，已在 0.48.0 验证。[安装与工具路径](docs/Paths.md) · [节点手册](docs/ComfyUI.md) · [API 示例](examples/api)
 
+**用自己的工程**　节点 1.3.2 起，打开示例 01，点第一个节点的 **上传工程**，选 `.nfilm` 或工程 JSON。上传后自动选中，保留工程中的镜头和画幅。要用模板，把「工程文件」切回 `-` 并清空手填 JSON。云端需加载节点前端扩展并允许相应文件类型。
+
 **下载下表中的 PNG 原图或 JSON，拖进 ComfyUI 画布。** PNG 内嵌了工作流，截图或转存压缩后可能丢失节点数据。
 
 | 工作流 | 练习内容 | 拖入画布 | 额外工具 |
@@ -76,7 +78,7 @@
 
 仅使用本地智能编导时需要 [Qwen3-1.7B-Q8_0.gguf · 1.83 GB](https://huggingface.co/t8star/Nano-Code2video-Comfy/resolve/main/Qwen3-1.7B-Q8_0.gguf?download=true) 和 `llama-completion`。[模型说明与校验值](https://huggingface.co/t8star/Nano-Code2video-Comfy)
 
-- **ComfyUI** 将模型放在 `ComfyUI/models/nano-code2video/`。节点 1.3.1 也会读取原来的 `models/nanolize/`。[示例 09](example_workflows/09_Local_GGUF_Director.json) 还会用 Blender 试拍。
+- **ComfyUI** 将模型放在 `ComfyUI/models/nano-code2video/`。节点也会读取原来的 `models/nanolize/`。[示例 09](example_workflows/09_Local_GGUF_Director.json) 还会用 Blender 试拍。
 - **Studio** 放在安装目录的 `models/` 内，或从 **设置 → 模型与素材 → 选择 GGUF 文件 → 保存并刷新** 指向同一份权重。
 
 **云端生成默认关闭。** 询价可能上传素材，提交生成可能产生费用。[启用前请核对授权和预算](docs/Cloud.md)。请勿将密钥写入工程、工作流或仓库。

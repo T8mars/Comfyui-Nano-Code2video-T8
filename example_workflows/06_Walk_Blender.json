@@ -43,7 +43,7 @@
       "properties": {
         "Node name for S&R": "T8NanoProject",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.1"
+        "ver": "1.3.2"
       },
       "widgets_values": [
         "walk",
@@ -103,7 +103,7 @@
       "properties": {
         "Node name for S&R": "T8NanoScene",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.1"
+        "ver": "1.3.2"
       },
       "widgets_values": [
         "keep",
@@ -154,7 +154,7 @@
       "properties": {
         "Node name for S&R": "T8NanoExport",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.1"
+        "ver": "1.3.2"
       },
       "widgets_values": [
         "blend",

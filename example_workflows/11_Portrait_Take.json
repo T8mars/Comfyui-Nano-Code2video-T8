@@ -43,7 +43,7 @@
       "properties": {
         "Node name for S&R": "T8NanoProject",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.1"
+        "ver": "1.3.2"
       },
       "widgets_values": [
         "product",
@@ -99,7 +99,7 @@
       "properties": {
         "Node name for S&R": "T8NanoLocks",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.1"
+        "ver": "1.3.2"
       },
       "widgets_values": [
         "S02",
@@ -150,7 +150,7 @@
       "properties": {
         "Node name for S&R": "T8NanoCamera",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.1"
+        "ver": "1.3.2"
       },
       "widgets_values": [
         "S02",
@@ -211,7 +211,7 @@
       "properties": {
         "Node name for S&R": "T8NanoTake",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.1"
+        "ver": "1.3.2"
       },
       "widgets_values": [
         "S02",
@@ -262,7 +262,7 @@
       "properties": {
         "Node name for S&R": "T8NanoReframe",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.1"
+        "ver": "1.3.2"
       },
       "widgets_values": [
         "9:16"
@@ -311,7 +311,7 @@
       "properties": {
         "Node name for S&R": "T8NanoBoard",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.1"
+        "ver": "1.3.2"
       },
       "widgets_values": [
         "",
@@ -413,7 +413,7 @@
       "properties": {
         "Node name for S&R": "T8NanoInspect",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.1"
+        "ver": "1.3.2"
       },
       "widgets_values": [],
       "color": "#57334a",

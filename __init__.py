@@ -1,4 +1,6 @@
-"""ComfyUI discovers only this V3 entry point. No Studio or web imports."""
+"""ComfyUI V3 entry point and browser upload controls. No Studio dependency."""
+
+WEB_DIRECTORY = "./web"
 
 
 async def comfy_entrypoint():
@@ -7,4 +9,4 @@ async def comfy_entrypoint():
     return NanoExtension()
 
 
-__all__ = ["comfy_entrypoint"]
+__all__ = ["comfy_entrypoint", "WEB_DIRECTORY"]

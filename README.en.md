@@ -39,6 +39,8 @@ Look for **Nano-Code2video T8** by `t8star` in Manager. Its [Registry](https://r
 
 Restart ComfyUI and find `T8/Nano-Code2video`. Use Python 3.11+ and a build with V3 nodes and native VIDEO support. Tested with ComfyUI 0.48.0. [Installation and paths](docs/Paths.md) · [Node guide (中文)](docs/ComfyUI.md) · [API examples](examples/api)
 
+**Use your own project**　With node pack 1.3.2 or later, open workflow 01 and click **上传工程** (Upload project) in the first node. Select an `.nfilm` bundle or project JSON. The node selects it automatically and uses its shots and dimensions. To use a template again, set the project file to `-` and clear the JSON text. Hosted services must enable the extension and allow the file type.
+
 **Download an original PNG or JSON below and drop it on the ComfyUI canvas.** Each PNG contains its workflow. Screenshots and recompressed images can lose this data.
 
 | Workflow | Exercise | Drop into ComfyUI | Extra tools |
@@ -76,7 +78,7 @@ Restart ComfyUI and find `T8/Nano-Code2video`. Use Python 3.11+ and a build with
 
 Only the local AI director needs [Qwen3-1.7B-Q8_0.gguf · 1.83 GB](https://huggingface.co/t8star/Nano-Code2video-Comfy/resolve/main/Qwen3-1.7B-Q8_0.gguf?download=true) and `llama-completion`. [Model details and checksum](https://huggingface.co/t8star/Nano-Code2video-Comfy)
 
-- **ComfyUI** looks in `ComfyUI/models/nano-code2video/`. Node pack 1.3.1 also reads the original `models/nanolize/` folder. [Workflow 09](example_workflows/09_Local_GGUF_Director.json) also calls Blender for the storyboard.
+- **ComfyUI** looks in `ComfyUI/models/nano-code2video/` and the original `models/nanolize/` folder. [Workflow 09](example_workflows/09_Local_GGUF_Director.json) also calls Blender for the storyboard.
 - **Studio** reads `models/` inside the installation. To share the same file, open **设置 → 模型与素材 → 选择 GGUF 文件** (Settings → Models and assets → Select GGUF) and click **保存并刷新**.
 
 **Cloud generation is off by default.** Quotes may upload media. Generation may incur charges. [Check permissions and spending limits (中文)](docs/Cloud.md) before enabling it. Keep keys out of projects, workflows and source control.

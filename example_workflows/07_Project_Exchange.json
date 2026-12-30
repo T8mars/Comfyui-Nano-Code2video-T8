@@ -44,7 +44,7 @@
       "properties": {
         "Node name for S&R": "T8NanoProject",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.1"
+        "ver": "1.3.2"
       },
       "widgets_values": [
         "product",
@@ -99,7 +99,7 @@
       "properties": {
         "Node name for S&R": "T8NanoLibrary",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.1"
+        "ver": "1.3.2"
       },
       "widgets_values": [
         "Agent 工作副本"
@@ -142,7 +142,7 @@
       "properties": {
         "Node name for S&R": "T8NanoExport",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.1"
+        "ver": "1.3.2"
       },
       "widgets_values": [
         "nfilm",

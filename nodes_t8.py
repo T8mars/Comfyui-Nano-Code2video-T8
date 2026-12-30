@@ -52,6 +52,7 @@ from .nano_film.production import render_movie, resize
 from .nano_film.director import suggest, camera_inputs
 from .nano_film import audio, media
 from .nano_film.cloud import Cloud, MODELS, Chat
+from .node_files import InputFiles, PROJECT_FILES, GLB_FILES, LIGHTS, download_ui
 
 PROJECT = io.Custom("NANOFILM_PROJECT")
 PROPOSAL = io.Custom("NANOFILM_PROPOSAL")
@@ -227,19 +228,20 @@ def bind_video(h, q, sid, v, fit, source_in=0.0, source_out=0.0):
             src.unlink(missing_ok=True)
 
 
-def asset_list(suffixes):
-    paths = {}
-    for n, folder in enumerate(local().roots("assets")):
-        if not folder.is_dir():
-            continue
-        for file in folder.rglob("*"):
-            if file.suffix.lower() not in suffixes or not file.is_file():
-                continue
-            if file.resolve().is_relative_to(folder):
-                paths[f"{n + 1}/{file.relative_to(folder).as_posix()}"] = file
-            if len(paths) >= 1500:
-                break
-    return paths
+def inputs(home=None):
+    return InputFiles(home or local(), folder_paths.get_input_directory())
+
+
+def project_picker(optional=False):
+    return io.Combo.Input(
+        "source",
+        display_name="工程文件",
+        options=["-", *inputs().options(PROJECT_FILES)],
+        default="-",
+        optional=optional,
+        tooltip="上传 .nfilm 或完整工程 JSON 后自动选中。工程文件优先于手填 JSON 和模板。"
+        if optional else "上传 .nfilm 或完整工程 JSON，也可选用已有文件。",
+    )
 
 
 class Project(io.ComfyNode):
@@ -254,18 +256,45 @@ class Project(io.ComfyNode):
                 scalar("fps", "帧率", 24, 1, 120),
                 scalar("width", "宽", 1280, 64, 8192, 2),
                 scalar("height", "高", 720, 64, 8192, 2),
-                text("sheet", "镜头表 JSON（留空使用模板）", "", True),
+                io.String.Input(
+                    "sheet",
+                    display_name="工程 JSON（可选）",
+                    default="",
+                    multiline=True,
+                    dynamic_prompts=False,
+                    placeholder="新建用上方模板。读取 .nfilm 请点下方「上传工程」。\n也可在这里粘贴完整工程 JSON。",
+                ),
                 choice("audio_mode", "配乐", ["builtin", "silent"]),
                 io.Audio.Input("audio", optional=True, display_name="自定义音乐"),
+                project_picker(optional=True),
             ],
             [PROJECT.Output(display_name="工程"), strout("项目 JSON")],
-            "支持本地模板、完整 JSON 和现有 AUDIO。",
+            "直接上传 .nfilm 或工程 JSON。选中工程时使用文件中的镜头、帧率、画幅与配乐。选 - 后使用手填 JSON 或模板。自定义音乐可覆盖配乐。",
         )
 
     @classmethod
-    def execute(cls, template_name, name, fps, width, height, sheet, audio_mode, audio=None):
-        if sheet.strip():
-            p = validate(json.loads(sheet))
+    def validate_inputs(cls, source="-"):
+        return inputs().check((source, PROJECT_FILES)) if source not in (None, "-") else True
+
+    @classmethod
+    def fingerprint_inputs(cls, source="-", **kwargs):
+        return inputs().fingerprint(source, PROJECT_FILES) if source not in (None, "-") else ""
+
+    @classmethod
+    def execute(cls, template_name, name, fps, width, height, sheet, audio_mode, audio=None, source="-"):
+        if source not in (None, "-"):
+            h = local()
+            p = inputs(h).project(h, source)
+        elif sheet.strip():
+            try:
+                data = json.loads(sheet)
+            except (ValueError, RecursionError) as exc:
+                raise FilmError("工程 JSON 无法解析。可清空文字，点「上传工程」选择 .nfilm 文件。") from exc
+            require(
+                isinstance(data, dict) and "shots" in data and "scene" in data,
+                "请粘贴完整工程 JSON。ComfyUI 工作流 JSON 请直接拖到画布。",
+            )
+            p = validate(data)
         else:
             p = template(
                 template_name,
@@ -286,35 +315,39 @@ class Project(io.ComfyNode):
 class Import(io.ComfyNode):
     @classmethod
     def define_schema(cls):
-        choices = ["-"] + list(asset_list({".nfilm", ".json"}))
         return node(
             "Import",
             "导入工程包",
-            [choice("source", "输入目录中的文件", choices)],
+            [project_picker()],
             [PROJECT.Output(), strout("项目 JSON")],
+            "上传 Nano-Code2video 工程包或工程 JSON，自动选中后即可运行。请勿上传 ComfyUI 工作流 JSON。",
         )
 
     @classmethod
+    def validate_inputs(cls, source):
+        return "请先上传或选择工程文件" if source == "-" else inputs().check((source, PROJECT_FILES))
+
+    @classmethod
     def fingerprint_inputs(cls, source):
-        return file_sha(asset_list({".nfilm", ".json"})[source]) if source != "-" else ""
+        return inputs().fingerprint(source, PROJECT_FILES)
 
     @classmethod
     def execute(cls, source):
-        paths = asset_list({".nfilm", ".json"})
-        require(source in paths, "请把 .nfilm 或 .json 放到 input 并刷新")
-        return result(Catalog(local()).unpack(paths[source]))
+        h = local()
+        return result(inputs(h).project(h, source))
 
 
 class Scene(io.ComfyNode):
     @classmethod
     def define_schema(cls):
+        files = inputs()
         return node(
             "Scene",
             "资产与布景",
             [
                 link(),
                 choice("preset", "主体", ["keep", *PRESETS]),
-                choice("model", "输入目录 GLB", ["-"] + list(asset_list({".glb"}))),
+                choice("model", "3D 模型 · GLB", ["-", *files.options(GLB_FILES)]),
                 choice("palette", "色板", ["keep", *PALETTES]),
                 scalar("scale", "比例", 1.0, 0.001, 100, 0.01),
                 scalar("yaw", "朝向", 0.0, -360, 360, 0.5),
@@ -323,8 +356,8 @@ class Scene(io.ComfyNode):
                 io.Image.Input("texture", optional=True, display_name="内置材质贴图"),
                 io.Combo.Input(
                     "environment",
-                    display_name="HDR 环境光",
-                    options=["-"] + list(asset_list({".hdr", ".exr"})),
+                    display_name="环境光 · HDR / EXR",
+                    options=["-", *files.options(LIGHTS)],
                     default="-",
                     optional=True,
                 ),
@@ -339,18 +372,17 @@ class Scene(io.ComfyNode):
                 ),
             ],
             [PROJECT.Output(), strout("项目 JSON")],
-            "将 GLB 放入 input 或节点素材目录。",
+            "可分别上传自包含 GLB 2.0 模型和 HDR / EXR 环境光。贴图可连接 ComfyUI 加载图像节点。",
         )
 
     @classmethod
+    def validate_inputs(cls, model="-", environment="-"):
+        return inputs().check((model, GLB_FILES), (environment, LIGHTS))
+
+    @classmethod
     def fingerprint_inputs(cls, model, environment="-", **kwargs):
-        return digest(
-            [
-                file_sha(asset_list(ext)[v])
-                for v, ext in ((model, {".glb"}), (environment, {".hdr", ".exr"}))
-                if v != "-"
-            ]
-        )
+        files = inputs()
+        return digest([files.fingerprint(model, GLB_FILES), files.fingerprint(environment, LIGHTS)])
 
     @classmethod
     def execute(
@@ -373,14 +405,14 @@ class Scene(io.ComfyNode):
         if preset != "keep":
             sc["preset"] = preset
         if model != "-":
-            sc["model"] = Catalog(h).import_file(q, asset_list({".glb"})[model], "glb")
+            sc["model"] = Catalog(h).import_file(q, inputs(h).resolve(model, GLB_FILES), "glb")
             sc["preset"] = "glb"
         if sc["preset"] != "glb" or sc["model"] != project["scene"]["model"] or glb_floor_percent == 0:
             sc.pop("glb_floor_percent", None)
         if glb_floor_percent != -1.0 and glb_floor_percent != 0:
             sc["glb_floor_percent"] = glb_floor_percent
         if environment != "-":
-            sc["env"] = Catalog(h).import_file(q, asset_list({".hdr", ".exr"})[environment], "env")
+            sc["env"] = Catalog(h).import_file(q, inputs(h).resolve(environment, LIGHTS), "env")
         if palette != "keep":
             a, b, c = PALETTES[palette]
             sc.update(palette=palette, accent=a, backdrop=b, floor=c)
@@ -820,9 +852,9 @@ class Export(io.ComfyNode):
                 ids=[shot_id] if shot_id else None,
                 glb=format == "glb",
             )
-            return io.NodeOutput(r["folder"], ui=ui.PreviewText(r["folder"]))
+            return io.NodeOutput(r["folder"], ui=download_ui(r["folder"], folder_paths.get_output_directory()))
         dest = export_file(h, project, h.directory("exports") / key(project["id"]), uid(), format)
-        return io.NodeOutput(str(dest), ui=ui.PreviewText(str(dest)))
+        return io.NodeOutput(str(dest), ui=download_ui(dest, folder_paths.get_output_directory()))
 
 
 class Store(io.ComfyNode):

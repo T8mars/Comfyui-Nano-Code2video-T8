@@ -43,7 +43,7 @@
       "properties": {
         "Node name for S&R": "T8NanoProject",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.1"
+        "ver": "1.3.2"
       },
       "widgets_values": [
         "product",
@@ -130,7 +130,7 @@
       "properties": {
         "Node name for S&R": "T8NanoControls",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.1"
+        "ver": "1.3.2"
       },
       "widgets_values": [
         "S02",
@@ -194,7 +194,7 @@
       "properties": {
         "Node name for S&R": "T8NanoQuote",
         "cnr_id": "nanolize-t8",
-        "ver": "1.3.1"
+        "ver": "1.3.2"
       },
       "widgets_values": [
         "seedance-2.6-standard-i2v",
