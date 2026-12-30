@@ -1,6 +1,6 @@
 # Nano-Code2video T8
 
-[简体中文](README.md) · **English**　｜　[Download Studio](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.5/Nano-Code2video-Studio-T8-v1.3.5-Windows-x64.zip) · [ComfyUI workflows](example_workflows) · [Gallery and walkthrough](docs/showcase/README.en.md) · [Model](https://huggingface.co/t8star/Nano-Code2video-Comfy)
+[简体中文](README.md) · **English**　｜　[Download Studio](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.6/Nano-Code2video-Studio-T8-v1.3.6-Windows-x64.zip) · [ComfyUI workflows](example_workflows) · [Gallery and walkthrough](docs/showcase/README.en.md) · [Model](https://huggingface.co/t8star/Nano-Code2video-Comfy)
 
 Build a short film from an editable 3D storyboard. Set the camera and lighting, cut to music and replace individual shots. Export MP4, Blender scenes, control passes and SRT subtitles.
 
@@ -14,7 +14,7 @@ Build a short film from an editable 3D storyboard. Set the camera and lighting, 
 
 | Start here | Try this first | Get it |
 | --- | --- | --- |
-| **Standalone Studio** | Compare two takes of shot two in the practice project | [Windows x64 · 1.3.5](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.5/Nano-Code2video-Studio-T8-v1.3.5-Windows-x64.zip) · [Checksum](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/tag/studio-v1.3.5) |
+| **Standalone Studio** | Compare two takes of shot two in the practice project | [Windows x64 · 1.3.6](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.6/Nano-Code2video-Studio-T8-v1.3.6-Windows-x64.zip) · [Checksum](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/tag/studio-v1.3.6) |
 | **Native ComfyUI nodes** | Export a project and subtitles with workflow 16, no Blender required | [31 nodes](https://registry.comfy.org/nodes/nanolize-t8) · [16 workflows](example_workflows) |
 
 Each app runs independently. Exchange projects with `.nfilm` files. Basic editing works without a model or API key.
@@ -23,11 +23,11 @@ Each app runs independently. Exchange projects with `.nfilm` files. Basic editin
 
 ## Studio
 
-[![Studio comparing takes A and B, with the timeline and score waveform below](docs/showcase/studio-compare.png)](docs/showcase/README.en.md)
+[![Live 3D preview with lighting controls and a shot scrubber](docs/showcase/studio-live.png)](docs/showcase/README.en.md)
 
-1. [Download the ZIP](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.5/Nano-Code2video-Studio-T8-v1.3.5-Windows-x64.zip), extract it to a writable directory and open `Nano-Code2video Studio.exe`. The public ZIP excludes Python and model weights. On first launch, approve the download of a private Python runtime, UI dependencies, Blender, FFmpeg and llama.cpp. The launcher verifies about 800 MB of downloads. Allow 5 GB of free space.
-2. Open **＋ → 练习工程** (practice project) and select S02. Scrub **相机 → 运镜检查** (camera motion) to see the path. Moves with a shared starting point look identical on frame one. Compare the middle and last frames.
-3. Click **拍本镜** to shoot S02 alone. Choose **单镜 → 动态预演** for motion playback. Cancel a job from the bottom bar or enable automatic updates under **更新与链接** at the lower right.
+1. [Download the ZIP](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.6/Nano-Code2video-Studio-T8-v1.3.6-Windows-x64.zip), extract it to a writable directory and open `Nano-Code2video Studio.exe`. The public ZIP excludes Python and model weights. On first launch, approve the download of a private Python runtime, UI dependencies, Blender, FFmpeg and llama.cpp. The launcher verifies about 800 MB of downloads. Allow 5 GB of free space.
+2. Open **＋ → 练习工程** (practice project), select S02 and choose **实时 3D** (Live 3D). Drag the camera sliders or try front, side and back lighting under **光效动作**. Press Space to play the shot. The image refines when you stop. [Watch the orbit](docs/showcase/live-orbit.gif)
+3. The CPU preview approximates lighting and requires no model or API key. Use **当前帧** to render a single frame or **拍本镜** to render the first, middle and last frames. Enable automatic updates under **更新与链接** in the lower right.
 
 [Studio screenshots, camera motion and films](docs/showcase/README.en.md) · [Studio guide (中文)](docs/Studio.md) · [Agents and MCP (中文)](docs/Agents.md)
 

@@ -15,7 +15,8 @@ function bindField(k,title,type='number',args='',scope='shot'){
  else if(type==='checkbox')return `<label class="check"><input type="checkbox" ${v?'checked':''} ${data}>${esc(title)}</label>`;
  else if(type==='select')html=`<select ${data}>${opt(args,v)}</select>`;
  else html=`<input type="${type}" ${data} ${args} ${type==='number'?'step="any" '+(k!=='glb_floor_percent'?'required':''):''} value="${esc(v)}">`;
- return title?field(title,html):html;
+ const item=title?field(title,html):html;
+ return type==='number'&&!locked?liveAdjustment(k,v,item,title||args.match(/aria-label="([^"]+)"/)?.[1]):item;
 }
 const sf=(k,t,y='number',args='')=>bindField(k,t,y,args,'scene');
 const pf=(k,t,y='number',args='')=>bindField(k,t,y,args,'p');
@@ -220,13 +221,41 @@ function scenePanel(){
  group([btn('props','道具 · '+g.props.length,'cube'),btn('viewSetup','四向参考','grid')])+
  muted('场景改动影响所有本地镜头，替换视频保持原样。');
 }
+function lampAngles(s,offset){
+ const scene=studioLiveScene();
+ const limit=x=>Math.round((((x+180)%360+360)%360-180)*10)/10;
+ const a=scene.pose(s,0).az,b=scene.pose(s,s.frames-1).az;
+ const first=limit(a+offset);
+ let delta=s.move==='path'?limit(b-a):b-a;
+ if(Math.abs(first+delta)>3600)delta=limit(delta);
+ return [first,Math.round((first+delta)*10)/10];
+}
+function lampPanel(){
+ const s=cur();
+ const buttons=[[0,'顺光'],[90,'侧光'],[180,'逆光']].map(([angle,name])=>{
+  let coords=null;
+  try{coords=lampAngles(s,angle)}catch{/* A coincident rail point needs correction before alignment. */}
+  const active=coords&&s.light_angle===coords[0]&&s.end_light_angle===coords[1];
+  return `<button data-act="lamp" data-v="${angle}" class="${active?'active':''}" ${isLocked('light')||!coords?'disabled':''} title="${coords?'按首尾机位设置主光角度 '+coords[0]+'° → '+coords[1]+'°，保留强度和光色':'请先修正重合的轨道机位'}">${name}</button>`;
+ }).join('');
+ return `<div class="row lampRow"><span>灯位</span><div class="seg">${buttons}</div></div>`;
+}
 function lightPanel(){
+ const s=cur(),still=s.hold===s.frames-1;
+ function motionField(k,label,track){
+  const controlled=track&&s.object_track.some(x=>Object.hasOwn(x,track));
+  const end=k.startsWith('end_')||k.endsWith('_end');
+  if(controlled||end&&still)return field(label,`<input disabled class="fromTrack" value="${controlled?'动作关键帧':'同起点'}">`);
+  return bindField(k,label);
+ }
  return row('<b>摄影棚布光</b>'+small('lockShot',isLocked('light')?'解除锁定':'锁定灯光','light'),'space')+
  group([bindField('lighting','方案','select',LIGHT),bindField('hue','光色','color')])+
+ lampPanel()+
  group([bindField('light_level','主光强度'),bindField('rim','轮廓光强度')])+
- group([bindField('light_angle','入射角 / °'),bindField('end_light_angle','结束角 / °')])+
+ group([bindField('light_angle','入射角 / °'),motionField('end_light_angle','结束角 / °')])+
  '<hr>'+row('<b>主体动作</b>'+small('lockShot',isLocked('object')?'解除锁定':'锁定动作','object'),'space')+
- group([bindField('spin','起始旋转 / °'),bindField('spin_end','结束旋转 / °'),bindField('lift','起始高度 / m'),bindField('lift_end','结束高度 / m')])+
+ group([motionField('spin','起始旋转 / °','rotation'),motionField('spin_end','结束旋转 / °','rotation'),
+  motionField('lift','起始高度 / m','location'),motionField('lift_end','结束高度 / m','location')])+
  btn('objectKeys','动作关键帧 · '+cur().object_track.length,'timeline')+
  muted('灯光和动作只应用到当前镜头。');
 }
@@ -250,6 +279,7 @@ function drawInspector(){
  if(holdPaint())return;
  const el=$('#inspector'),pos=el.scrollTop,opened=$$('#inspector details[open] summary').map(e=>e.textContent);
  const owner=[p.id,sid,inspectorTab].join('|');
+ const tune=owner===el.dataset.owner&&document.activeElement.matches('.liveKnob:focus-visible')?document.activeElement.dataset.tune:'';
  if(owner===el.dataset.owner&&document.activeElement.matches('#inspector input[type=number],#inspector input[type=text],#inspector textarea')){
   refreshInspectorLater=true;return;
  }
@@ -257,10 +287,11 @@ function drawInspector(){
  $('#insTitle').innerHTML=tag(sid,'rose')+`<b class="cut grow" title="${esc(cur().label)}">${esc(cur().label||'未命名')}</b>`+
    small('retime',seconds(cur().frames))+square('locks',cur().locks.length?'lock':'unlock','分组锁定')+square('dup','copy','复制镜头',sid);
  $('#insTabs').innerHTML=tabs('ins',{cam:'相机',scene:'场景',light:'光效动作',cut:'剪辑'},inspectorTab);
- el.innerHTML=flex((cur().replacement&&inspectorTab!=='cut'?notice('当前使用替换视频，切回本地 3D 后可看到场景修改。'):'')+
+ el.innerHTML=flex((cur().replacement&&inspectorTab!=='cut'?notice('当前使用替换视频。实时 3D 只预览原场景，导出仍使用替换视频。'):'')+
    ({cam:cameraPanel,scene:scenePanel,light:lightPanel,cut:cutPanel})[inspectorTab]());
  $$('#inspector details').forEach(el=>el.open=opened.includes(el.querySelector('summary').textContent));
  el.scrollTop=pos;
+ if(tune)el.querySelector('[data-tune="'+tune+'"]')?.focus({preventScroll:true});
 }
 function fieldSlot(el){
  return [el.dataset.scope==='shot'?sid:'',el.dataset.scope,el.dataset.field].join('|');
@@ -282,12 +313,7 @@ function handleField(el){
    delete s.source_in;delete s.source_out;
   }
   obj[k]=v;
-  if(scope==='scene'){
-   if(k==='model'){obj.preset=v?'glb':'primitives';delete obj.glb_floor_percent}
-   if(k==='preset'&&v!=='glb'){obj.model='';delete obj.glb_floor_percent}
-   if(k==='glb_floor_percent'&&!v)delete obj.glb_floor_percent;
-   if(['accent','backdrop','floor'].includes(k))obj.palette='custom';
-  }
+  if(scope==='scene')syncSceneField(obj,k,v);
  },opts);
 }
 function toggle(list,v){if(list.includes(v))list.splice(list.indexOf(v),1);else list.push(v)}
@@ -457,12 +483,21 @@ Object.assign(actions,{
    if((s.keys.length||s.rail.length||s.aim.length)&&q.revision!==revision)
     throw Error('相机轨迹已经变更，请重新选择运镜');
    return call('move',{sid:s.id,move});
-  });
+  },{previewMove:shot.id});
   if(shot.keys.length||shot.rail.length||shot.aim.length)
    return confirmAction('切换为「'+MOVES[move]+'」',shot.id+' 的自定义相机关键帧和轨道会被替换。可在修订记录里找回。',apply,'切换运镜');
   return apply();
  },
  palette:k=>edit(q=>{const [accent,backdrop,floor]=boot.palette[k];Object.assign(q.scene,{palette:k,accent,backdrop,floor})}),
+ lamp:value=>{
+  if(isLocked('light'))throw Error('请先解锁灯光');
+  pauseAtFrame();
+  if(view!=='live'){view='live';drawViewer()}
+  return edit((q,s)=>{
+   if(!s||s.locks.includes('light'))throw Error('请确认当前镜头和灯光锁定状态');
+   [s.light_angle,s.end_light_angle]=lampAngles(s,Number(value));
+  });
+ },
  freeCamera:()=>edit((q,s)=>{
   if(s.move!=='still'||s.locks.includes('camera'))throw Error('请确认当前机位和锁定状态');
   for(const k of Object.keys(keyNames))if(!s.keys.some(point=>Object.hasOwn(point,k)))s['end_'+k]=s[k];
@@ -743,7 +778,7 @@ Object.assign(actions,{
   }
   watch();
  },
- reference:()=>{closeModal();A.pause();$('#still').hidden=false;$('#still').src=url(modalContext.image);A.hidden=true;$('#stageB').hidden=true;$('#mediaLabel').textContent='构图参考 · 不参与渲染';$('#play').disabled=true;$('#screenHint').hidden=true},
+ reference:()=>{closeModal();A.pause();if(view==='live'){view='board';drawViewer()}$('#still').hidden=false;$('#still').src=url(modalContext.image);A.hidden=true;$('#stageB').hidden=true;$('#mediaLabel').textContent='构图参考 · 不参与渲染';$('#play').disabled=true;$('#screenHint').hidden=true},
  useMedia:async id=>{
   const k=p.assets[id].kind,fit=k==='video'?val('videoFit'):null;
   const range=k==='video'?readRange():null;
@@ -815,7 +850,7 @@ async function exportPanel(preview=false,section=null){
  await saveChain;
  if(!active()||sid!==id)return;
  if(saveFault)return actions.saveIssue();
- const scope=(view==='shot'||view==='compare')&&preview?'shot':'full';
+ const scope=['live','shot','compare'].includes(view)&&preview?'shot':'full';
  modal(preview?'自定义预演':'渲染与导出','export',flex(
   group([field('交付内容',select('outMode',{movie:'MP4 影片 + 逐镜素材',boards:'分镜表 + 首中尾帧',frame:'当前帧 · '+sid+' / '+local(),scene:'可编辑场景 · Blender'},'movie')),
    field('范围',select('outScope',{full:'全片 · '+total()+' 帧',shot:'当前镜头 · '+sid,section:'当前镜头的一段'},scope))])+

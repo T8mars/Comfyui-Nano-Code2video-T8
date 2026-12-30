@@ -14,15 +14,19 @@
 
 ![Studio 主界面与三镜时间线](studio-timeline.png)
 
+**实时 3D**　点中央预览区的「实时 3D」，拖动进度条检查 S02 的完整环绕。下图按时间顺序截取 36 个工作台画面。点图查看布光面板。
+
+[![实时预览 S02 从起点绕向终点](live-orbit.gif)](studio-live.png)
+
 **看运镜**　在 **运镜检查** 拖动滑块。A 版方位从 27° 变到 102°。轨迹图显示相机走到哪里，曲线显示角度如何变化。点击动图查看完整面板。
 
 <p align="center"><a href="studio-motion.png"><img width="590" alt="拖动运镜检查滑块查看环绕轨迹和曲线" src="studio-orbit.gif"></a></p>
 
-**比较两个版本**　B 版也从 27° 起拍，向左绕到 −18°，尾部停顿 8 帧。两版首帧的机位相同。选中帧或尾帧，再用 **拍本镜** 检查构图。修改参数后要重新拍摄才能在画面里看到改动。
+**比较两个版本**　B 版也从 27° 起拍，向左绕到 −18°，尾部停顿 8 帧。两版首帧的机位相同。选中帧或尾帧，再用 **拍本镜** 检查构图。实时 3D 会跟随修改，A/B 对比保留已渲染的版本。
 
 ![练习工程中 A、B 两条候选镜头的实拍对照](studio-compare.png)
 
-[下载 Studio 1.3.5](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.5/Nano-Code2video-Studio-T8-v1.3.5-Windows-x64.zip) · [工作台手册](../Studio.md)
+[下载 Studio 1.3.6](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.6/Nano-Code2video-Studio-T8-v1.3.6-Windows-x64.zip) · [工作台手册](../Studio.md)
 
 ## ComfyUI
 

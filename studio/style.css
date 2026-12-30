@@ -337,3 +337,44 @@ dialog:has(#cloudKind){height:min(622px,91vh)}
  #cloudPrompt{height:62px;min-height:52px}
 }
 #externalFiles .selectable{overflow-wrap:anywhere;min-width:0}
+
+/* Interactive shot controls use the same ruler and transport as rendered clips. */
+#liveCanvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.thumb img[data-still],.clipBody img[data-still]{outline:2px solid var(--rose);outline-offset:-2px}
+#liveControls{display:flex;align-items:center;flex:none;gap:12px;padding-top:9px;min-width:0}
+#liveMarks{flex:none}#liveMarks button{padding:0 9px;height:25px;font-size:12px}
+#liveCursor{margin:0;flex:1;min-width:32px}
+#livePosition{font-size:12px;font-weight:600;letter-spacing:.2px;white-space:nowrap;color:var(--text)}
+#liveQuality{color:var(--berry);font-size:12px;cursor:help;white-space:nowrap}
+#liveQuality::before{display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;content:"";margin:0 6px 2px 0}
+#liveQuality.settled{color:#277a6d}
+#viewer.isLive #mediaLabel::before{content:"";display:inline-block;width:7px;height:7px;margin:0 6px 1px 0;border-radius:50%;background:#ff8db3}
+#viewer.isLive #screenHint{overflow-wrap:anywhere;max-height:45%;overflow:hidden}
+.lampRow{gap:12px;font-size:12px;font-weight:550}
+.lampRow .seg{display:flex;flex:1}.lampRow button{flex:1;font-size:12px;height:26px;padding:0 5px}
+#inspector .fineTune{display:flex;flex-direction:column;min-width:0}
+#inspector .liveKnob,#liveCursor{appearance:none;height:16px;padding:0;border-radius:5px;display:block}
+#inspector .liveKnob{width:calc(100% - 6px);margin:0 3px;height:14px}
+#inspector .liveKnob::-webkit-slider-runnable-track,#liveCursor::-webkit-slider-runnable-track{height:3px;background:linear-gradient(to right,#ff96b4 var(--pos,0%),#eae9f1 var(--pos,0%));border-radius:2px}
+#inspector .liveKnob::-webkit-slider-thumb,#liveCursor::-webkit-slider-thumb{appearance:none;margin-top:-3.5px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--rose);box-shadow:0 1px 2px #bf396b24}
+#inspector .liveKnob:hover::-webkit-slider-thumb,#inspector .liveKnob:active::-webkit-slider-thumb,#liveCursor::-webkit-slider-thumb{background:var(--rose)}
+#liveCursor::-webkit-slider-thumb{width:13px;height:13px;margin-top:-5px;border-color:#fff;box-shadow:0 0 0 1px var(--rose)}
+#liveCursor:focus:not(:focus-visible),#inspector .liveKnob:focus:not(:focus-visible){box-shadow:none}
+#inspector .pairtable:has(.liveKnob){row-gap:3px}
+#inspector .pairtable .fromTrack{align-self:start}
+@container (max-width:490px){
+ #viewer #viewTabs button{padding:0 7px;font-size:12px}
+ #viewer #liveControls{gap:8px}#viewer #liveMarks button{padding:0 6px}
+ #viewer #liveQuality{display:none}
+}
+@container (max-width:390px){
+ #viewer #viewTabs button{font-size:11px;padding:0 4px}
+ #viewer #liveMarks button{padding:0 5px;font-size:11px}
+ #viewer #playerBadge,#viewer #mediaLabel{padding:3px 6px;font-size:11px;top:8px}
+ #viewer #playerBadge{right:7px}#viewer #mediaLabel{left:7px}
+}
+@container (max-width:330px){
+ #viewer #viewTabs button{padding:0 2px}
+ #viewer>.bar .square{width:22px}
+}
+@media(max-height:740px){#liveControls{padding-top:5px}#liveMarks button{height:21px}}

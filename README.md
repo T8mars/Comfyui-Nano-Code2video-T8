@@ -1,6 +1,6 @@
 # Nano-Code2video T8
 
-**简体中文** · [English](README.en.md)　｜　[下载 Studio](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.5/Nano-Code2video-Studio-T8-v1.3.5-Windows-x64.zip) · [ComfyUI 工作流](example_workflows) · [作品与教程](docs/showcase/README.md) · [模型](https://huggingface.co/t8star/Nano-Code2video-Comfy)
+**简体中文** · [English](README.en.md)　｜　[下载 Studio](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.6/Nano-Code2video-Studio-T8-v1.3.6-Windows-x64.zip) · [ComfyUI 工作流](example_workflows) · [作品与教程](docs/showcase/README.md) · [模型](https://huggingface.co/t8star/Nano-Code2video-Comfy)
 
 用 3D 分镜制作短片。调整机位和灯光，按音乐安排剪辑，再把选中的镜头换进成片。可导出 MP4、Blender 工程、控制图和 SRT 字幕。
 
@@ -14,7 +14,7 @@
 
 | 选择入口 | 第一次试用 | 获取方式 |
 | --- | --- | --- |
-| **Studio 独立工作台** | 打开练习工程，切换第二镜的两个版本 | [Windows x64 · 1.3.5](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.5/Nano-Code2video-Studio-T8-v1.3.5-Windows-x64.zip) · [校验文件](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/tag/studio-v1.3.5) |
+| **Studio 独立工作台** | 打开练习工程，切换第二镜的两个版本 | [Windows x64 · 1.3.6](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.6/Nano-Code2video-Studio-T8-v1.3.6-Windows-x64.zip) · [校验文件](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/tag/studio-v1.3.6) |
 | **ComfyUI 原生节点** | 用工作流 16 导出工程和字幕，无需 Blender | [31 个节点](https://registry.comfy.org/nodes/nanolize-t8) · [16 套工作流](example_workflows) |
 
 两端可独立运行，用 `.nfilm` 交换工程。基础功能无需模型或 API 密钥。
@@ -23,11 +23,11 @@
 
 ## Studio 工作台
 
-[![Studio 练习工程中的 A、B 两版机位，底部显示时间线与配乐波形](docs/showcase/studio-compare.png)](docs/showcase/README.md)
+[![实时 3D 工作台，右侧切换灯位，下方拖动镜头进度](docs/showcase/studio-live.png)](docs/showcase/README.md)
 
-1. [下载并解压](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.5/Nano-Code2video-Studio-T8-v1.3.5-Windows-x64.zip)到可写目录，双击 `Nano-Code2video Studio.exe`。公开 ZIP 不含 Python 和模型。首次确认后启动器下载并校验私有 Python、界面组件、Blender、FFmpeg 和 llama.cpp，约 800 MB，建议预留 5 GB。
-2. 进入 **＋ → 练习工程**，选 S02。在 **相机 → 运镜检查** 拖动滑块看轨迹。起点相同的运镜，首帧看起来一样，可切到中帧和尾帧比较。
-3. 点 **拍本镜** 只拍 S02。用 **单镜 → 动态预演** 检查连续运动。底栏可终止任务，右下角 **更新与链接** 可开启自动更新。
+1. [下载并解压](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.6/Nano-Code2video-Studio-T8-v1.3.6-Windows-x64.zip)到可写目录，双击 `Nano-Code2video Studio.exe`。公开 ZIP 不含 Python 和模型。首次确认后启动器下载并校验私有 Python、界面组件、Blender、FFmpeg 和 llama.cpp，约 800 MB，建议预留 5 GB。
+2. 进入 **＋ → 练习工程**，选 S02，点 **实时 3D**。拖动相机滑杆，或在 **光效动作** 切换顺光、侧光、逆光。空格播放本镜，停下后画面自动细化。[看运镜动图](docs/showcase/live-orbit.gif)
+3. 预览用 CPU 估算光影，无需模型或 API。点 **当前帧** 试拍，点 **拍本镜** 拍首、中、尾帧。右下角 **更新与链接** 可开启自动更新。
 
 [查看工作台全景、运镜动图与样片](docs/showcase/README.md) · [Studio 手册](docs/Studio.md) · [Agent 与 MCP](docs/Agents.md)
 

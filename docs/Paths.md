@@ -4,9 +4,9 @@
 
 ## 旧版升级 / Upgrading from Nanolize
 
-**Studio**　1.3.4 及更早版本会按旧仓库地址筛选更新，可能提示找不到正式版。请退出并备份一次，将 [Studio 1.3.5](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/tag/studio-v1.3.5) ZIP 内层目录的文件合并到原安装目录。确认新 `app` 与原有 `runtime` 同级。保留 `Library`、`models`、`tools` 和 `runtime`，改用 `Nano-Code2video Studio.exe`。原来的绝对路径可继续使用。新版在「更新与链接」检查后续更新。
+**Studio**　1.3.4 及更早版本会按旧仓库地址筛选更新，可能提示找不到正式版。请退出并备份一次，将 [Studio 1.3.6](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/tag/studio-v1.3.6) ZIP 内层目录的文件合并到原安装目录。确认新 `app` 与原有 `runtime` 同级。保留 `Library`、`models`、`tools` 和 `runtime`，改用 `Nano-Code2video Studio.exe`。原来的绝对路径可继续使用。新版在「更新与链接」检查后续更新。
 
-Studio 1.3.4 and earlier filter downloads by the previous repository name. Close Studio, back up your installation, and merge the inner folder of the 1.3.5 ZIP into that directory once. The new `app` folder should sit beside your existing `runtime`. Keep your library, models and tools. Launch `Nano-Code2video Studio.exe` and use **更新与链接** for future updates.
+Studio 1.3.4 and earlier filter downloads by the previous repository name. Close Studio, back up your installation, and merge the inner folder of the 1.3.6 ZIP into that directory once. The new `app` folder should sit beside your existing `runtime`. Keep your library, models and tools. Launch `Nano-Code2video Studio.exe` and use **更新与链接** for future updates.
 
 **ComfyUI**　保留现有安装和 `Library`。旧工程、节点 ID 和 `models/nanolize/` 继续可用。新导出默认放在 `output/Nano-Code2video/`，旧文件留在原目录。通过 Git 安装的用户可在现有插件目录中更新远端地址。
 

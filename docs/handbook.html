@@ -79,6 +79,8 @@ article .unit{min-width:0}article p[align=center]{text-align:center}
 <a class="sub" href="#Showcase-Tidal">Tidal</a>
 <a class="main" href="#Studio">工作台</a>
 <a class="sub" href="#Studio-第一次开机">第一次开机</a>
+<a class="minor" href="#Studio-实时查看运镜和布光">实时查看运镜和布光</a>
+<a class="minor" href="#Studio-试拍与更新">试拍与更新</a>
 <a class="minor" href="#Studio-一次改多个镜头">一次改多个镜头</a>
 <a class="sub" href="#Studio-练习工程">练习工程</a>
 <a class="sub" href="#Studio-素材和镜头">素材和镜头</a>
@@ -137,7 +139,7 @@ article .unit{min-width:0}article p[align=center]{text-align:center}
 <a class="sub" href="#Showcase.en-Gallery walkthrough">Gallery walkthrough</a>
 <a class="sub" href="#Showcase.en-Tidal">Tidal</a></nav>
 <article><p id="miss" hidden>没有匹配的章节。试试更短的词，或按 Esc 清除搜索。</p><section><div class="unit" id="README"><h1>Nano-Code2video T8</h1>
-<p><strong>简体中文</strong> · <a href="#README.en">English</a>　｜　<a href="https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.5/Nano-Code2video-Studio-T8-v1.3.5-Windows-x64.zip" rel="noopener noreferrer" target="_blank">下载 Studio</a> · <a href="../example_workflows/">ComfyUI 工作流</a> · <a href="#Showcase">作品与教程</a> · <a href="https://huggingface.co/t8star/Nano-Code2video-Comfy" rel="noopener noreferrer" target="_blank">模型</a></p>
+<p><strong>简体中文</strong> · <a href="#README.en">English</a>　｜　<a href="https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.6/Nano-Code2video-Studio-T8-v1.3.6-Windows-x64.zip" rel="noopener noreferrer" target="_blank">下载 Studio</a> · <a href="../example_workflows/">ComfyUI 工作流</a> · <a href="#Showcase">作品与教程</a> · <a href="https://huggingface.co/t8star/Nano-Code2video-Comfy" rel="noopener noreferrer" target="_blank">模型</a></p>
 <p>用 3D 分镜制作短片。调整机位和灯光，按音乐安排剪辑，再把选中的镜头换进成片。可导出 MP4、Blender 工程、控制图和 SRT 字幕。</p>
 </div>
 <div class="unit" id="README-同一个镜头，两种运镜"><h2>同一个镜头，两种运镜</h2>
@@ -156,7 +158,7 @@ article .unit{min-width:0}article p[align=center]{text-align:center}
 <tr>
 <td><strong>Studio 独立工作台</strong></td>
 <td>打开练习工程，切换第二镜的两个版本</td>
-<td><a href="https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.5/Nano-Code2video-Studio-T8-v1.3.5-Windows-x64.zip" rel="noopener noreferrer" target="_blank">Windows x64 · 1.3.5</a> · <a href="https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/tag/studio-v1.3.5" rel="noopener noreferrer" target="_blank">校验文件</a></td>
+<td><a href="https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.6/Nano-Code2video-Studio-T8-v1.3.6-Windows-x64.zip" rel="noopener noreferrer" target="_blank">Windows x64 · 1.3.6</a> · <a href="https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/tag/studio-v1.3.6" rel="noopener noreferrer" target="_blank">校验文件</a></td>
 </tr>
 <tr>
 <td><strong>ComfyUI 原生节点</strong></td>
@@ -171,11 +173,11 @@ article .unit{min-width:0}article p[align=center]{text-align:center}
 </blockquote>
 </div>
 <div class="unit" id="README-Studio 工作台"><h2>Studio 工作台</h2>
-<p><a href="#Showcase"><img loading="lazy" style="aspect-ratio:1590/865" src="showcase/studio-compare.png" alt="Studio 练习工程中的 A、B 两版机位，底部显示时间线与配乐波形" /></a></p>
+<p><a href="#Showcase"><img loading="lazy" style="aspect-ratio:1536/950" src="showcase/studio-live.png" alt="实时 3D 工作台，右侧切换灯位，下方拖动镜头进度" /></a></p>
 <ol>
-<li><a href="https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.5/Nano-Code2video-Studio-T8-v1.3.5-Windows-x64.zip" rel="noopener noreferrer" target="_blank">下载并解压</a>到可写目录，双击 <code>Nano-Code2video Studio.exe</code>。公开 ZIP 不含 Python 和模型。首次确认后启动器下载并校验私有 Python、界面组件、Blender、FFmpeg 和 llama.cpp，约 800 MB，建议预留 5 GB。</li>
-<li>进入 <strong>＋ → 练习工程</strong>，选 S02。在 <strong>相机 → 运镜检查</strong> 拖动滑块看轨迹。起点相同的运镜，首帧看起来一样，可切到中帧和尾帧比较。</li>
-<li>点 <strong>拍本镜</strong> 只拍 S02。用 <strong>单镜 → 动态预演</strong> 检查连续运动。底栏可终止任务，右下角 <strong>更新与链接</strong> 可开启自动更新。</li>
+<li><a href="https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.6/Nano-Code2video-Studio-T8-v1.3.6-Windows-x64.zip" rel="noopener noreferrer" target="_blank">下载并解压</a>到可写目录，双击 <code>Nano-Code2video Studio.exe</code>。公开 ZIP 不含 Python 和模型。首次确认后启动器下载并校验私有 Python、界面组件、Blender、FFmpeg 和 llama.cpp，约 800 MB，建议预留 5 GB。</li>
+<li>进入 <strong>＋ → 练习工程</strong>，选 S02，点 <strong>实时 3D</strong>。拖动相机滑杆，或在 <strong>光效动作</strong> 切换顺光、侧光、逆光。空格播放本镜，停下后画面自动细化。<a href="showcase/live-orbit.gif">看运镜动图</a></li>
+<li>预览用 CPU 估算光影，无需模型或 API。点 <strong>当前帧</strong> 试拍，点 <strong>拍本镜</strong> 拍首、中、尾帧。右下角 <strong>更新与链接</strong> 可开启自动更新。</li>
 </ol>
 <p><a href="#Showcase">查看工作台全景、运镜动图与样片</a> · <a href="#Studio">Studio 手册</a> · <a href="#Agents">Agent 与 MCP</a></p>
 </div>
@@ -285,11 +287,13 @@ article .unit{min-width:0}article p[align=center]{text-align:center}
 <div class="unit" id="Showcase-Studio"><h2>Studio</h2>
 <p>打开 <strong>＋ → 练习工程</strong>。左侧选 S02，右侧点 <strong>相机</strong>。下方的时间线能看出第二镜在配乐中的位置。</p>
 <p><img loading="lazy" style="aspect-ratio:1380/840" src="showcase/studio-timeline.png" alt="Studio 主界面与三镜时间线" /></p>
+<p><strong>实时 3D</strong>　点中央预览区的「实时 3D」，拖动进度条检查 S02 的完整环绕。下图按时间顺序截取 36 个工作台画面。点图查看布光面板。</p>
+<p><a href="showcase/studio-live.png"><img loading="lazy" style="aspect-ratio:716/432" src="showcase/live-orbit.gif" alt="实时预览 S02 从起点绕向终点" /></a></p>
 <p><strong>看运镜</strong>　在 <strong>运镜检查</strong> 拖动滑块。A 版方位从 27° 变到 102°。轨迹图显示相机走到哪里，曲线显示角度如何变化。点击动图查看完整面板。</p>
 <p align="center"><a href="showcase/studio-motion.png"><img loading="lazy" style="aspect-ratio:748/594" width="590" alt="拖动运镜检查滑块查看环绕轨迹和曲线" src="showcase/studio-orbit.gif"></a></p>
-<p><strong>比较两个版本</strong>　B 版也从 27° 起拍，向左绕到 −18°，尾部停顿 8 帧。两版首帧的机位相同。选中帧或尾帧，再用 <strong>拍本镜</strong> 检查构图。修改参数后要重新拍摄才能在画面里看到改动。</p>
+<p><strong>比较两个版本</strong>　B 版也从 27° 起拍，向左绕到 −18°，尾部停顿 8 帧。两版首帧的机位相同。选中帧或尾帧，再用 <strong>拍本镜</strong> 检查构图。实时 3D 会跟随修改，A/B 对比保留已渲染的版本。</p>
 <p><img loading="lazy" style="aspect-ratio:1590/865" src="showcase/studio-compare.png" alt="练习工程中 A、B 两条候选镜头的实拍对照" /></p>
-<p><a href="https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.5/Nano-Code2video-Studio-T8-v1.3.5-Windows-x64.zip" rel="noopener noreferrer" target="_blank">下载 Studio 1.3.5</a> · <a href="#Studio">工作台手册</a></p>
+<p><a href="https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.6/Nano-Code2video-Studio-T8-v1.3.6-Windows-x64.zip" rel="noopener noreferrer" target="_blank">下载 Studio 1.3.6</a> · <a href="#Studio">工作台手册</a></p>
 </div>
 <div class="unit" id="Showcase-ComfyUI"><h2>ComfyUI</h2>
 <p>每张节点连线图都包含可导入的工作流。点击 <strong>工作流原图</strong>，保存为 PNG 后拖入 ComfyUI 画布。如果图片被压缩过，改用 JSON。API 链接供宿主 <code>/prompt</code> 调用。 <a href="#Paths">安装与路径</a></p>
@@ -374,14 +378,25 @@ article .unit{min-width:0}article p[align=center]{text-align:center}
 </div>
 <div class="unit" id="Studio-第一次开机"><h2>第一次开机</h2>
 <p><strong>旧版升级</strong>　1.3.4 及更早版本需手动合并一次新版 ZIP。先退出并备份，保留原有资料库、模型和运行环境，之后用 <code>Nano-Code2video Studio.exe</code> 启动。<a href="#Paths">迁移步骤</a> · <a href="#Showcase">图文演示与样片</a></p>
-<p><a href="https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.5/Nano-Code2video-Studio-T8-v1.3.5-Windows-x64.zip" rel="noopener noreferrer" target="_blank">下载 Studio Windows 版</a>。GitHub ZIP 不含 Python 或模型。完整解压到可写目录后双击 <code>Nano-Code2video Studio.exe</code>，确认联网安装私有运行环境及工具。建议预留 5 GB。仅「智能编导 → 本地 GGUF」需要单独<a href="https://huggingface.co/t8star/Nano-Code2video-Comfy/resolve/main/Qwen3-1.7B-Q8_0.gguf?download=true" rel="noopener noreferrer" target="_blank">下载 Qwen3</a>。安装后在「设置 → 模型与素材 → 选择 GGUF 文件」选中并保存。</p>
-<p>Studio v1.3.5 在「相机 → 运镜检查」显示俯视轨迹和参数曲线。选首帧、中帧或尾帧，比对距离、焦距和机位，再点「定位到此帧」编辑或「拍本镜」试拍。检查参数不启动渲染，也不需要模型。</p>
-<p>不同运镜共用起点时，首帧可能相同。分镜板默认显示中帧，点尾帧比较终点。「拍本镜」只拍当前镜头，「拍全部」覆盖整个序列。固定机位、轨道或关键帧接管的参数会标出原因。长镜头的曲线按帧采样，包含当前帧、关键帧和停顿边界。</p>
+<p><a href="https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.6/Nano-Code2video-Studio-T8-v1.3.6-Windows-x64.zip" rel="noopener noreferrer" target="_blank">下载 Studio Windows 版</a>。GitHub ZIP 不含 Python 或模型。完整解压到可写目录后双击 <code>Nano-Code2video Studio.exe</code>，确认联网安装私有运行环境及工具。建议预留 5 GB。仅「智能编导 → 本地 GGUF」需要单独<a href="https://huggingface.co/t8star/Nano-Code2video-Comfy/resolve/main/Qwen3-1.7B-Q8_0.gguf?download=true" rel="noopener noreferrer" target="_blank">下载 Qwen3</a>。安装后在「设置 → 模型与素材 → 选择 GGUF 文件」选中并保存。</p>
+</div>
+<div class="unit" id="Studio-实时查看运镜和布光"><h3>实时查看运镜和布光</h3>
+<ol>
+<li>在左侧选镜头，点中央的 <strong>实时 3D</strong>。切换推近、拉远、环绕、变焦或固定机位时自动定位到中帧。同一起点的运镜首帧可能完全相同。</li>
+<li>直接拖动右侧数值框下的滑杆，也可以输入精确数值。调起点会定位到首帧，调终点会定位到尾帧。拖动期间显示快速草图，松手后自动细化并保存一次。起止机位若由轨道、关键帧或停顿控制，面板会标明原因。</li>
+<li>在 <strong>光效动作</strong> 选择灯光方案。点 <strong>顺光、侧光或逆光</strong>，让主光分别从相机方向、侧面或主体背后照来。按钮根据首尾机位设置两个入射角，保留强度和光色。仍可单独调整角度、轮廓光、主体旋转和高度。</li>
+<li>拖动画面下的进度条，或点 <strong>首帧、中帧、尾帧</strong> 检查构图。空格播放或暂停本镜，左右方向键逐帧查看。用 <strong>相机 → 运镜检查</strong> 可查看俯视轨迹、参数曲线、关键帧和停顿边界。</li>
+<li>点 <strong>当前帧</strong> 核对正式渲染的光影，点 <strong>拍本镜</strong> 拍首、中、尾帧。要检查带配乐的连续画面，在实时 3D 中点 <strong>动态预演</strong> 只渲染当前镜头，切到 <strong>全片</strong> 再点则预演整片。</li>
+</ol>
+<p>实时 3D 在本机 CPU 上运行，不需要模型、API 密钥或 Blender 进程。播放时可能跳帧以跟上镜头时长。画面按当前场景估算材质、反射、光影、景深和落版文字，采样噪声、种子和自定义字体等效果请以正式试拍或导出为准。</p>
+<p>静态 GLB、贴图和环境光按需载入。较大的模型会简化，骨骼或变形动画显示静态姿态。模型缺失、压缩格式不支持或场景过大时，画面会标明占位或简化情况。实时预览不会修改素材原文件。使用替换视频时，这里只显示原 3D 场景。请到 <strong>剪辑 → 选取素材区间</strong> 查看原片，成片沿用已选择的替换视频。</p>
+</div>
+<div class="unit" id="Studio-试拍与更新"><h3>试拍与更新</h3>
 <p>参数无效时工作台会暂停提交，点「返回修改」修正，或选「保留原值」后重新拍摄。剪短镜头后，单帧和导出范围按新长度计算。多画幅续渲会检查上次成果，发现文件缺失或变动时另建输出目录，保留原文件。</p>
 <p>云端面板会提示参考图数量和描述要求。用上下箭头调整首尾帧或多视角顺序。切换模型时会保留兼容的设置，变更外发内容后需重新确认。询价可能上传选定素材，提交付费生成前还需单独确认。</p>
 <p>右下角「更新与链接」可手动检查或开启自动更新。开启后每天首次启动检查并下载新版，下一次启动只替换 <code>app</code>，保留项目、模型和运行环境。需要升级启动器时，退出工作台并备份，再将新版 ZIP 内层目录的内容合并到原目录。界面组件或工具缺失时，退出后运行 <code>修复环境.cmd</code>。</p>
 <p>单独克隆 <a href="#README">GitHub 仓库</a>，按<a href="#README">首页</a>创建 Python 3.12 环境并运行 <code>python start.py</code>。渲染工具与 GGUF 可在设置中指定。源码版默认把工作台数据放在 <code>StudioLibrary</code>，节点仍使用独立的 <code>Library</code>。</p>
-<p>主界面采用粉白配色。左侧管理镜头、素材和模板，中间查看画面，右侧改参数，底部拖动时间线。<strong>预览区左上角显示画面来源</strong>。内置样片是已渲染的参考。修改参数会自动存为新修订，重新拍摄后画面才包含改动。工作台会提示当前预览与项目的版本差异。</p>
+<p>左侧管理镜头、素材和模板，中间查看画面，右侧改参数，底部拖动时间线。<strong>预览区左上角显示画面来源</strong>。实时 3D 和带粉色边框的当前镜头缩略图会跟随修改，内置样片、历史成片和已拍分镜保留原画面。</p>
 <p>第一次建议按下面的顺序体验。遇到耗时任务，可继续改别的镜头或在底栏查看任务。</p>
 <ol>
 <li>进入「声场 · 耳机发布片」，点击播放，试听内置的 120 BPM 配乐。原始项目为 1280 × 720、24 fps、3 镜共 288 帧。</li>
@@ -462,7 +477,7 @@ article .unit{min-width:0}article p[align=center]{text-align:center}
 <p>点击时间码或按 J，可用全片或指定镜头作基准。直接填整数帧号，或输入「分:秒:帧」。时间从 0 开始。24 fps 时，<code>00:05:03</code> 对应全片第 123 帧。上下方向键切换镜头，Home 和 End 回到本镜首尾。用时间线右上角的加减号或按住 Ctrl 滚轮缩放，点倍数恢复全景。</p>
 <ol>
 <li>选中一个镜头，沿时间线拖到第一帧，按 I。定位到最后一帧，按 O。标记<strong>包含首尾两帧</strong>，单帧选段也有效。</li>
-<li>Shift + 空格循环播放屏幕上现有的预览，Esc 停止。模板样片和旧版本都沿用原来的画面。改完参数后要看新效果，请点时间线的「选段 → 预演选段」。</li>
+<li>Shift + 空格循环播放选段，Esc 停止。实时 3D 会按当前参数预览选段。模板样片和历史版本保留原画面。要核对实际成片，请点「选段 → 预演选段」。</li>
 <li>选择「导出选段」会自动转换为结束帧不包含的范围。例如标记 27 至 54 帧，导出框显示 27 到 55，共 28 帧。保持画幅和质量一致可复用已完成帧。</li>
 <li>选段只在本次工作中保留，不会裁短原片。切换工程、重启或改变相关时长和帧率后请重新标记。</li>
 </ol>
@@ -863,8 +878,8 @@ article .unit{min-width:0}article p[align=center]{text-align:center}
 <p><a href="#README">简体中文</a> · <a href="#README.en">English</a> · <a href="https://huggingface.co/t8star/Nano-Code2video-Comfy" rel="noopener noreferrer" target="_blank">Qwen3 GGUF</a></p>
 </div>
 <div class="unit" id="Paths-旧版升级 / Upgrading from Nanolize"><h2>旧版升级 / Upgrading from Nanolize</h2>
-<p><strong>Studio</strong>　1.3.4 及更早版本会按旧仓库地址筛选更新，可能提示找不到正式版。请退出并备份一次，将 <a href="https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/tag/studio-v1.3.5" rel="noopener noreferrer" target="_blank">Studio 1.3.5</a> ZIP 内层目录的文件合并到原安装目录。确认新 <code>app</code> 与原有 <code>runtime</code> 同级。保留 <code>Library</code>、<code>models</code>、<code>tools</code> 和 <code>runtime</code>，改用 <code>Nano-Code2video Studio.exe</code>。原来的绝对路径可继续使用。新版在「更新与链接」检查后续更新。</p>
-<p>Studio 1.3.4 and earlier filter downloads by the previous repository name. Close Studio, back up your installation, and merge the inner folder of the 1.3.5 ZIP into that directory once. The new <code>app</code> folder should sit beside your existing <code>runtime</code>. Keep your library, models and tools. Launch <code>Nano-Code2video Studio.exe</code> and use <strong>更新与链接</strong> for future updates.</p>
+<p><strong>Studio</strong>　1.3.4 及更早版本会按旧仓库地址筛选更新，可能提示找不到正式版。请退出并备份一次，将 <a href="https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/tag/studio-v1.3.6" rel="noopener noreferrer" target="_blank">Studio 1.3.6</a> ZIP 内层目录的文件合并到原安装目录。确认新 <code>app</code> 与原有 <code>runtime</code> 同级。保留 <code>Library</code>、<code>models</code>、<code>tools</code> 和 <code>runtime</code>，改用 <code>Nano-Code2video Studio.exe</code>。原来的绝对路径可继续使用。新版在「更新与链接」检查后续更新。</p>
+<p>Studio 1.3.4 and earlier filter downloads by the previous repository name. Close Studio, back up your installation, and merge the inner folder of the 1.3.6 ZIP into that directory once. The new <code>app</code> folder should sit beside your existing <code>runtime</code>. Keep your library, models and tools. Launch <code>Nano-Code2video Studio.exe</code> and use <strong>更新与链接</strong> for future updates.</p>
 <p><strong>ComfyUI</strong>　保留现有安装和 <code>Library</code>。旧工程、节点 ID 和 <code>models/nanolize/</code> 继续可用。新导出默认放在 <code>output/Nano-Code2video/</code>，旧文件留在原目录。通过 Git 安装的用户可在现有插件目录中更新远端地址。</p>
 <p>Keep your existing node folder and <code>Library</code>. Prior projects, node IDs and <code>models/nanolize/</code> remain compatible. New exports default to <code>output/Nano-Code2video/</code>. Older files stay in place. For Git installations only, run the following inside the existing plugin directory.</p>
 <pre><code class="language-bash">git remote set-url origin https://github.com/T8mars/Comfyui-Nano-Code2video-T8.git
@@ -1218,7 +1233,7 @@ $job = $preview | ConvertTo-Json -Compress | &amp; $python -B -X utf8 $entry pro
 </div>
 </section>
 <section><div class="unit" id="README.en"><h1>Nano-Code2video T8</h1>
-<p><a href="#README">简体中文</a> · <strong>English</strong>　｜　<a href="https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.5/Nano-Code2video-Studio-T8-v1.3.5-Windows-x64.zip" rel="noopener noreferrer" target="_blank">Download Studio</a> · <a href="../example_workflows/">ComfyUI workflows</a> · <a href="#Showcase.en">Gallery and walkthrough</a> · <a href="https://huggingface.co/t8star/Nano-Code2video-Comfy" rel="noopener noreferrer" target="_blank">Model</a></p>
+<p><a href="#README">简体中文</a> · <strong>English</strong>　｜　<a href="https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.6/Nano-Code2video-Studio-T8-v1.3.6-Windows-x64.zip" rel="noopener noreferrer" target="_blank">Download Studio</a> · <a href="../example_workflows/">ComfyUI workflows</a> · <a href="#Showcase.en">Gallery and walkthrough</a> · <a href="https://huggingface.co/t8star/Nano-Code2video-Comfy" rel="noopener noreferrer" target="_blank">Model</a></p>
 <p>Build a short film from an editable 3D storyboard. Set the camera and lighting, cut to music and replace individual shots. Export MP4, Blender scenes, control passes and SRT subtitles.</p>
 </div>
 <div class="unit" id="README.en-One shot, two camera moves"><h2>One shot, two camera moves</h2>
@@ -1237,7 +1252,7 @@ $job = $preview | ConvertTo-Json -Compress | &amp; $python -B -X utf8 $entry pro
 <tr>
 <td><strong>Standalone Studio</strong></td>
 <td>Compare two takes of shot two in the practice project</td>
-<td><a href="https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.5/Nano-Code2video-Studio-T8-v1.3.5-Windows-x64.zip" rel="noopener noreferrer" target="_blank">Windows x64 · 1.3.5</a> · <a href="https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/tag/studio-v1.3.5" rel="noopener noreferrer" target="_blank">Checksum</a></td>
+<td><a href="https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.6/Nano-Code2video-Studio-T8-v1.3.6-Windows-x64.zip" rel="noopener noreferrer" target="_blank">Windows x64 · 1.3.6</a> · <a href="https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/tag/studio-v1.3.6" rel="noopener noreferrer" target="_blank">Checksum</a></td>
 </tr>
 <tr>
 <td><strong>Native ComfyUI nodes</strong></td>
@@ -1252,11 +1267,11 @@ $job = $preview | ConvertTo-Json -Compress | &amp; $python -B -X utf8 $entry pro
 </blockquote>
 </div>
 <div class="unit" id="README.en-Studio"><h2>Studio</h2>
-<p><a href="#Showcase.en"><img loading="lazy" style="aspect-ratio:1590/865" src="showcase/studio-compare.png" alt="Studio comparing takes A and B, with the timeline and score waveform below" /></a></p>
+<p><a href="#Showcase.en"><img loading="lazy" style="aspect-ratio:1536/950" src="showcase/studio-live.png" alt="Live 3D preview with lighting controls and a shot scrubber" /></a></p>
 <ol>
-<li><a href="https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.5/Nano-Code2video-Studio-T8-v1.3.5-Windows-x64.zip" rel="noopener noreferrer" target="_blank">Download the ZIP</a>, extract it to a writable directory and open <code>Nano-Code2video Studio.exe</code>. The public ZIP excludes Python and model weights. On first launch, approve the download of a private Python runtime, UI dependencies, Blender, FFmpeg and llama.cpp. The launcher verifies about 800 MB of downloads. Allow 5 GB of free space.</li>
-<li>Open <strong>＋ → 练习工程</strong> (practice project) and select S02. Scrub <strong>相机 → 运镜检查</strong> (camera motion) to see the path. Moves with a shared starting point look identical on frame one. Compare the middle and last frames.</li>
-<li>Click <strong>拍本镜</strong> to shoot S02 alone. Choose <strong>单镜 → 动态预演</strong> for motion playback. Cancel a job from the bottom bar or enable automatic updates under <strong>更新与链接</strong> at the lower right.</li>
+<li><a href="https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.6/Nano-Code2video-Studio-T8-v1.3.6-Windows-x64.zip" rel="noopener noreferrer" target="_blank">Download the ZIP</a>, extract it to a writable directory and open <code>Nano-Code2video Studio.exe</code>. The public ZIP excludes Python and model weights. On first launch, approve the download of a private Python runtime, UI dependencies, Blender, FFmpeg and llama.cpp. The launcher verifies about 800 MB of downloads. Allow 5 GB of free space.</li>
+<li>Open <strong>＋ → 练习工程</strong> (practice project), select S02 and choose <strong>实时 3D</strong> (Live 3D). Drag the camera sliders or try front, side and back lighting under <strong>光效动作</strong>. Press Space to play the shot. The image refines when you stop. <a href="showcase/live-orbit.gif">Watch the orbit</a></li>
+<li>The CPU preview approximates lighting and requires no model or API key. Use <strong>当前帧</strong> to render a single frame or <strong>拍本镜</strong> to render the first, middle and last frames. Enable automatic updates under <strong>更新与链接</strong> in the lower right.</li>
 </ol>
 <p><a href="#Showcase.en">Studio screenshots, camera motion and films</a> · <a href="#Studio">Studio guide (中文)</a> · <a href="#Agents">Agents and MCP (中文)</a></p>
 </div>
@@ -1366,11 +1381,13 @@ $job = $preview | ConvertTo-Json -Compress | &amp; $python -B -X utf8 $entry pro
 <div class="unit" id="Showcase.en-Studio"><h2>Studio</h2>
 <p>Open <strong>＋ → 练习工程</strong> (practice project). Select S02 on the left and <strong>相机</strong> (Camera) on the right. The timeline shows where the shot falls against the music.</p>
 <p><img loading="lazy" style="aspect-ratio:1380/840" src="showcase/studio-timeline.png" alt="Studio with the three-shot timeline" /></p>
+<p><strong>Live 3D</strong>　Choose <strong>实时 3D</strong> and scrub through the orbit in S02. This sequence shows 36 frames captured in Studio. Click it to see the lighting controls.</p>
+<p><a href="showcase/studio-live.png"><img loading="lazy" style="aspect-ratio:716/432" src="showcase/live-orbit.gif" alt="Scrubbing the live preview of the S02 orbit" /></a></p>
 <p><strong>Inspect motion</strong>　Scrub <strong>运镜检查</strong>. In take A the azimuth moves from 27° to 102°. The path shows camera position and the curve shows how the angle changes. Click the animation for the full panel.</p>
 <p align="center"><a href="showcase/studio-motion.png"><img loading="lazy" style="aspect-ratio:748/594" width="590" alt="Scrubbing the orbit and its angle curve" src="showcase/studio-orbit.gif"></a></p>
-<p><strong>Compare takes</strong>　B also starts at 27°. It orbits left to −18° and holds for eight frames. The starting poses match. Select the middle or final frame and click <strong>拍本镜</strong> to shoot S02 alone. Reshoot after an edit to see the new settings in the preview.</p>
+<p><strong>Compare takes</strong>　B also starts at 27°. It orbits left to −18° and holds for eight frames. The starting poses match. Select the middle or final frame and click <strong>拍本镜</strong> to shoot S02 alone. Live 3D follows your edits. A/B keeps the rendered takes available for comparison.</p>
 <p><img loading="lazy" style="aspect-ratio:1590/865" src="showcase/studio-compare.png" alt="Take A and B in the practice project" /></p>
-<p><a href="https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.5/Nano-Code2video-Studio-T8-v1.3.5-Windows-x64.zip" rel="noopener noreferrer" target="_blank">Download Studio 1.3.5</a> · <a href="#Studio">Studio guide (中文)</a></p>
+<p><a href="https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.6/Nano-Code2video-Studio-T8-v1.3.6-Windows-x64.zip" rel="noopener noreferrer" target="_blank">Download Studio 1.3.6</a> · <a href="#Studio">Studio guide (中文)</a></p>
 </div>
 <div class="unit" id="Showcase.en-ComfyUI"><h2>ComfyUI</h2>
 <p>Each graph below is an importable workflow. Open <strong>Workflow PNG</strong>, save the original and drop it on the ComfyUI canvas. Use JSON if the image was recompressed. The API links are for the host’s <code>/prompt</code> endpoint. <a href="#Paths">Setup and paths</a></p>

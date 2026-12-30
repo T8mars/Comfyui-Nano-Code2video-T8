@@ -3,7 +3,7 @@
 import os
 import sys
 
-VERSION = "1.3.5"
+VERSION = "1.3.6"
 
 
 def startup_stage(stage):

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' qrc:; style-src 'self' 'unsafe-inline'; img-src 'self' file: data:; media-src 'self' file: blob:; font-src 'self'; object-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' qrc:; worker-src blob:; style-src 'self' 'unsafe-inline'; img-src 'self' file: data:; media-src 'self' file: blob:; font-src 'self'; object-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Nano-Code2video Studio</title>
 <link rel="stylesheet" href="style.css">
 <script src="qrc:///qtwebchannel/qwebchannel.js" defer></script>
@@ -11,6 +11,9 @@
 <script src="panels.js" defer></script>
 <script src="integrations.js" defer></script>
 <script src="craft.js" defer></script>
+<script src="live_scene.js" defer></script>
+<script src="live_raster.js" defer></script>
+<script src="live.js" defer></script>
 </head>
 <body>
 <div id="shell">
@@ -44,6 +47,7 @@
     </div>
     <div id="screen">
       <div id="players"><div class="stage" id="stageA"><video id="a" playsinline preload="auto"></video><img id="still" alt="">
+        <canvas id="liveCanvas" hidden role="img" aria-label="当前镜头的实时三维草图"></canvas>
         <div id="unshot" hidden><strong id="unshotName"></strong><span id="unshotFrame"></span><button data-act="frame" class="btn primary"><i data-icon="camera"></i>试拍当前帧</button></div>
         <div id="guides" hidden></div></div>
       <div class="stage" id="stageB" hidden><video id="b" muted playsinline preload="auto"></video></div></div>
@@ -52,6 +56,16 @@
       <button id="resetView" data-act="expand" title="退出专注模式"><i data-icon="collapse"></i></button>
     </div>
     <div id="alternates" hidden></div>
+    <div id="liveControls" hidden>
+      <div class="seg" id="liveMarks">
+        <button data-act="liveAt" data-v="0" title="定位到镜头起点">首帧</button>
+        <button data-act="liveAt" data-v="1" title="定位到镜头中间">中帧</button>
+        <button data-act="liveAt" data-v="2" title="定位到镜头终点">尾帧</button>
+      </div>
+      <input id="liveCursor" type="range" min="0" step="1" aria-label="拖动查看本镜运镜">
+      <output id="livePosition" for="liveCursor"></output>
+      <span id="liveQuality" title="CPU 快速预览，停下后自动细化。材质、光影与景深为近似效果，点「当前帧」试拍核对。">近似光影</span>
+    </div>
     <div class="transport row">
       <button class="timer" data-act="jump" title="定位时间码或帧号 J"><b id="clock">00:00:00</b><span id="duration"></span></button>
       <div class="row transportButtons">

@@ -14,15 +14,19 @@ Open **＋ → 练习工程** (practice project). Select S02 on the left and **�
 
 ![Studio with the three-shot timeline](studio-timeline.png)
 
+**Live 3D**　Choose **实时 3D** and scrub through the orbit in S02. This sequence shows 36 frames captured in Studio. Click it to see the lighting controls.
+
+[![Scrubbing the live preview of the S02 orbit](live-orbit.gif)](studio-live.png)
+
 **Inspect motion**　Scrub **运镜检查**. In take A the azimuth moves from 27° to 102°. The path shows camera position and the curve shows how the angle changes. Click the animation for the full panel.
 
 <p align="center"><a href="studio-motion.png"><img width="590" alt="Scrubbing the orbit and its angle curve" src="studio-orbit.gif"></a></p>
 
-**Compare takes**　B also starts at 27°. It orbits left to −18° and holds for eight frames. The starting poses match. Select the middle or final frame and click **拍本镜** to shoot S02 alone. Reshoot after an edit to see the new settings in the preview.
+**Compare takes**　B also starts at 27°. It orbits left to −18° and holds for eight frames. The starting poses match. Select the middle or final frame and click **拍本镜** to shoot S02 alone. Live 3D follows your edits. A/B keeps the rendered takes available for comparison.
 
 ![Take A and B in the practice project](studio-compare.png)
 
-[Download Studio 1.3.5](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.5/Nano-Code2video-Studio-T8-v1.3.5-Windows-x64.zip) · [Studio guide (中文)](../Studio.md)
+[Download Studio 1.3.6](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/releases/download/studio-v1.3.6/Nano-Code2video-Studio-T8-v1.3.6-Windows-x64.zip) · [Studio guide (中文)](../Studio.md)
 
 ## ComfyUI
 

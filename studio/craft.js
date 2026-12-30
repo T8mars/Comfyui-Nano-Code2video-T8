@@ -85,7 +85,7 @@ function activeSpan(){
 }
 function updateSpan(){
  const a=activeSpan(),mark=$('#selection'),open=$('#rangeBtn');
- if(rangeLoop&&(!a||A.hidden||start()+a.first!==rangeLoop.first||a.end+start()!==rangeLoop.end))cancelSpanLoop();
+ if(rangeLoop&&(!a||A.hidden&&view!=='live'||start()+a.first!==rangeLoop.first||a.end+start()!==rangeLoop.end))cancelSpanLoop();
  mark.hidden=!a;open.classList.toggle('active',!!a);
  const label=a?a.first+'–'+(a.end-1)+' 帧':'选段';
  if($('#rangeName').textContent!==label)$('#rangeName').textContent=label;
@@ -117,6 +117,7 @@ function readSpan(){
  return {first,end};
 }
 function canPlaySpan(r){
+ if(view==='live')return true;
  return !A.hidden&&playbackLength>0&&previewFps===p.fps&&start()+r.first>=playbackStart&&start()+r.end<=playbackStart+playbackLength;
 }
 function previewSpan(){
@@ -124,7 +125,7 @@ function previewSpan(){
  try{
   const r=readSpan();
   info.textContent='全片第 '+(start()+r.first)+'–'+(start()+r.end-1)+' 帧   ·   '+(r.end-r.first)+' 帧   ·   '+seconds(r.end-r.first);
-  watch.textContent=canPlaySpan(r)?'试看使用屏幕上已选的画面。修改后先预演选段，即可检查新的结果。':'当前预览没有覆盖选段。先用本机预演选段。';
+  watch.textContent=view==='live'?'按当前镜头参数循环播放实时 3D 草图。':canPlaySpan(r)?'试看使用屏幕上已选的画面。修改后先预演选段，即可检查新的结果。':'当前预览没有覆盖选段。先用本机预演选段。';
   go.forEach(b=>b.disabled=b.dataset.act==='spanWatch'&&!canPlaySpan(r));
  }catch(e){info.textContent=e.message;watch.textContent='';go.forEach(b=>b.disabled=true)}
 }
@@ -146,13 +147,14 @@ function restartRange(){
  if(!rangeLoop)return;
  const first=rangeLoop.first;
  seekFrame(first);
+ if(view==='live'){livePreview.start();return}
  A.play().then(()=>{if(rangeLoop&&!A.paused&&!$('#stageB').hidden)return B.play()}).catch(e=>{if(e.name!=='AbortError')fail(e)});
 }
 function playSpan(){
  const r=activeSpan();
  if(!r)throw Error('先在当前镜头用 I、O 标记选段');
  if(!canPlaySpan(r))throw Error('请先预演选段，或切到覆盖该区间的版本');
- if(rangeLoop&&!A.paused){pauseAtFrame();cancelSpanLoop();return}
+ if(rangeLoop&&(!A.paused||livePreview.playing())){pauseAtFrame();cancelSpanLoop();return}
  A.pause();B.pause();
  rangeLoop={first:start()+r.first,end:start()+r.end};
  $('[data-act=loop]').classList.add('active');

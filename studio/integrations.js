@@ -205,7 +205,7 @@ Object.assign(actions,{
   missing=checked.missing;unknown=checked.unknown;
   if(!await readReports()||workspaceGeneration!==owner||p.id!==current.project||p.revision!==current.revision)return;
   if(epoch!==modalEpoch||dialog.open){updateStatus();return}
-  if(!typingField&&!saving&&A.paused)drawAll();
+  if(!typingField&&!saving&&A.paused&&!livePreview.playing())drawAll();
   else updateStatus();
   settingsReturn=target;returnSettings();
   toast(configPage==='models'?'已保存 · 发现 '+indexedModels.length+' 个模型文件':'已保存本机设置');

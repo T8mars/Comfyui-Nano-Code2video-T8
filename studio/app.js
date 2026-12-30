@@ -134,6 +134,7 @@ function overlayTarget(){
  for(const id of ['#busy','#toasts'])target.append($(id));
 }
 function modal(title,icon,html,buttons='',width=600,id=''){
+ livePreview.pause();
  if(currentModal==='motion')delete modalContext.motion;
  modalEpoch++;dialog.removeAttribute('aria-busy');
  $$('#modalBody video,#modalBody audio').forEach(m=>m.pause());
@@ -213,14 +214,15 @@ function clearRejected(){
 }
 function submitField(el){
  if(typingField===el)typingField=null;
- if(!el.isConnected||el.disabled){markPending();return}
+ if(!el.isConnected||el.disabled){livePreview.release(el);markPending();return}
  if(!el.checkValidity()){
   const id=p.id,slot=fieldSlot(el),message=fieldMessage(el,el.validationMessage||'请填写有效的数值');
-  el.value=el.defaultValue;
+  el.value=el.defaultValue;livePreview.release(el);
   markPending();fail(Error(message+' 已保留原值。'));
   return serial(()=>rejectedField(id,slot,message));
  }
- return handleField(el);
+ const token=livePreview.input(el);
+ return handleField(el).finally(()=>livePreview.release(el,token));
 }
 function commitInput(){
  const el=typingField;
@@ -235,7 +237,8 @@ function serial(fn){
 function remember(){
  undo.push(p);if(undo.length>60)undo.shift();redo=[];
 }
-function accept(q,{rememberUndo=true,selectID='',seek=false,reset=false}={}){
+function accept(q,{rememberUndo=true,selectID='',seek=false,reset=false,previewMove='',viewEpoch}={}){
+ const old=p,prior=sid;
  if(rememberUndo&&p&&q.revision!==p.revision)remember();
  const offset=p?local():0;
  // A manual choice of an earlier render belongs to that edit only.
@@ -246,9 +249,11 @@ function accept(q,{rememberUndo=true,selectID='',seek=false,reset=false}={}){
  if(!which(sid))sid=p.shots[0].id;
  frame=start()+clamp(seek?0:offset,0,cur().frames-1);
  if(reset){undo=[];redo=[];frame=0;sid=cur().id}
+ else if(prior===sid)livePreview.accept(old,previewMove,viewEpoch);
  drawAll();
 }
 function edit(fn,opts={}){
+ opts={viewEpoch:livePreview.epoch(),...opts};
  const id=p.id,chosen=sid;
  saving++;saved('保存中');markPending();
  return serial(async()=>{
@@ -266,6 +271,7 @@ function edit(fn,opts={}){
    changed=await fn(q,s)||q;
    if(JSON.stringify(changed)===JSON.stringify(base)){
     if(opts.slot&&saveFault?.slot===opts.slot)clearRejected();
+    if(opts.previewMove===sid&&opts.viewEpoch===livePreview.epoch())livePreview.move();
     return;
    }
    if(fault){
@@ -312,7 +318,8 @@ function activate(r){
  if(saveFault?.draft||typingField)throw Error('请先处理顶部未保存的修改');
  workspaceGeneration++;
  closeModal();projects=r.projects;reports=r.reports;missing=r.missing||[];unknown=r.unknown||[];
- A.pause();B.pause();selectedRender='';pins={};view='movie';leftTab='list';inspectorTab='cam';
+ livePreview.reset();
+ A.pause();B.pause();selectedRender='';pins={};view=livePreview.initial(r.project);leftTab='list';inspectorTab='cam';
  resetWorkspace();sid=r.project.shots[0].id;audioSignature='';score=null;accept(r.project,{reset:true,rememberUndo:false});
  if(missing.length||unknown.length)showIssues();
 }
@@ -366,7 +373,7 @@ function setShot(id,{position=null,seek=true,scroll=false}={}){
   drawInspector();
   if(scroll)$('#shots .current')?.scrollIntoView({block:'nearest'});
  }
- if((changed&&view!=='movie')||(seek&&(view==='board'||A.hidden)))drawViewer();
+ if((changed&&view!=='movie')||(seek&&view!=='live'&&(view==='board'||A.hidden)))drawViewer();
  // A note, key, or ruler click has an exact project position. A partial preview
  // must never silently move the edit cursor to its first or last frame.
  if(seek&&position!==null&&!A.hidden&&(view==='shot'||view==='compare')&&
@@ -537,7 +544,21 @@ function drawViewer(){
  cancelSpanLoop();
  A.pause();B.pause();
  const single=view==='shot'||view==='compare',compare=view==='compare',isBoard=view==='board',n=total();
- $('#viewTabs').innerHTML=tabs('view',{movie:'全片',shot:'单镜',board:'分镜板',compare:'A/B 对比'},view);
+ $('#viewTabs').innerHTML=tabs('view',{live:'实时 3D',movie:'全片',shot:'单镜',board:'分镜板',compare:'A/B 对比'},view);
+ $('#viewTabs [data-v=live]').title='实时预览本镜的运镜、场景、光影与动作 · 空格播放';
+ $('#mute').disabled=view==='live';
+ $('#play').title=view==='live'?'播放 / 暂停本镜 · 空格':'播放 / 暂停 空格';
+ $('[data-act=draft]').title=['live','shot','compare'].includes(view)?'动态预演当前镜头':'动态预演全部镜头';
+ if(view==='live'){
+  viewerChoices=[];playbackLength=0;
+  $('#alternates').hidden=true;$('#alternates').innerHTML='';
+  $('#stageB').hidden=true;$('#players').classList.remove('blend');
+  $('#unshot').hidden=true;$('#still').hidden=true;
+  A.hidden=true;bindMedia(A,'');bindMedia(B,'');
+  livePreview.show();drawTime();sizeGuides();
+  return;
+ }
+ livePreview.hide();
  $('#viewInfo').textContent=cur().id+'  ·  '+p.width+' × '+p.height+'  /  '+p.fps+' fps';
  const choices=outputChoices(),alt=$('#alternates'),label=$('#mediaLabel'),badge=$('#playerBadge');
  viewerChoices=choices;
@@ -638,7 +659,7 @@ function drawViewer(){
   const name=r?'渲染 v'+r.revision:'内置样片';
   label.textContent=single?(compare?'A  /  ':'')+sid+'  ·  '+name:name+'  ·  '+(r?r.params.w+' × '+r.params.h:preset()==='product'?'AURA':PRESETS[preset()]);
   if(!sub&&r&&r.revision!==p.revision)sub='正在预览 v'+r.revision+'，当前项目为 v'+p.revision;
-  if(!sub&&!r&&p.revision>1)sub='这是模板预览，重新渲染可查看自己的修改';
+  if(!sub&&!r&&livePreview.initial(p)==='live')sub='这是模板样片，点「实时 3D」看当前场景，或点「动态预演」查看新版本';
   bindMedia(A,source.path);
   seekFrame(frame);
  }
@@ -648,7 +669,7 @@ function drawViewer(){
  drawTime();sizeGuides();
 }
 function sizeGuides(){
- const box=$('#stageA').getBoundingClientRect(),ratio=A.videoWidth&&!A.hidden?A.videoWidth/A.videoHeight:$('#still').naturalWidth/$('#still').naturalHeight||p?.width/p?.height||16/9;
+ const box=$('#stageA').getBoundingClientRect(),ratio=view==='live'?p.width/p.height:A.videoWidth&&!A.hidden?A.videoWidth/A.videoHeight:$('#still').naturalWidth/$('#still').naturalHeight||p?.width/p?.height||16/9;
  $('#guides').style.width=Math.min(box.width,box.height*ratio)+'px';$('#guides').style.height=Math.min(box.height,box.width/ratio)+'px';
 }
 function bindMedia(el,src){
@@ -662,7 +683,8 @@ function drawTime(){
  $('#clock').title='全片 '+frame+' 帧  ·  '+sid+' 内 '+local()+' 帧';
  $('#needle').style.left=frame/total()*100+'%';
  updateSpan();followFrame();
- $('#viewInfo').textContent=sid+'  ·  '+pad(local(),3)+' / '+pad(cur().frames-1,3)+' 帧';
+ $('#viewInfo').textContent=view==='live'?sid+'  ·  '+(MOVES[cur().move]||'自定义'):sid+'  ·  '+pad(local(),3)+' / '+pad(cur().frames-1,3)+' 帧';
+ if(view==='live')livePreview.sync();
 }
 function seekFrame(f){
  frame=clamp(Math.round(f),0,total()-1);
@@ -677,6 +699,7 @@ function seekFrame(f){
  drawTime();
 }
 function scrub(f){
+ livePreview.pause();
  if(rangeLoop&&(f<rangeLoop.first||f>=rangeLoop.end))cancelSpanLoop();
  A.pause();B.pause();f=clamp(Math.round(f),0,total()-1);
  const s=where(f),diff=sid!==s.id;
@@ -701,6 +724,7 @@ function playTick(){
  if(!A.paused)frameRequest=requestAnimationFrame(playTick);
 }
 function pauseAtFrame(){
+ livePreview.pause();
  if(A.hidden||A.paused)return;
  A.pause();B.pause();syncPlayhead(true);seekFrame(frame);
 }
@@ -711,6 +735,7 @@ function stopOrRepeat(){
  else scrub(Math.min(playbackStart+playbackLength-1,playbackStart+Math.round(A.duration*previewFps)-offsetA-1));
 }
 async function playToggle(){
+ if(view==='live'){livePreview.toggle();return}
  if(A.hidden){actions.contact();return}
  if(!A.paused){pauseAtFrame();return}
  if(rangeLoop){
@@ -720,12 +745,12 @@ async function playToggle(){
  catch(e){if(e.name!=='AbortError')throw Error('无法播放预览，请重新预演或在成果目录中查看 MP4')}
 }
 function bindPlayer(){
- A.onplay=()=>{$('#play').innerHTML=ic('pause');cancelAnimationFrame(frameRequest);playTick()};
+ A.onplay=()=>{if(view==='live')return;$('#play').innerHTML=ic('pause');cancelAnimationFrame(frameRequest);playTick()};
  // Qt may throttle animation callbacks when video is composited in another
  // surface. Media time keeps tracking the clip even in a background window.
  A.ontimeupdate=()=>{if(p&&!A.paused)syncPlayhead()};
- A.onpause=()=>{$('#play').innerHTML=ic('play');cancelAnimationFrame(frameRequest);B.pause()};
- A.onended=stopOrRepeat;
+ A.onpause=()=>{if(view!=='live')$('#play').innerHTML=ic('play');cancelAnimationFrame(frameRequest);B.pause()};
+ A.onended=()=>{if(view!=='live')stopOrRepeat()};
  for(const el of [A,B]){
   el.onloadedmetadata=()=>{sizeGuides();if(p)seekFrame(frame)};
   el.onerror=()=>{if(el.hasAttribute('src')){ $('#screenHint').hidden=false;$('#screenHint').textContent='预览不可用，请在「成果库 → 详情」重建预览'}};
@@ -858,7 +883,7 @@ function jobEvent(raw){
    const generation=workspaceGeneration;
    readReports().then(loaded=>{
     if(!loaded||p.id!==ev.project||workspaceGeneration!==generation)return;
-    if(j.stopping||dialog.open||p.revision!==r.revision||typingField||saving||busyId||tracking||!A.paused||view==='compare'||previewPosition()!==j.origin)return;
+    if(j.stopping||dialog.open||p.revision!==r.revision||typingField||saving||busyId||tracking||!A.paused||livePreview.playing()||view==='compare'||previewPosition()!==j.origin)return;
     if(!reports.some(x=>x.job===r.job))return;
     selectedRender=r.job;
     if(r.mode!=='scene'){
@@ -889,7 +914,7 @@ function bind(){
  bindPlayer();
  document.addEventListener('pointerdown',e=>{
   if(!e.isPrimary||e.button!==0)return;
-  const node=e.target.closest('[data-act],summary,label.check');
+  const node=e.target.closest('[data-act],summary,label.check,.liveKnob');
   if(node?.closest('#left,#right,#viewTabs,#alternates,#markers')){
    pressedControl={node,pointer:e.pointerId};
   }
@@ -923,7 +948,7 @@ function bind(){
   }).catch(fail);
  });
  document.addEventListener('focusin',e=>{
-  if(e.target.matches('#inspector [data-field]'))pauseAtFrame();
+  if(e.target.matches('#inspector [data-field],.liveKnob'))pauseAtFrame();
  });
  document.addEventListener('focusout',e=>{
   if(e.target.matches('#inspector [data-field]')){
@@ -932,8 +957,9 @@ function bind(){
   }
  });
  document.addEventListener('input',e=>{
-  if(e.target.matches('#inspector [data-field]')&&typingField!==e.target){
-   typingField=e.target;saved();markPending();
+  if(e.target.matches('#inspector [data-field]')){
+   if(typingField!==e.target){typingField=e.target;saved();markPending()}
+   livePreview.input(e.target);
   }
   if(e.target.matches('#brief,#directorModel')&&$('#allowChat'))$('#allowChat').checked=false;
   if(e.target.matches('#cloudPrompt,#parameters input,#parameters select')&&$('#allowUpload'))$('#allowUpload').checked=false;
@@ -956,11 +982,16 @@ function bind(){
  dialog.addEventListener('cancel',e=>{e.preventDefault();if(!busyId)actions.close()});
  document.addEventListener('keydown',e=>{
   if(!p||dialog.open||busyId||e.isComposing)return;
-  if(e.ctrlKey&&e.key.toLowerCase()==='s'&&e.target.matches?.('[data-field]')){
+  if(e.ctrlKey&&e.key.toLowerCase()==='s'&&e.target.matches?.('[data-field],.liveKnob')){
    e.preventDefault();actions.saveNow().catch(fail);return;
   }
-  if(e.target.matches?.('input,select,textarea,[contenteditable]'))return;
   const key=e.key.toLowerCase();
+  if(e.target.matches?.('input,select,textarea,[contenteditable]')){
+   // Range controls keep native arrows, Home and End. Transport and marker
+   // keys must still work after scrubbing or adjusting the scene.
+   if(!e.target.matches('.liveKnob,#liveCursor')||
+      !e.ctrlKey&&![' ','i','o','escape'].includes(key))return;
+  }
   if(handleTimelineKeys(e,key))return;
   const name=(e.ctrlKey?{z:e.shiftKey?'redo':'undo',y:'redo',s:'saveNow',n:'new'}:{' ':'play',arrowleft:'prev',arrowright:'next',m:'comment',b:'beat',k:'visualKey',f:'expand',g:'guide',escape:focus?'expand':null})[key];
   if(name){e.preventDefault();if(['comment','beat','prev','next'].includes(name))pauseAtFrame();Promise.resolve(actions[name]()).catch(fail)}
@@ -968,7 +999,8 @@ function bind(){
 }
 Object.assign(actions,{
  close:()=>currentModal==='settings'?returnSettings():closeModal(),confirm:()=>{closeModal();return modalContext.confirm()},choose:chooseShot,
- left:id=>{leftTab=id;drawLeft()},view:id=>{view=id;drawViewer()},
+ left:id=>{leftTab=id;drawLeft()},view:id=>{livePreview.manual();view=id;drawViewer()},
+ liveAt:i=>scrub(start()+boardFrame(cur(),Number(i))),
  play:playToggle,prev:()=>scrub(frame-1),next:()=>scrub(frame+1),
  mute:()=>{A.muted=!A.muted;$('#mute').innerHTML=ic(A.muted?'mute':'sound')},
  loop:()=>{if(rangeLoop){cancelSpanLoop();return}loop=!loop;$('[data-act=loop]').classList.toggle('active',loop)},
@@ -1008,7 +1040,7 @@ Object.assign(actions,{
   const result=await task('forkDraft','保留为工程副本…',{data:saveFault.draft},false);
   saveFault=null;rpc('dirty',{value:false});activate(result);setShot(id,{position:at,scroll:true});toast('修改已保存到副本，原工程没有覆盖')
  },
- draft:()=>render({mode:'movie',quality:'draft',ids:view==='shot'||view==='compare'?[sid]:null}),
+ draft:()=>render({mode:'movie',quality:'draft',ids:['live','shot','compare'].includes(view)?[sid]:null}),
  frame:()=>render({mode:'frame',quality:'preview',ids:[sid],frame:local()}),
  boards:()=>render({mode:'boards',quality:'draft',ids:[sid]}),
  boardsAll:()=>render({mode:'boards',quality:'draft'}),

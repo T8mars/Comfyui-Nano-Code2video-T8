@@ -1,4 +1,4 @@
-# Nano-Code2video Studio v1.3.5 · Windows x64
+# Nano-Code2video Studio v1.3.6 · Windows x64
 
 [中文文档](https://github.com/T8mars/Comfyui-Nano-Code2video-T8) · [English](https://github.com/T8mars/Comfyui-Nano-Code2video-T8/blob/main/README.en.md) · [离线手册](docs/handbook.html)
 
@@ -11,7 +11,7 @@
 
 ## 拍分镜
 
-先在 **相机 → 运镜检查** 拖动滑块，比较首、中、尾帧的机位和焦距。点 **定位到此帧** 可回到时间线。检查参数无需渲染。
+点 **实时 3D**，拖动相机滑杆，或在 **光效动作** 点顺光、侧光、逆光。空格播放当前镜头，拖动下方进度条逐帧检查，停下后自动细化。CPU 草图用于检查构图和光影，点 **当前帧** 核对实际渲染效果。选用替换视频时，实时 3D 只显示原场景。
 
 选中镜头，调整运镜，点「拍本镜」或「拍全部」。同一起点的运镜首帧相同，默认显示中帧。点尾帧比较终点，用「单镜 → 动态预演」看连续运动。在成果库打开单帧时会定位到实际拍摄帧。基础剪辑、拍摄、导出与快速指令不需要大模型或 API 密钥。
 

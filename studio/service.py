@@ -597,6 +597,12 @@ class Studio:
             return report
         if action == "restore_preview":
             return self.restore_preview(d["project"], d["job"], check)
+        if action == "live_asset":
+            # A slider save can change the revision while the mesh is loading.
+            # Bind this read-only conversion to the project's asset digest instead.
+            from .live_assets import preview_asset
+
+            return preview_asset(self.cat, self.db.load(d["project"]), d, check)
         if action == "jobs":
             return self.job_list(d["project"])
         if action == "cloud_history":

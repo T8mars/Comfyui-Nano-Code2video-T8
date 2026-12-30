@@ -48,6 +48,9 @@ def test_demo_delivery():
     assert project["fps"] == 24
     assert [s["frames"] for s in project["shots"]] == [96, 48, 96]
     assert "00:00:06,500 --> 00:00:10,000" in (SHOW / "handoff.srt").read_text("utf8")
-    for file in ("orbit-ab.gif", "studio-orbit.gif"):
+    for file in ("orbit-ab.gif", "studio-orbit.gif", "live-orbit.gif"):
         with Image.open(SHOW / file) as gif:
             assert gif.is_animated and gif.n_frames >= 10
+    with Image.open(SHOW / "studio-live.png") as workspace:
+        assert workspace.format == "PNG" and workspace.width >= 1280
+        workspace.verify()

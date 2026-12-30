@@ -15,6 +15,9 @@ class ReadyWindow(QObject):
         const populated = ['#shots .shot', '#film > *', '#inspector > *', '#terminate']
             .every(s => document.querySelector(s));
         if (!populated) return 'loading';
+        const live = document.querySelector('#liveControls');
+        if (live && !live.hidden && document.querySelector('#liveCanvas')?.hidden &&
+            document.querySelector('#screenHint')?.hidden) return 'preview';
         const preview = document.querySelector('#a');
         return preview && preview.currentSrc && preview.readyState < 2 && !preview.error
             ? 'preview' : 'ready';
